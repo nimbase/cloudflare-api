@@ -1172,6 +1172,7 @@ type
     account = "account"
     zone = "zone"
     domain = "domain"
+    workersScript = "workers_script"
     customExpression = "custom_expression"
 
   AbuseReportsMitigationAppeal* = ref object of RootObj
@@ -2526,6 +2527,12 @@ type
   AccessEndUserDestinations* = seq[JsonNode]
 
   AccessEndUserOauthConfiguration* = ref object of RootObj
+    device_authorization*: Option[JsonNode]
+      ## Settings for the OAuth 2.0 Device Authorization Grant ([RFC
+      ## 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+      ## input-constrained devices and command-line tools obtain tokens by having the
+      ## user approve the request on another device.
+      ##
     dynamic_client_registration*: Option[JsonNode]
       ## Settings for OAuth dynamic client registration.
     enabled*: Option[bool]
@@ -2559,7 +2566,9 @@ type
     overrides*: Option[AccessDestinationOverrides]
     `type`*: Option[string]
     uri*: string
-      ## The public hostname and optional path to secure.
+      ## The public hostname and optional path to secure. Non-ASCII whitespace in the
+      ## path must be percent-encoded.
+      ##
 
   AccessEndUserWorkerDestination* = ref object of RootObj
     overrides*: Option[AccessDestinationOverrides]
@@ -3386,6 +3395,12 @@ type
     ## [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
     ## for OAuth 2.0). This feature is currently in beta.
     ##
+    device_authorization*: Option[JsonNode]
+      ## Settings for the OAuth 2.0 Device Authorization Grant ([RFC
+      ## 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+      ## input-constrained devices and command-line tools obtain tokens by having the
+      ## user approve the request on another device.
+      ##
     dynamic_client_registration*: Option[JsonNode]
       ## Settings for OAuth dynamic client registration.
     enabled*: Option[bool]
@@ -6849,6 +6864,8 @@ type
     ##
 
   AnalyticsSqlSqlQueryStatistics* = ref object of RootObj
+    ## Execution statistics. All counters are zero for queries authorized through
+    ## Worker script grants.
     bytes_read*: int64
       ## Number of source bytes read while executing the query.
     elapsed_ms*: int64
@@ -11458,6 +11475,12 @@ type
   CcDefaultImageRegistryKind* = enum
     default = "default"
 
+  CcDeletedSnapshot* = ref object of RootObj
+    bytes_reclaimed*: int64
+      ## The bytes of snapshot data this deletion removed from the registry. Data still
+      ## used by another snapshot or image is kept and not counted.
+    id*: CcSnapshotID
+
   CcDeploymentObservability* = ref object of RootObj
     ## Settings for deployment observability such as logging.
     logs*: Option[CcObservabilityLogs]
@@ -11467,6 +11490,7 @@ type
   CcDurableObjectApplication* = ref object of RootObj
     ## Each Durable Object creates and manages the lifecycle of its container instance.
     account_id*: CcAccountID
+    active_rollout_id*: Option[CcRolloutID]
     configuration*: Option[CcDurableObjectApplicationConfiguration]
     constraints*: Option[CcDurableObjectApplicationConstraints]
     created_at*: CcISO8601Timestamp
@@ -11477,10 +11501,29 @@ type
     observability*: Option[CcDurableObjectApplicationObservability]
     scheduling_policy*: CcDurableObjectApplicationSchedulingPolicy
     updated_at*: CcISO8601Timestamp
+    version*: Option[int64]
+      ## The latest application configuration version.
 
   CcDurableObjectApplicationConfiguration* = ref object of RootObj
     ## Application-wide settings for a Durable Object-managed application.
     authorized_keys*: Option[seq[CcUserSSHPublicKey]]
+    command*: Option[CcCommand]
+    disk*: Option[JsonNode]
+      ## Default disk allocation. Cannot be combined with instance_type.
+    entrypoint*: Option[CcEntrypoint]
+    environment_variables*: Option[seq[CcEnvironmentVariable]]
+      ## Container environment variables. Start options override matching application
+      ## variable names.
+    image*: Option[JsonNode]
+      ## Default image for a container started without an explicit image or guest
+      ## snapshot.
+    instance_type*: Option[JsonNode]
+      ## Default resource allocation for a container started without an explicit
+      ## instance.
+    memory_mib*: Option[int64]
+      ## Default memory allocation, in MiB. Cannot be combined with instance_type.
+    vcpu*: Option[float64]
+      ## Default vCPU allocation. Cannot be combined with instance_type.
     wrangler_ssh*: Option[CcWranglerSSHConfig]
 
   CcDurableObjectApplicationConstraints* = ref object of RootObj
@@ -11635,6 +11678,8 @@ type
 
   CcInstanceType* = string
 
+  CcListSnapshots* = seq[CcSnapshot]
+
   CcLocationID* = string
 
   CcMessages* = seq[JsonNode]
@@ -11743,6 +11788,40 @@ type
       ## Name of the secret within the store.
     store_id*: string
       ## Identifier of the Secrets Store containing the secret.
+
+  CcSnapshot* = ref object of RootObj
+    application_id*: CcApplicationID
+    blob_size_bytes*: int64
+      ## The size of the snapshot's own data, without its parents.
+    created_at*: JsonNode
+      ## When the snapshot was created, to the second.
+    dir_id*: Option[string]
+      ## The directory a directory snapshot is of. Null for a rootfs snapshot.
+    id*: CcSnapshotID
+    image_digest*: Option[string]
+      ## The digest of the image a rootfs snapshot was taken from. Null for a directory
+      ## snapshot.
+    image_ref*: Option[string]
+      ## The image a rootfs snapshot was taken from. Null for a directory snapshot.
+    parent_snapshot_id*: Option[string]
+      ## The snapshot this one is built on. Restoring it also needs its parent. Null for
+      ## the first snapshot of a chain.
+    snapshot_type*: string
+      ## A snapshot of a container's root filesystem, or of one of its directories.
+
+  CcSnapshotDeletionInProgress* = ref object of RootObj
+    ## The deletion is still running and continues on its own.
+    bytes_reclaimed*: int64
+      ## The bytes of snapshot data this deletion has removed from the registry so far.
+    id*: CcSnapshotID
+
+  CcSnapshotID* = string
+
+  CcSnapshotRegistryJurisdiction* = enum
+    ## The jurisdiction of a managed registry.
+    eu = "eu"
+    fedramp = "fedramp"
+    us = "us"
 
   CcUserDeploymentConfiguration* = ref object of RootObj
     ## User-specified container configuration.
@@ -21558,10 +21637,17 @@ type
       ## Specifies the endpoint path for proxying Google Tag Manager requests. Use an
       ## absolute path starting with '/', with no nested paths and alphanumeric
       ## characters only (e.g. /metrics).
+    forward_client_ip_headers*: Option[bool]
+      ## Requests forwarding of client IP-related headers when enabled. Forwarding occurs
+      ## only when the deployed Google Tag Gateway worker supports this setting;
+      ## otherwise, the headers are stripped. When disabled, client IP-related headers
+      ## are stripped. If omitted, the previously stored value is kept; new
+      ## configurations default to true.
     hide_original_ip*: Option[bool]
-      ## Deprecated. This value is stored but has no effect on traffic. Optional in
-      ## requests: if omitted, the previously stored value is kept. Responses always
-      ## include it.
+      ## Deprecated. This value is stored but has no effect on traffic. Use
+      ## `forwardClientIpHeaders` to request forwarding of client IP-related headers to
+      ## Google. Optional in requests: if omitted, the previously stored value is kept.
+      ## Responses always include it.
     measurement_id*: string
       ## Specify the Google Tag Manager container or measurement ID (e.g. GTM-XXXXXXX or
       ## G-XXXXXXXXXX).
@@ -21575,10 +21661,17 @@ type
       ## Specifies the endpoint path for proxying Google Tag Manager requests. Use an
       ## absolute path starting with '/', with no nested paths and alphanumeric
       ## characters only (e.g. /metrics).
+    forward_client_ip_headers*: Option[bool]
+      ## Requests forwarding of client IP-related headers when enabled. Forwarding occurs
+      ## only when the deployed Google Tag Gateway worker supports this setting;
+      ## otherwise, the headers are stripped. When disabled, client IP-related headers
+      ## are stripped. If omitted, the previously stored value is kept; new
+      ## configurations default to true.
     hide_original_ip*: bool
-      ## Deprecated. This value is stored but has no effect on traffic. Optional in
-      ## requests: if omitted, the previously stored value is kept. Responses always
-      ## include it.
+      ## Deprecated. This value is stored but has no effect on traffic. Use
+      ## `forwardClientIpHeaders` to request forwarding of client IP-related headers to
+      ## Google. Optional in requests: if omitted, the previously stored value is kept.
+      ## Responses always include it.
     measurement_id*: string
       ## Specify the Google Tag Manager container or measurement ID (e.g. GTM-XXXXXXX or
       ## G-XXXXXXXXXX).
@@ -21937,6 +22030,20 @@ type
       ## PostgreSQL accepts `require`, `verify-ca`, and `verify-full`. MySQL accepts
       ## `REQUIRED`, `VERIFY_CA`, and `VERIFY_IDENTITY`. The verify modes require a CA
       ## certificate; the require modes cannot be used with a CA certificate.
+
+  HyperdriveHyperdriveMtlsCertificateBinding* = ref object of RootObj
+    enabled*: bool
+      ## Set to true to enable the certificate for Hyperdrive, or false to disable it.
+    mtls_certificate_id*: string
+      ## Specifies the ID of the uploaded mTLS client or CA certificate.
+
+  HyperdriveHyperdriveMtlsCertificateBindingResponse* = ref object of RootObj
+    binding_status*: string
+      ## Defines the deployment status of the certificate for Hyperdrive.
+    id*: string
+      ## Defines the ID of the certificate.
+    mtls_certificate_id*: string
+      ## Defines the ID of the certificate.
 
   HyperdriveHyperdriveName* = string
 
@@ -24681,6 +24788,10 @@ type
     success*: bool
       ## Defines whether the API call was successful.
 
+  ListsAsyncOperation* = ref object of RootObj
+    ## Identifies the asynchronous operation started by a list items request.
+    operation_id*: ListsOperationId
+
   ListsBulkOperationResponseSingle* = ref object of RootObj
     result*: JsonNode
     errors*: ListsMessages
@@ -24710,6 +24821,17 @@ type
   ListsCompleted* = string
 
   ListsCreatedOn* = string
+
+  ListsCursors* = ref object of RootObj
+    ## Pagination cursors for the list of items. Pass a value as the `cursor` query
+    ## parameter to request the next or previous set of records. Cursors are opaque
+    ## string tokens; make no assumptions about their content or length.
+    after*: Option[string]
+      ## The pagination cursor for the next set of records. An opaque string token; make
+      ## no assumptions about its content or length.
+    before*: Option[string]
+      ## The pagination cursor for the previous set of records. An opaque string token;
+      ## make no assumptions about its content or length.
 
   ListsDescription* = string
 
@@ -25129,21 +25251,49 @@ type
       ## Load balancer usage counts for an account.
 
   LoadBalancingLoadShedding* = ref object of RootObj
-    ## Configures load shedding policies and percentages for the pool.
+    ## Configures load shedding policies and percentages for the pool. When mode is
+    ## omitted, default_percent and session_percent set a fixed percentage of traffic
+    ## to shed, and target_load and scaling_factor cannot be set. When mode is dynamic,
+    ## traffic is shed based on load reported by the pool's origins, using target_load
+    ## and scaling_factor. In that case default_percent and session_percent must be 0
+    ## or omitted, session_policy cannot be set, and default_policy must be random or
+    ## omitted.
     default_percent*: Option[float64]
       ## The percent of traffic to shed from the pool, according to the default policy.
-      ## Applies to new sessions and traffic without session affinity.
+      ## Applies to new sessions and traffic without session affinity. Must be 0 or
+      ## omitted when mode is dynamic.
     default_policy*: Option[string]
       ## The default policy to use when load shedding. A random policy randomly sheds a
       ## given percent of requests. A hash policy computes a hash over the
       ## CF-Connecting-IP address and sheds all requests originating from a percent of
-      ## IPs.
+      ## IPs. When mode is dynamic, only random is supported.
+    mode*: Option[string]
+      ## How the amount of traffic to shed is determined. Omit to shed a fixed percentage
+      ## of traffic set by default_percent and session_percent. Set to dynamic to shed
+      ## traffic automatically when the load reported by the pool's origins exceeds
+      ## target_load. Dynamic load shedding only applies to new sessions and traffic
+      ## without session affinity. Dynamic load shedding is currently in limited
+      ## availability.
+    scaling_factor*: Option[float64]
+      ## Controls how aggressively traffic is shed once the pool load exceeds
+      ## target_load. Higher values shed more traffic for the same amount of excess load.
+      ## Must be greater than 0. Required when mode is dynamic, and cannot be set
+      ## otherwise.
     session_percent*: Option[float64]
       ## The percent of existing sessions to shed from the pool, according to the session
-      ## policy.
+      ## policy. Must be 0 or omitted when mode is dynamic.
     session_policy*: Option[string]
       ## Only the hash policy is supported for existing sessions (to avoid exponential
-      ## decay).
+      ## decay). If omitted, hash is used when session_percent is greater than 0. Cannot
+      ## be set when mode is dynamic.
+    target_load*: Option[float64]
+      ## The load threshold for the pool. Only used in dynamic mode, and cannot be set
+      ## otherwise. Defaults to 0 if omitted, which sheds traffic as soon as the pool
+      ## load is above 0, so set it explicitly. Origins report their load as a
+      ## non-negative number in the CF-Origin-Load-Factor header of their responses to
+      ## HTTP and HTTPS health monitor requests. Cloudflare smooths these values over
+      ## time into a pool load and starts shedding traffic when the pool load exceeds
+      ## target_load. Use the same units your origins report in the header.
 
   LoadBalancingLocationStrategy* = ref object of RootObj
     ## Controls location-based steering for non-proxied requests. See `steering_policy`
@@ -27030,12 +27180,17 @@ type
     ## Per-source toggles controlling which route sources are redistributed into BGP.
     ## Each property enables redistribution for one route source.
     static_wan*: bool
-      ## Redistribute static WAN routes into BGP
+      ## Whether the account's static WAN routes are redistributed into BGP and
+      ## advertised to BGP peers. Defaults to true if never set.
 
   MagicBgpSettings* = ref object of RootObj
     cloudflare_asn*: int64
-      ## Route advertisements from Cloudflare to ramps in this account will use this ASN.
+      ## The ASN Cloudflare uses for BGP sessions with all of the account's BGP-enabled
+      ## GRE tunnels, IPsec tunnels, and interconnects. Route advertisements from
+      ## Cloudflare to these on-ramps use this ASN. Defaults to 13335 if never set.
     modified_on*: Option[string]
+      ## When the BGP settings were last modified. Absent if the account's BGP settings
+      ## have never been updated.
     redistribute*: MagicBgpRedistributeSources
 
   MagicBgpStatusWithState* = ref object of RootObj
@@ -28143,13 +28298,20 @@ type
 
   MagicUpdateBgpSettingsRedistributeSources* = ref object of RootObj
     ## Per-source toggles controlling which route sources are redistributed into BGP.
-    ## Each property enables redistribution for one route source.
+    ## Each property enables redistribution for one route source. Sources that are
+    ## omitted or null keep their current values.
     static_wan*: Option[bool]
-      ## Redistribute static WAN routes into BGP
+      ## Whether the account's static WAN routes are redistributed into BGP and
+      ## advertised to BGP peers. Defaults to true if never set.
 
   MagicUpdateBgpSettingsRequest* = ref object of RootObj
+    ## Fields that are omitted or null keep their current values.
     cloudflare_asn*: Option[int64]
-      ## Route advertisements from Cloudflare to ramps in this account will use this ASN.
+      ## The ASN Cloudflare uses for BGP sessions with all of the account's BGP-enabled
+      ## GRE tunnels, IPsec tunnels, and interconnects. Route advertisements from
+      ## Cloudflare to these on-ramps use this ASN. Defaults to 13335 if never set. It
+      ## must not equal the customer ASN of any BGP-enabled tunnel or interconnect in the
+      ## account, and cannot be 23456 (AS_TRANS), 65535, or 4294967295.
     redistribute*: Option[MagicUpdateBgpSettingsRedistributeSources]
 
   MagicVlanTag* = int64
@@ -28294,7 +28456,9 @@ type
   ManagedDefenseVulnerabilityDiscoveryCreateScan* = ref object of RootObj
     repos*: seq[JsonNode]
       ## Repository names must be unique within a request.
-    telemetry_window*: Option[ManagedDefenseVulnerabilityDiscoveryTelemetryWindow]
+    telemetry_window*: Option[JsonNode]
+      ## Telemetry interval to analyze. Defaults to the 24 hours before the request is
+      ## accepted, fixed at acceptance.
 
   ManagedDefenseVulnerabilityDiscoveryCreatedRepository* = ref object of RootObj
     id*: string
@@ -28418,6 +28582,12 @@ type
   ManagedDefenseVulnerabilityDiscoveryReportObservedWafRule* = ref object of RootObj
     hit_volume*: float64
     id*: string
+    name*: Option[string]
+      ## Name of the rule from its definition fetched during the scan. For a custom rule
+      ## this is the account's own rule name. Plain text, not Markdown or HTML: escape it
+      ## before display. Null when the rule's definition was unavailable; absent from
+      ## reports generated before this field was added. Rule expressions are never
+      ## included.
     paths*: seq[ManagedDefenseVulnerabilityDiscoveryReportObservedPath]
     rule_id*: string
     rule_version*: Option[int64]
@@ -28546,7 +28716,9 @@ type
     started_at*: Option[string]
     status*: string
     submitted_at*: string
-    telemetry_window*: Option[ManagedDefenseVulnerabilityDiscoveryTelemetryWindow]
+    telemetry_window*: Option[JsonNode]
+      ## Telemetry interval persisted when the request was accepted. Absent only for
+      ## requests accepted before defaults were persisted.
 
   ManagedDefenseVulnerabilityDiscoveryScanListResponse* = ref object of RootObj
     errors*: seq[ManagedDefenseVulnerabilityDiscoveryMessage]
@@ -31083,6 +31255,8 @@ type
       ## GitLab resource ID as a string-encoded positive integer.
     path*: string
       ## Full GitLab resource path.
+    uri*: string
+      ## URI of the GitLab resource page.
 
   OneSetupFlow* = ref object of RootObj
     ## Setup flow for an application auth method.
@@ -31310,6 +31484,7 @@ type
     account_deletion*: string
     account_migration*: string
     account_mobility*: string
+    enterprise_account_creation*: string
     enterprise_capability*: string
     member_management*: string
     sub_org_creation*: string
@@ -37839,8 +38014,8 @@ type
     result*: Option[RiskScoringHighDlpBehavior]
 
   RiskScoringMaxRiskLevel* = enum
-    ## Highest risk level. The value is unset when no event maps to a configured
-    ## behavior.
+    ## Highest recorded risk level. The value is unset when no event has a recognized
+    ## level.
     unset = "unset"
     info = "info"
     low = "low"
@@ -37893,7 +38068,9 @@ type
       ## Start of the calendar day of the cluster, in the requested time zone.
 
   RiskScoringRiskEventClusters* = ref object of RootObj
-    ## Risk level, last reset time, and daily risk event clusters of one user.
+    ## Risk level, last reset time, and daily risk event clusters of one user. The
+    ## server omits risk_level when no event after the last reset has a recognized
+    ## level.
     clusters*: seq[RiskScoringRiskEventCluster]
       ## Daily risk event clusters on this page.
     email*: string
@@ -37916,7 +38093,8 @@ type
     result_info*: Option[RiskScoringResultInfo]
 
   RiskScoringRiskEvents* = ref object of RootObj
-    ## Risk level, last reset time, and risk events of one user.
+    ## Risk level, last reset time, and risk events of one user. The server omits
+    ## risk_level when no event after the last reset has a recognized level.
     email*: string
       ## Email address of the user.
     events*: seq[RiskScoringRiskEvent]
@@ -40385,10 +40563,10 @@ type
     origin_worker_status*: Option[SpectrumConfigOriginWorkerStatus]
     protocol*: SpectrumConfigProtocol
     traffic_type*: Option[string]
-      ## Determines how traffic is sent to the origin. If absent or empty, defaults to
-      ## "direct". Direct mode uses origin_direct. Worker mode requires origin_worker_id,
-      ## TCP or UDP with a single port, and CNAME DNS; origin_worker_id and origin_direct
-      ## are mutually exclusive. A PAYG zone may have at most one Worker application per
+      ## Determines how traffic is sent to the origin. If absent, defaults to "direct".
+      ## Direct mode uses origin_direct. Worker mode requires origin_worker_id, TCP or
+      ## UDP with a single port, and CNAME DNS; origin_worker_id and origin_direct are
+      ## mutually exclusive. A PAYG zone may have at most one Worker application per
       ## transport (one TCP and one UDP); creating another for the same transport, or
       ## converting another application to Worker while that quota is full, is rejected
       ## with error code 11034 and HTTP status 400.
@@ -41415,6 +41593,8 @@ type
       ## The unique identifier of the source video this video was clipped from.
     created*: Option[StreamCreated]
     creator*: Option[StreamCreator]
+    customer_code*: Option[string]
+      ## The account's unique customer code.
     duration*: Option[StreamDuration]
     encoding_mode*: Option[StreamEncodingMode]
     input*: Option[StreamInput]
@@ -41518,6 +41698,10 @@ type
   TeamsDevicesAllowUpdates* = bool
 
   TeamsDevicesAllowedToLeave* = bool
+
+  TeamsDevicesAlwaysExcludeRequest* = seq[JsonNode]
+
+  TeamsDevicesAlwaysIncludeRequest* = seq[JsonNode]
 
   TeamsDevicesAntivirusInputRequest* = ref object of RootObj
     update_window_days*: Option[float64]
@@ -41722,6 +41906,7 @@ type
     captive_portal*: Option[TeamsDevicesCaptivePortal]
     default*: Option[bool]
       ## Whether the policy will be applied to matching devices.
+    description*: Option[TeamsDevicesSchemasDescription]
     disable_auto_fallback*: Option[TeamsDevicesDisableAutoFallback]
     dns_search_suffixes*: Option[TeamsDevicesDnsSearchSuffixes]
     enable_device_credential_authentication*: Option[TeamsDevicesEnableDeviceCredentialAuthentication]
@@ -41998,16 +42183,8 @@ type
     address*: TeamsDevicesSplitTunnelAddress
     description*: Option[TeamsDevicesSplitTunnelDescription]
 
-  TeamsDevicesExcludeSplitTunnelWithAddressRequest* = ref object of RootObj
-    address*: TeamsDevicesSplitTunnelAddress
-    description*: Option[TeamsDevicesSplitTunnelDescriptionRequest]
-
   TeamsDevicesExcludeSplitTunnelWithHost* = ref object of RootObj
     description*: Option[TeamsDevicesSplitTunnelDescription]
-    host*: TeamsDevicesSplitTunnelHost
-
-  TeamsDevicesExcludeSplitTunnelWithHostRequest* = ref object of RootObj
-    description*: Option[TeamsDevicesSplitTunnelDescriptionRequest]
     host*: TeamsDevicesSplitTunnelHost
 
   TeamsDevicesExpiration* = string
@@ -42033,6 +42210,8 @@ type
     result_info*: Option[TeamsDevicesResultInfo]
 
   TeamsDevicesFallbackDomains* = seq[TeamsDevicesFallbackDomain]
+
+  TeamsDevicesFallbackDomainsRequest* = seq[JsonNode]
 
   TeamsDevicesFileInputRequest* = ref object of RootObj
     exists*: Option[bool]
@@ -42118,16 +42297,8 @@ type
     address*: TeamsDevicesIncludeSplitTunnelAddress
     description*: Option[TeamsDevicesIncludeSplitTunnelDescription]
 
-  TeamsDevicesIncludeSplitTunnelWithAddressRequest* = ref object of RootObj
-    address*: TeamsDevicesIncludeSplitTunnelAddress
-    description*: Option[TeamsDevicesIncludeSplitTunnelDescriptionRequest]
-
   TeamsDevicesIncludeSplitTunnelWithHost* = ref object of RootObj
     description*: Option[TeamsDevicesIncludeSplitTunnelDescription]
-    host*: TeamsDevicesIncludeSplitTunnelHost
-
-  TeamsDevicesIncludeSplitTunnelWithHostRequest* = ref object of RootObj
-    description*: Option[TeamsDevicesIncludeSplitTunnelDescriptionRequest]
     host*: TeamsDevicesIncludeSplitTunnelHost
 
   TeamsDevicesInput* = ref object of RootObj
@@ -42288,6 +42459,7 @@ type
 
   TeamsDevicesOverrideCodes* = ref object of RootObj
     disable_for_time*: Option[JsonNode]
+      ## Admin override codes keyed by the number of hours they remain valid.
 
   TeamsDevicesOverrideCodesResponse* = ref object of RootObj
     errors*: TeamsDevicesMessages
@@ -42394,7 +42566,7 @@ type
 
   TeamsDevicesProfileType* = enum
     ## The client type to which the device settings profile applies. This field is set
-    ## when the profile is created and cannot be changed.
+    ## when the profile is created, cannot be changed, and is ignored on updates.
     warp = "warp"
     browserExtension = "browser_extension"
 
@@ -42492,6 +42664,8 @@ type
 
   TeamsDevicesSchemasDescription* = string
 
+  TeamsDevicesSchemasDescriptionRequest* = string
+
   TeamsDevicesSchemasIdResponse* = ref object of RootObj
     errors*: TeamsDevicesMessages
     messages*: TeamsDevicesMessages
@@ -42578,6 +42752,9 @@ type
     success*: bool
       ## Whether the API call was successful.
 
+  TeamsDevicesSpeedTestSettingsRequest* = ref object of RootObj
+    ## Deprecated and unused. This field is ignored by the server.
+
   TeamsDevicesSplitTunnel* = ref object of RootObj
 
   TeamsDevicesSplitTunnelAddress* = string
@@ -42591,6 +42768,10 @@ type
   TeamsDevicesSplitTunnelInclude* = ref object of RootObj
 
   TeamsDevicesSplitTunnelIncludeRequest* = ref object of RootObj
+    ## A Split Tunnel include entry. Only one of `address` or `host` can be provided.
+    address*: Option[TeamsDevicesIncludeSplitTunnelAddress]
+    description*: Option[TeamsDevicesIncludeSplitTunnelDescriptionRequest]
+    host*: Option[TeamsDevicesIncludeSplitTunnelHost]
 
   TeamsDevicesSplitTunnelIncludeResponseCollection* = ref object of RootObj
     errors*: TeamsDevicesMessages
@@ -42601,6 +42782,10 @@ type
     result_info*: Option[TeamsDevicesResultInfo]
 
   TeamsDevicesSplitTunnelRequest* = ref object of RootObj
+    ## A Split Tunnel exclude entry. Only one of `address` or `host` can be provided.
+    address*: Option[TeamsDevicesSplitTunnelAddress]
+    description*: Option[TeamsDevicesSplitTunnelDescriptionRequest]
+    host*: Option[TeamsDevicesSplitTunnelHost]
 
   TeamsDevicesSplitTunnelResponseCollection* = ref object of RootObj
     errors*: TeamsDevicesMessages
@@ -42765,6 +42950,16 @@ type
       ## List of virtual network IDs the device is allowed to access. When
       ## virtual_networks is set, at least one entry is required.
     default*: string
+      ## The default virtual network ID. Must be included in the `allowed` list.
+
+  TeamsDevicesVirtualNetworksUpdateRequest* = ref object of RootObj
+    ## Virtual network access settings for the device. Both `allowed` and `default` are
+    ## required when configuring `virtual_networks` for the first time; either may be
+    ## omitted when updating an existing configuration.
+    allowed*: Option[seq[string]]
+      ## List of virtual network IDs the device is allowed to access. When
+      ## virtual_networks is set, at least one entry is required.
+    default*: Option[string]
       ## The default virtual network ID. Must be included in the `allowed` list.
 
   TeamsDevicesWorkspaceOneConfigRequest* = ref object of RootObj
@@ -44406,7 +44601,7 @@ type
     config*: Option[TunnelConfig]
     created_at*: Option[TunnelTimestamp]
     source*: Option[TunnelConfigSrc2]
-    tunnel_id*: Option[TunnelTunnelId3]
+    tunnel_id*: Option[TunnelTunnelId2]
     version*: Option[TunnelConfigVersion2]
 
   TunnelConfigurationResponse* = ref object of RootObj
@@ -44458,7 +44653,7 @@ type
     created_at*: TunnelCreatedAt
     hostname*: TunnelHostnameRecordValue
     id*: TunnelHostnameRecordId
-    tunnel_id*: TunnelTunnelId2
+    tunnel_id*: TunnelTunnelId3
 
   TunnelHostnameRecordCanonical* = bool
 
@@ -44491,7 +44686,7 @@ type
     hostname*: Option[TunnelHostname]
     id*: Option[TunnelHostnameRouteId]
     tun_type*: Option[JsonNode]
-    tunnel_id*: Option[TunnelTunnelId2]
+    tunnel_id*: Option[TunnelTunnelId3]
     tunnel_name*: Option[TunnelTunnelName2]
 
   TunnelHostnameRouteId* = string
@@ -44563,7 +44758,7 @@ type
       ## Monotonically increasing configuration version, incremented on each PUT.
     created_at*: TunnelCreatedAt
     ha_mode*: TunnelMeshHaMode
-    tunnel_id*: TunnelTunnelId3
+    tunnel_id*: TunnelTunnelId2
     updated_at*: Option[TunnelUpdatedAt]
 
   TunnelMeshConfigurationResponseSingle* = ref object of RootObj
@@ -48594,8 +48789,56 @@ type
       ## `application/javascript`, `text/javascript`, `text/x-python`,
       ## `text/x-python-requirement`, `application/wasm`, `text/plain`,
       ## `application/octet-stream`, `application/source-map`.
-    metadata*: JsonNode
-      ## JSON-encoded metadata about the uploaded parts and Worker configuration.
+    metadata*: WorkersMultipartScriptMetadata
+
+  WorkersMultipartScriptMetadata* = ref object of RootObj
+    ## JSON-encoded metadata about the uploaded parts and Worker configuration.
+    assets*: Option[WorkersAssets2]
+    bindings*: Option[WorkersBindings]
+    body_part*: Option[string]
+      ## Name of the uploaded file that contains the script (e.g. the file adding a
+      ## listener to the `fetch` event). Indicates a `service worker syntax` Worker.
+    cache_options*: Option[WorkersCacheOptions]
+    code_update_strategy*: Option[JsonNode]
+      ## Choose whether to apply Durable Object code updates immediately or defer them.
+      ## When omitted, the default strategy applies.
+    compatibility_date*: Option[WorkersCompatibilityDate]
+    compatibility_flags*: Option[WorkersCompatibilityFlags]
+    exports*: Option[JsonNode]
+      ## Declarative exports for the Worker. Worker entrypoint
+      ## entries (`type: worker`) carry cache configuration for
+      ## that entrypoint.
+      ##
+    exports_reconciliation*: Option[JsonNode]
+      ## Summary of the declarative exports reconciliation that ran
+      ## on this upload. Populated only when the uploaded metadata
+      ## included an `exports` block. Durable Object entries drive
+      ## reconciliation; `type: worker` entries do not contribute to
+      ## this summary.
+      ##
+    keep_assets*: Option[bool]
+      ## Retain assets which exist for a previously uploaded Worker version; used in lieu
+      ## of providing a completion token. An explicit `assets` upload takes precedence
+      ## over `keep_assets`.
+    keep_bindings*: Option[seq[string]]
+      ## List of binding types to keep from previous_upload.
+    limits*: Option[WorkersLimits]
+    logpush*: Option[WorkersLogpush]
+    main_module*: Option[string]
+      ## Name of the uploaded file that contains the main module (e.g. the file exporting
+      ## a `fetch` handler). Indicates a `module syntax` Worker.
+    migrations*: Option[JsonNode]
+      ## Migrations to apply for Durable Objects associated with this Worker.
+    observability*: Option[WorkersObservability2]
+    package_dependencies*: Option[seq[JsonNode]]
+      ## The list of npm packages that were installed and used when this Worker
+      ## version was built.
+      ##
+    placement*: Option[WorkersPlacementInfo]
+    tags*: Option[seq[string]]
+      ## List of strings to use as tags for this Worker.
+    tail_consumers*: Option[WorkersTailConsumers]
+    usage_model*: Option[WorkersUsageModel]
 
   WorkersMultipleStepMigrations* = ref object of RootObj
     new_tag*: Option[string]

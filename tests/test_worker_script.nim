@@ -35,6 +35,10 @@ suite "worker_script serialization":
     let obj = newWorkersUserLimits()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WorkersUserLimits)) == openjson.toJson(obj)
 
+  test "round-trips WorkersMultipartScriptMetadata":
+    let obj = newWorkersMultipartScriptMetadata()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WorkersMultipartScriptMetadata)) == openjson.toJson(obj)
+
   test "round-trips WorkersScriptResponseSingle":
     let obj = newWorkersScriptResponseSingle()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WorkersScriptResponseSingle)) == openjson.toJson(obj)
@@ -78,10 +82,6 @@ suite "worker_script serialization":
   test "round-trips WorkersSubdomain":
     let obj = newWorkersSubdomain()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WorkersSubdomain)) == openjson.toJson(obj)
-
-  test "round-trips WorkersMultipartScript":
-    let obj = newWorkersMultipartScript()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WorkersMultipartScript)) == openjson.toJson(obj)
 
   test "round-trips WorkersCreateAssetsUploadSessionObject":
     let obj = newWorkersCreateAssetsUploadSessionObject()

@@ -34,10 +34,14 @@ proc postAccountsAccountIdBulkSubscriptions*(client: CloudflareClient,
     raise newException(CloudflareClientError, body)
 
 proc getAccountsAccountIdSubscriptions*(client: CloudflareClient,
-                                        accountId: types.BillSubsIdentifier): Future[types.BillSubsAccountSubscriptionResponseCollection] {.async.} =
+                                        accountId: types.BillSubsIdentifier,
+                                        page: int64 = 1, perPage: int64 = 25): Future[types.BillSubsAccountSubscriptionResponseCollection] {.async.} =
   ## Lists all of an account's subscriptions.
 
-  let res = await client.httpGET(fmt"/accounts/{accountId}/subscriptions")
+  var q = initOrderedTable[string, string]()
+  q["page"] = $page
+  q["per_page"] = $perPage
+  let res = await client.httpGET(fmt"/accounts/{accountId}/subscriptions", q)
   let body = await res.body
   case res.code
   of Http200:
@@ -155,10 +159,15 @@ proc postAccountsAccountIdSubscriptionsSubscriptionIdentifierCancelReason*(clien
 
 proc getAccountOrZoneAccountOrZoneIdSubscriptions*(client: CloudflareClient,
                                                    accountOrZone: AccountOrZone,
-                                                   accountOrZoneId: types.BillSubsIdentifier): Future[types.BillSubsAccountSubscriptionResponseCollection] {.async.} =
+                                                   accountOrZoneId: types.BillSubsIdentifier,
+                                                   page: int64 = 1,
+                                                   perPage: int64 = 25): Future[types.BillSubsAccountSubscriptionResponseCollection] {.async.} =
   ## Lists all of an account or zone's subscriptions.
 
-  let res = await client.httpGET(fmt"/{accountOrZone}/{accountOrZoneId}/subscriptions")
+  var q = initOrderedTable[string, string]()
+  q["page"] = $page
+  q["per_page"] = $perPage
+  let res = await client.httpGET(fmt"/{accountOrZone}/{accountOrZoneId}/subscriptions", q)
   let body = await res.body
   case res.code
   of Http200:

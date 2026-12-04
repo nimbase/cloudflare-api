@@ -13,6 +13,8 @@ type
     allow_mode_switch: Option[types.TeamsDevicesAllowModeSwitch]
     allow_updates: Option[types.TeamsDevicesAllowUpdates]
     allowed_to_leave: Option[types.TeamsDevicesAllowedToLeave]
+    always_exclude: Option[types.TeamsDevicesAlwaysExcludeRequest]
+    always_include: Option[types.TeamsDevicesAlwaysIncludeRequest]
     auto_connect: Option[types.TeamsDevicesAutoConnect]
     browser_extension_config: Option[types.TeamsDevicesBrowserExtensionConfig]
     captive_portal: Option[types.TeamsDevicesCaptivePortal]
@@ -25,7 +27,7 @@ type
     enabled: Option[bool]
     exclude: Option[types.TeamsDevicesExcludeRequest]
     exclude_office_ips: Option[types.TeamsDevicesExcludeOfficeIps]
-    fallback_domains: Option[types.TeamsDevicesFallbackDomains]
+    fallback_domains: Option[types.TeamsDevicesFallbackDomainsRequest]
     global_acceleration: Option[types.TeamsDevicesGlobalAcceleration]
     `include`: Option[types.TeamsDevicesIncludeRequest]
     lan_allow_minutes: Option[types.TeamsDevicesLanAllowMinutesRequest]
@@ -37,6 +39,7 @@ type
     register_interface_ip_with_dns: Option[types.TeamsDevicesRegisterInterfaceIpWithDns]
     sccm_vpn_boundary_support: Option[types.TeamsDevicesSccmVpnBoundarySupport]
     service_mode_v2: Option[types.TeamsDevicesServiceModeV2]
+    speed_test_settings: Option[types.TeamsDevicesSpeedTestSettingsRequest]
     support_url: Option[types.TeamsDevicesSupportUrl]
     switch_locked: Option[types.TeamsDevicesSwitchLocked]
     tunnel_protocol: Option[types.TeamsDevicesTunnelProtocol]
@@ -46,8 +49,11 @@ type
     allow_mode_switch: Option[types.TeamsDevicesAllowModeSwitch]
     allow_updates: Option[types.TeamsDevicesAllowUpdates]
     allowed_to_leave: Option[types.TeamsDevicesAllowedToLeave]
+    always_exclude: Option[types.TeamsDevicesAlwaysExcludeRequest]
+    always_include: Option[types.TeamsDevicesAlwaysIncludeRequest]
     auto_connect: Option[types.TeamsDevicesAutoConnect]
     captive_portal: Option[types.TeamsDevicesCaptivePortal]
+    description: Option[types.TeamsDevicesSchemasDescriptionRequest]
     disable_auto_fallback: Option[types.TeamsDevicesDisableAutoFallback]
     dns_search_suffixes: Option[types.TeamsDevicesDnsSearchSuffixes]
     enable_device_credential_authentication: Option[types.TeamsDevicesEnableDeviceCredentialAuthentication]
@@ -61,20 +67,23 @@ type
     register_interface_ip_with_dns: Option[types.TeamsDevicesRegisterInterfaceIpWithDns]
     sccm_vpn_boundary_support: Option[types.TeamsDevicesSccmVpnBoundarySupport]
     service_mode_v2: Option[types.TeamsDevicesServiceModeV2]
+    speed_test_settings: Option[types.TeamsDevicesSpeedTestSettingsRequest]
     support_url: Option[types.TeamsDevicesSupportUrl]
     switch_locked: Option[types.TeamsDevicesSwitchLocked]
     tunnel_protocol: Option[types.TeamsDevicesTunnelProtocol]
     uninstall_protection: Option[types.TeamsDevicesUninstallProtection]
-    virtual_networks: Option[types.TeamsDevicesVirtualNetworks]
+    virtual_networks: Option[types.TeamsDevicesVirtualNetworksUpdateRequest]
   PatchAccountsAccountIdDevicesPolicyPolicyIdRequest = object
     allow_mode_switch: Option[types.TeamsDevicesAllowModeSwitch]
     allow_updates: Option[types.TeamsDevicesAllowUpdates]
     allowed_to_leave: Option[types.TeamsDevicesAllowedToLeave]
+    always_exclude: Option[types.TeamsDevicesAlwaysExcludeRequest]
+    always_include: Option[types.TeamsDevicesAlwaysIncludeRequest]
     auto_connect: Option[types.TeamsDevicesAutoConnect]
     browser_extension_config: Option[types.TeamsDevicesBrowserExtensionConfig]
     captive_portal: Option[types.TeamsDevicesCaptivePortal]
     default: Option[types.TeamsDevicesDefault]
-    description: Option[types.TeamsDevicesSchemasDescription]
+    description: Option[types.TeamsDevicesSchemasDescriptionRequest]
     disable_auto_fallback: Option[types.TeamsDevicesDisableAutoFallback]
     dns_search_suffixes: Option[types.TeamsDevicesDnsSearchSuffixes]
     enable_device_credential_authentication: Option[types.TeamsDevicesEnableDeviceCredentialAuthentication]
@@ -89,14 +98,16 @@ type
     match: Option[types.TeamsDevicesSchemasMatch]
     name: Option[string]
     precedence: Option[types.TeamsDevicesPrecedence]
+    profile_type: Option[types.TeamsDevicesProfileType]
     register_interface_ip_with_dns: Option[types.TeamsDevicesRegisterInterfaceIpWithDns]
     sccm_vpn_boundary_support: Option[types.TeamsDevicesSccmVpnBoundarySupport]
     service_mode_v2: Option[types.TeamsDevicesServiceModeV2]
+    speed_test_settings: Option[types.TeamsDevicesSpeedTestSettingsRequest]
     support_url: Option[types.TeamsDevicesSupportUrl]
     switch_locked: Option[types.TeamsDevicesSwitchLocked]
     tunnel_protocol: Option[types.TeamsDevicesTunnelProtocol]
     uninstall_protection: Option[types.TeamsDevicesUninstallProtection]
-    virtual_networks: Option[types.TeamsDevicesVirtualNetworks]
+    virtual_networks: Option[types.TeamsDevicesVirtualNetworksUpdateRequest]
 
 proc getAccountsAccountIdDevices*(client: CloudflareClient,
                                   accountId: types.TeamsDevicesIdentifier): Future[types.TeamsDevicesDevicesResponse] {.async.} =
@@ -223,7 +234,8 @@ proc getAccountsAccountIdDevicesPolicyFallbackDomains*(client: CloudflareClient,
     raise newException(CloudflareClientError, body)
 
 proc putAccountsAccountIdDevicesPolicyFallbackDomains*(client: CloudflareClient,
-                                                       accountId: types.TeamsDevicesIdentifier): Future[types.TeamsDevicesFallbackDomainResponseCollection] {.async.} =
+                                                       accountId: types.TeamsDevicesIdentifier,
+                                                       body: types.TeamsDevicesFallbackDomainsRequest): Future[types.TeamsDevicesFallbackDomainResponseCollection] {.async.} =
   ## Sets the list of domains to bypass Gateway DNS resolution. These domains will
   ## use the specified local DNS resolver instead.
 
@@ -377,7 +389,8 @@ proc getAccountsAccountIdDevicesPolicyPolicyIdFallbackDomains*(client: Cloudflar
 
 proc putAccountsAccountIdDevicesPolicyPolicyIdFallbackDomains*(client: CloudflareClient,
                                                                policyId: types.TeamsDevicesSchemasUuid,
-                                                               accountId: types.TeamsDevicesIdentifier): Future[types.TeamsDevicesFallbackDomainResponseCollection] {.async.} =
+                                                               accountId: types.TeamsDevicesIdentifier,
+                                                               body: types.TeamsDevicesFallbackDomainsRequest): Future[types.TeamsDevicesFallbackDomainResponseCollection] {.async.} =
   ## Sets the list of domains to bypass Gateway DNS resolution. These domains will
   ## use the specified local DNS resolver instead. This will only apply to the
   ## specified device settings profile.

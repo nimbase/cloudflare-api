@@ -47,7 +47,7 @@ suite "account_subscriptions endpoints":
   test "GET /accounts/{account_id}/subscriptions":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.getAccountsAccountIdSubscriptions("test")
+    discard waitFor client.getAccountsAccountIdSubscriptions("test", 1, 1)
 
   test "POST /accounts/{account_id}/subscriptions":
     let client = initCloudflareClient("test-key")

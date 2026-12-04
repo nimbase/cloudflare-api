@@ -12,10 +12,14 @@ type
   DeleteUserSubscriptionsIdentifierResponse* = object
     subscription_id: types.BillSubsSchemasIdentifier
 
-proc getUserSubscriptions*(client: CloudflareClient): Future[types.BillSubsUserSubscriptionResponseCollection] {.async.} =
+proc getUserSubscriptions*(client: CloudflareClient, page: int64 = 1,
+                           perPage: int64 = 25): Future[types.BillSubsUserSubscriptionResponseCollection] {.async.} =
   ## Lists all of a user's subscriptions.
 
-  let res = await client.httpGET("/user/subscriptions")
+  var q = initOrderedTable[string, string]()
+  q["page"] = $page
+  q["per_page"] = $perPage
+  let res = await client.httpGET("/user/subscriptions", q)
   let body = await res.body
   case res.code
   of Http200:

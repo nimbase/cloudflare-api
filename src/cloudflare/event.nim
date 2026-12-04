@@ -943,7 +943,7 @@ proc deleteAccountsAccountIdCloudforceOneEventsDatasetIdDelete*(client: Cloudfla
                                                                 accountId: string,
                                                                 datasetId: string,
                                                                 eventIds: seq[string] = @[]): Future[float64] {.async.} =
-  ## Legacy. Use `threat-intel events delete` (`DELETE
+  ## Legacy. Use `threat-intel events bulk-delete` (`DELETE
   ## /events/datasets/{dataset_id}/events`) instead. Available through 2026-11-28.
 
   var q = initOrderedTable[string, string]()

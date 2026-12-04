@@ -38,6 +38,10 @@ type
     errors: seq[JsonNode]
     result: JsonNode
     success: bool
+  GetAccountsAccountIdCloudforceOneV2ThreatSignalsArticlesArticleIdProcessingResponse* = object
+    errors: seq[JsonNode]
+    result: JsonNode
+    success: bool
   PostAccountsAccountIdCloudforceOneV2ThreatSignalsArticlesArticleIdReprocessResponse* = object
     errors: seq[JsonNode]
     messages: seq[JsonNode]
@@ -338,8 +342,9 @@ proc getAccountsAccountIdCloudforceOneV2ThreatSignalsArticlesSeverityAggregate*(
 proc getAccountsAccountIdCloudforceOneV2ThreatSignalsArticlesArticleId*(client: CloudflareClient,
                                                                         accountId: string,
                                                                         articleId: string): Future[GetAccountsAccountIdCloudforceOneV2ThreatSignalsArticlesArticleIdResponse] {.async.} =
-  ## Retrieves a Threat Signals article with its summary, tags, indicator status and
-  ## relevance to the account's Priority Intelligence Requirements.
+  ## Retrieves a Threat Signals article with its summary, tags, indicator status,
+  ## processing status and relevance to the account's Priority Intelligence
+  ## Requirements.
 
   let res = await client.httpGET(fmt"/accounts/{accountId}/cloudforce-one/v2/threat-signals/articles/{articleId}")
   let body = await res.body
@@ -376,6 +381,21 @@ proc getAccountsAccountIdCloudforceOneV2ThreatSignalsArticlesArticleIdContent*(c
   q["format"] = $format
   let res = await client.httpGET(fmt"/accounts/{accountId}/cloudforce-one/v2/threat-signals/articles/{articleId}/content", q)
   return res
+
+proc getAccountsAccountIdCloudforceOneV2ThreatSignalsArticlesArticleIdProcessing*(client: CloudflareClient,
+                                                                                  accountId: string,
+                                                                                  articleId: string): Future[GetAccountsAccountIdCloudforceOneV2ThreatSignalsArticlesArticleIdProcessingResponse] {.async.} =
+  ## Retrieves a Threat Signals article's processing: the status and times of each
+  ## stage (content, indicators, enrichment), step counts, and every step. Free
+  ## Threat Signals accounts do not see custom skill steps.
+
+  let res = await client.httpGET(fmt"/accounts/{accountId}/cloudforce-one/v2/threat-signals/articles/{articleId}/processing")
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, GetAccountsAccountIdCloudforceOneV2ThreatSignalsArticlesArticleIdProcessingResponse)
+  else:
+    raise newException(CloudflareClientError, body)
 
 proc postAccountsAccountIdCloudforceOneV2ThreatSignalsArticlesArticleIdReprocess*(client: CloudflareClient,
                                                                                   accountId: string,

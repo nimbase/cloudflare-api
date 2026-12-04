@@ -63,17 +63,21 @@ suite "devices serialization":
     let obj = newTeamsDevicesSplitTunnelResponseCollection()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.TeamsDevicesSplitTunnelResponseCollection)) == openjson.toJson(obj)
 
+  test "round-trips TeamsDevicesSpeedTestSettingsRequest":
+    let obj = newTeamsDevicesSpeedTestSettingsRequest()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.TeamsDevicesSpeedTestSettingsRequest)) == openjson.toJson(obj)
+
   test "round-trips TeamsDevicesDeviceResponse":
     let obj = newTeamsDevicesDeviceResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.TeamsDevicesDeviceResponse)) == openjson.toJson(obj)
 
-  test "round-trips TeamsDevicesFallbackDomain":
-    let obj = newTeamsDevicesFallbackDomain()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.TeamsDevicesFallbackDomain)) == openjson.toJson(obj)
-
   test "round-trips TeamsDevicesBrowserExtensionConfig":
     let obj = newTeamsDevicesBrowserExtensionConfig()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.TeamsDevicesBrowserExtensionConfig)) == openjson.toJson(obj)
+
+  test "round-trips TeamsDevicesVirtualNetworksUpdateRequest":
+    let obj = newTeamsDevicesVirtualNetworksUpdateRequest()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.TeamsDevicesVirtualNetworksUpdateRequest)) == openjson.toJson(obj)
 
   test "round-trips TeamsDevicesDevicesPolicyCertificates":
     let obj = newTeamsDevicesDevicesPolicyCertificates()
@@ -122,11 +126,6 @@ suite "devices endpoints":
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
     discard waitFor client.getAccountsAccountIdDevicesPolicyFallbackDomains("test")
 
-  test "PUT /accounts/{account_id}/devices/policy/fallback_domains":
-    let client = initCloudflareClient("test-key")
-    client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.putAccountsAccountIdDevicesPolicyFallbackDomains("test")
-
   test "DELETE /accounts/{account_id}/devices/policy/fallback_domains":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
@@ -171,11 +170,6 @@ suite "devices endpoints":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
     discard waitFor client.getAccountsAccountIdDevicesPolicyPolicyIdFallbackDomains("test", "test")
-
-  test "PUT /accounts/{account_id}/devices/policy/{policy_id}/fallback_domains":
-    let client = initCloudflareClient("test-key")
-    client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.putAccountsAccountIdDevicesPolicyPolicyIdFallbackDomains("test", "test")
 
   test "DELETE /accounts/{account_id}/devices/policy/{policy_id}/fallback_domains":
     let client = initCloudflareClient("test-key")

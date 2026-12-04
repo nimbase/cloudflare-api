@@ -924,11 +924,13 @@ proc getAccountsAccountIdCloudforceOneV2BrandProtectionUrlInfo*(client: Cloudfla
                                                                 accountId: string,
                                                                 url: string = default(string),
                                                                 urlId: string = default(string)): Future[GetAccountsAccountIdCloudforceOneV2BrandProtectionUrlInfoResponse] {.async.} =
-  ## Get account-scoped URL Scanner summaries by submitted URL or scan UUID. Lookups
-  ## cover scans submitted within about the last 30 days; a daily cleanup at 00:00
-  ## UTC removes older ownership records. Completed results may be served from a
-  ## cache that is cleared daily, so a cached copy is kept for at most about 48
-  ## hours. The response is a v2 migration contract, not the v1 enrichment shape.
+  ## DEPRECATED: This endpoint is scheduled for removal on 2027-03-01. BPA v1 URL
+  ## info remains the supported path. Get account-scoped URL Scanner summaries by
+  ## submitted URL or scan UUID. Lookups cover scans submitted within about the last
+  ## 30 days; a daily cleanup at 00:00 UTC removes older ownership records. Completed
+  ## results may be served from a cache that is cleared daily, so a cached copy is
+  ## kept for at most about 48 hours. The response is a v2 migration contract, not
+  ## the v1 enrichment shape.
 
   var q = initOrderedTable[string, string]()
   q["url"] = $url
@@ -944,8 +946,9 @@ proc getAccountsAccountIdCloudforceOneV2BrandProtectionUrlInfo*(client: Cloudfla
 proc postAccountsAccountIdCloudforceOneV2BrandProtectionUrlSubmit*(client: CloudflareClient,
                                                                    accountId: string,
                                                                    url: string): Future[PostAccountsAccountIdCloudforceOneV2BrandProtectionUrlSubmitResponse] {.async.} =
-  ## Submit one unlisted URL Scanner scan. The returned URL Scanner UUID replaces the
-  ## numeric v1 URL ID.
+  ## DEPRECATED: This endpoint is scheduled for removal on 2027-03-01. BPA v1 URL
+  ## submission remains the supported path. Submit one unlisted URL Scanner scan. The
+  ## returned URL Scanner UUID replaces the numeric v1 URL ID.
 
   var q = initOrderedTable[string, string]()
   q["url"] = $url

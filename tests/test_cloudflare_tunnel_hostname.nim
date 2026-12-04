@@ -32,28 +32,53 @@ suite "cloudflare_tunnel_hostname serialization":
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.TunnelPostHostnameRecordBody)) == openjson.toJson(obj)
 
 suite "cloudflare_tunnel_hostname endpoints":
-  test "GET /accounts/{account_id}/tunnels/{tunnel_id}/hostnames":
+  test "GET /accounts/{account_id}/warp/{tunnel_id}/hostnames":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.getAccountsAccountIdTunnelsTunnelIdHostnames("test", "test", "test", true, true, 1.0, 1.0)
+    discard waitFor client.getAccountsAccountIdWarpTunnelIdHostnames("test", "test", "test", true, true, 1.0, 1.0)
 
-  test "POST /accounts/{account_id}/tunnels/{tunnel_id}/hostnames":
+  test "POST /accounts/{account_id}/warp/{tunnel_id}/hostnames":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.postAccountsAccountIdTunnelsTunnelIdHostnames("test", "test", newTunnelPostHostnameRecordBody())
+    discard waitFor client.postAccountsAccountIdWarpTunnelIdHostnames("test", "test", newTunnelPostHostnameRecordBody())
 
-  test "GET /accounts/{account_id}/tunnels/{tunnel_id}/hostnames/{hostname_id}":
+  test "GET /accounts/{account_id}/warp/{tunnel_id}/hostnames/{hostname_id}":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.getAccountsAccountIdTunnelsTunnelIdHostnamesHostnameId("test", "test", "test")
+    discard waitFor client.getAccountsAccountIdWarpTunnelIdHostnamesHostnameId("test", "test", "test")
 
-  test "DELETE /accounts/{account_id}/tunnels/{tunnel_id}/hostnames/{hostname_id}":
+  test "DELETE /accounts/{account_id}/warp/{tunnel_id}/hostnames/{hostname_id}":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.deleteAccountsAccountIdTunnelsTunnelIdHostnamesHostnameId("test", "test", "test")
+    discard waitFor client.deleteAccountsAccountIdWarpTunnelIdHostnamesHostnameId("test", "test", "test")
 
-  test "PATCH /accounts/{account_id}/tunnels/{tunnel_id}/hostnames/{hostname_id}":
+  test "PATCH /accounts/{account_id}/warp/{tunnel_id}/hostnames/{hostname_id}":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.patchAccountsAccountIdTunnelsTunnelIdHostnamesHostnameId("test", "test", "test", newTunnelPatchHostnameRecordBody())
+    discard waitFor client.patchAccountsAccountIdWarpTunnelIdHostnamesHostnameId("test", "test", "test", newTunnelPatchHostnameRecordBody())
+
+  test "GET /accounts/{account_id}/warp_connector/{tunnel_id}/hostnames":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdWarpConnectorTunnelIdHostnames("test", "test", "test", true, true, 1.0, 1.0)
+
+  test "POST /accounts/{account_id}/warp_connector/{tunnel_id}/hostnames":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.postAccountsAccountIdWarpConnectorTunnelIdHostnames("test", "test", newTunnelPostHostnameRecordBody())
+
+  test "GET /accounts/{account_id}/warp_connector/{tunnel_id}/hostnames/{hostname_id}":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdWarpConnectorTunnelIdHostnamesHostnameId("test", "test", "test")
+
+  test "DELETE /accounts/{account_id}/warp_connector/{tunnel_id}/hostnames/{hostname_id}":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.deleteAccountsAccountIdWarpConnectorTunnelIdHostnamesHostnameId("test", "test", "test")
+
+  test "PATCH /accounts/{account_id}/warp_connector/{tunnel_id}/hostnames/{hostname_id}":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.patchAccountsAccountIdWarpConnectorTunnelIdHostnamesHostnameId("test", "test", "test", newTunnelPatchHostnameRecordBody())
 

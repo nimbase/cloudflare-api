@@ -23,6 +23,7 @@ type
   PostAccountsAccountIdQueuesRequest = object
     jurisdiction: Option[types.MqJurisdiction]
     queue_name: types.MqQueueName
+    settings: Option[JsonNode]
   PostAccountsAccountIdQueuesQueueIdMessagesAckRequest = object
     acks: Option[seq[JsonNode]]
     retries: Option[seq[JsonNode]]

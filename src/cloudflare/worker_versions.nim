@@ -18,7 +18,7 @@ proc getAccountsAccountIdWorkersScriptsScriptNameVersions*(client: CloudflareCli
                                                            scriptName: types.WorkersScriptName2,
                                                            deployable: bool = false,
                                                            page: int64 = 1,
-                                                           perPage: int64 = default(int64)): Future[types.WorkersVersionsListResponse] {.async.} =
+                                                           perPage: int64 = 10): Future[types.WorkersVersionsListResponse] {.async.} =
   ## List of Worker Versions. The first version in the list is the latest version.
 
   var q = initOrderedTable[string, string]()

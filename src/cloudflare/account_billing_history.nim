@@ -11,7 +11,7 @@ import ./private/types
 
 proc getAccountsAccountIdBillingHistory*(client: CloudflareClient,
                                          accountId: types.BillSubsIdentifier,
-                                         page: int64 = 1, perPage: int64 = 20,
+                                         page: int64 = 1, perPage: int64 = 50,
                                          status: string = default(string)): Future[types.BillSubsAccountBillingHistoryCollection] {.async.} =
   ## Gets the billing history for an account.
 

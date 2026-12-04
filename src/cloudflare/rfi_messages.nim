@@ -50,8 +50,8 @@ proc getAccountsAccountIdCloudforceOneV2RequestsProjectTypeRequestIdMessages*(cl
                                                                               accountId: string,
                                                                               projectType: string,
                                                                               requestId: string,
-                                                                              page: string = "1",
-                                                                              perPage: string = "10"): Future[GetAccountsAccountIdCloudforceOneV2RequestsProjectTypeRequestIdMessagesResponse] {.async.} =
+                                                                              page: int64 = 1,
+                                                                              perPage: int64 = 10): Future[GetAccountsAccountIdCloudforceOneV2RequestsProjectTypeRequestIdMessagesResponse] {.async.} =
   ## Retrieves the published, non-deleted messages visible to the agent for an RFI
   ## request, with pagination.
 

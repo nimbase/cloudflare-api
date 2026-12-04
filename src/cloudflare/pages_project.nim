@@ -24,8 +24,7 @@ type
 
 proc getAccountsAccountIdPagesProjects*(client: CloudflareClient,
                                         accountId: types.PagesIdentifier,
-                                        page: int64 = default(int64),
-                                        perPage: int64 = default(int64)): Future[JsonNode] {.async.} =
+                                        page: int64 = 1, perPage: int64 = 10): Future[JsonNode] {.async.} =
   ## List the Cloudflare Pages projects in an account.
 
   var q = initOrderedTable[string, string]()

@@ -133,3 +133,21 @@ proc postAccountsAccountIdHyperdriveIntegrationsOperationsPlanetScaleCreateDatab
     result = fromJson(body, JsonNode)
   else:
     raise newException(CloudflareClientError, body)
+
+proc postAccountsAccountIdHyperdriveMtlsBind*(client: CloudflareClient,
+                                              accountId: types.HyperdriveIdentifier,
+                                              body: types.HyperdriveHyperdriveMtlsCertificateBinding): Future[JsonNode] {.async.} =
+  ## Enables or disables an uploaded mTLS client or CA certificate for use by
+  ## Hyperdrive. Enabling a certificate starts deploying it to the Cloudflare network
+  ## so Hyperdrive configurations can reference it. A certificate cannot be disabled
+  ## while a Hyperdrive configuration still references it; remove it from those
+  ## configurations first. Requires Account SSL and Certificates Read in addition to
+  ## Hyperdrive Write.
+
+  let res = await client.httpPOST(fmt"/accounts/{accountId}/hyperdrive/mtls/bind", body)
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, JsonNode)
+  else:
+    raise newException(CloudflareClientError, body)

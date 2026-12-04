@@ -176,7 +176,7 @@ proc patchAccountsAccountIdCloudforceOneEventsTagsCategoriesCategoryUuid*(client
                                                                           accountId: string,
                                                                           categoryUuid: string,
                                                                           body: PatchAccountsAccountIdCloudforceOneEventsTagsCategoriesCategoryUuidRequest): Future[PatchAccountsAccountIdCloudforceOneEventsTagsCategoriesCategoryUuidResponse] {.async.} =
-  ## Legacy. Use `threat-intel tags categories update` (`PATCH
+  ## Legacy. Use `threat-intel tags categories edit` (`PATCH
   ## /events/tag-categories/{category_uuid}`) instead. Available through 2026-11-28.
 
   let res = await client.httpPATCH(fmt"/accounts/{accountId}/cloudforce-one/events/tags/categories/{categoryUuid}", body)

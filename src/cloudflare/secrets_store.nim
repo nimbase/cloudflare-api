@@ -36,7 +36,8 @@ proc getAccountsAccountIdSecretsStoreStores*(client: CloudflareClient,
                                              direction: SecretsStoreDirectionOption = directionDesc,
                                              page: int64 = default(int64),
                                              perPage: int64 = default(int64),
-                                             order: SecretsStoreOrderOption = orderCreated): Future[types.SecretsStoreStoresResponseCollection] {.async.} =
+                                             order: SecretsStoreOrderOption = orderCreated,
+                                             search: string = default(string)): Future[types.SecretsStoreStoresResponseCollection] {.async.} =
   ## Lists account stores from an eventually consistent projection. Returns retryable
   ## HTTP 503 until initial backfill completes; empty accounts are ready immediately.
 
@@ -45,6 +46,7 @@ proc getAccountsAccountIdSecretsStoreStores*(client: CloudflareClient,
   q["page"] = $page
   q["per_page"] = $perPage
   q["order"] = $order
+  q["search"] = $search
   let res = await client.httpGET(fmt"/accounts/{accountId}/secrets_store/stores", q)
   let body = await res.body
   case res.code

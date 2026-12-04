@@ -45,6 +45,7 @@ type
     result_info: JsonNode
     success: bool
   PostAccountsAccountIdWorkflowsConcurrencyRequest = object
+    grouped: Option[bool]
     limit: int64
     name: string
   PostAccountsAccountIdWorkflowsConcurrencyResponse* = object

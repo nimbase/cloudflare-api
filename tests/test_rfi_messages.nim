@@ -31,7 +31,7 @@ suite "rfi_messages endpoints":
   test "GET /accounts/{account_id}/cloudforce-one/v2/requests/{project_type}/{request_id}/messages":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.getAccountsAccountIdCloudforceOneV2RequestsProjectTypeRequestIdMessages("test", "test", "test", "test", "test")
+    discard waitFor client.getAccountsAccountIdCloudforceOneV2RequestsProjectTypeRequestIdMessages("test", "test", "test", 1, 1)
 
   test "GET /accounts/{account_id}/cloudforce-one/v2/requests/{project_type}/{request_id}/messages/{message_id}":
     let client = initCloudflareClient("test-key")

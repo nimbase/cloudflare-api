@@ -35,6 +35,10 @@ suite "threat_signals serialization":
     let obj = cloudflare.PatchAccountsAccountIdCloudforceOneV2ThreatSignalsArticlesArticleIdResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PatchAccountsAccountIdCloudforceOneV2ThreatSignalsArticlesArticleIdResponse)) == openjson.toJson(obj)
 
+  test "round-trips GetAccountsAccountIdCloudforceOneV2ThreatSignalsArticlesArticleIdProcessingResponse":
+    let obj = cloudflare.GetAccountsAccountIdCloudforceOneV2ThreatSignalsArticlesArticleIdProcessingResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.GetAccountsAccountIdCloudforceOneV2ThreatSignalsArticlesArticleIdProcessingResponse)) == openjson.toJson(obj)
+
   test "round-trips PostAccountsAccountIdCloudforceOneV2ThreatSignalsArticlesArticleIdReprocessResponse":
     let obj = cloudflare.PostAccountsAccountIdCloudforceOneV2ThreatSignalsArticlesArticleIdReprocessResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostAccountsAccountIdCloudforceOneV2ThreatSignalsArticlesArticleIdReprocessResponse)) == openjson.toJson(obj)
@@ -151,6 +155,11 @@ suite "threat_signals endpoints":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
     discard waitFor client.getAccountsAccountIdCloudforceOneV2ThreatSignalsArticlesArticleIdContent("test", "test", formatText)
+
+  test "GET /accounts/{account_id}/cloudforce-one/v2/threat-signals/articles/{article_id}/processing":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdCloudforceOneV2ThreatSignalsArticlesArticleIdProcessing("test", "test")
 
   test "POST /accounts/{account_id}/cloudforce-one/v2/threat-signals/articles/{article_id}/reprocess":
     let client = initCloudflareClient("test-key")

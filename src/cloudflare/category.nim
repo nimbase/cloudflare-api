@@ -158,7 +158,7 @@ proc postAccountsAccountIdCloudforceOneEventsCategoriesCategoryId*(client: Cloud
                                                                    accountId: string,
                                                                    categoryId: string,
                                                                    body: PostAccountsAccountIdCloudforceOneEventsCategoriesCategoryIdRequest): Future[PostAccountsAccountIdCloudforceOneEventsCategoriesCategoryIdResponse] {.async.} =
-  ## Legacy. Use `threat-intel events categories update` (`POST
+  ## Legacy. Use `threat-intel events categories edit` (`POST
   ## /events/event-categories/by-id/{category_id}`) instead. Available through
   ## 2026-11-28.
 
@@ -189,7 +189,7 @@ proc patchAccountsAccountIdCloudforceOneEventsCategoriesCategoryId*(client: Clou
                                                                     accountId: string,
                                                                     categoryId: string,
                                                                     body: PatchAccountsAccountIdCloudforceOneEventsCategoriesCategoryIdRequest): Future[PatchAccountsAccountIdCloudforceOneEventsCategoriesCategoryIdResponse] {.async.} =
-  ## Legacy. Use `threat-intel events categories update` (`PATCH
+  ## Legacy. Use `threat-intel events categories edit` (`PATCH
   ## /events/event-categories/by-id/{category_id}`) instead. Available through
   ## 2026-11-28.
 

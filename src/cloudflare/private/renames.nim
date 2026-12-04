@@ -1167,7 +1167,11 @@ proc renameHook*(v: types.FlagshipOfrepEvaluationFailure, fieldName: var string)
     fieldName = "errorDetails"
 
 proc renameHook*(v: types.GoogleTagGatewayGoogleTagGatewayConfig, fieldName: var string) {.inline.} =
-  if fieldName == "hideOriginalIp":
+  if fieldName == "forwardClientIpHeaders":
+    fieldName = "forward_client_ip_headers"
+  elif fieldName == "forward_client_ip_headers":
+    fieldName = "forwardClientIpHeaders"
+  elif fieldName == "hideOriginalIp":
     fieldName = "hide_original_ip"
   elif fieldName == "hide_original_ip":
     fieldName = "hideOriginalIp"
@@ -1181,7 +1185,11 @@ proc renameHook*(v: types.GoogleTagGatewayGoogleTagGatewayConfig, fieldName: var
     fieldName = "setUpTag"
 
 proc renameHook*(v: types.GoogleTagGatewayGoogleTagGatewayConfigResponse, fieldName: var string) {.inline.} =
-  if fieldName == "hideOriginalIp":
+  if fieldName == "forwardClientIpHeaders":
+    fieldName = "forward_client_ip_headers"
+  elif fieldName == "forward_client_ip_headers":
+    fieldName = "forwardClientIpHeaders"
+  elif fieldName == "hideOriginalIp":
     fieldName = "hide_original_ip"
   elif fieldName == "hide_original_ip":
     fieldName = "hideOriginalIp"
@@ -2289,6 +2297,10 @@ proc renameHook*(v: types.StreamVideos, fieldName: var string) {.inline.} =
     fieldName = "clipped_from"
   elif fieldName == "clipped_from":
     fieldName = "clippedFrom"
+  elif fieldName == "customerCode":
+    fieldName = "customer_code"
+  elif fieldName == "customer_code":
+    fieldName = "customerCode"
   elif fieldName == "encodingMode":
     fieldName = "encoding_mode"
   elif fieldName == "encoding_mode":

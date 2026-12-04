@@ -39,7 +39,7 @@ suite "user_subscription endpoints":
   test "GET /user/subscriptions":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.getUserSubscriptions()
+    discard waitFor client.getUserSubscriptions(1, 1)
 
   test "POST /user/subscriptions":
     let client = initCloudflareClient("test-key")

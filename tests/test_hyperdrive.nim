@@ -11,6 +11,14 @@ import cloudflare
 import ./common
 
 suite "hyperdrive serialization":
+  test "round-trips HyperdriveHyperdriveMtlsCertificateBinding":
+    let obj = newHyperdriveHyperdriveMtlsCertificateBinding()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.HyperdriveHyperdriveMtlsCertificateBinding)) == openjson.toJson(obj)
+
+  test "round-trips HyperdriveHyperdriveMtlsCertificateBindingResponse":
+    let obj = newHyperdriveHyperdriveMtlsCertificateBindingResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.HyperdriveHyperdriveMtlsCertificateBindingResponse)) == openjson.toJson(obj)
+
   test "round-trips HyperdriveApiResponseCommonFailure":
     let obj = newHyperdriveApiResponseCommonFailure()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.HyperdriveApiResponseCommonFailure)) == openjson.toJson(obj)
@@ -87,4 +95,9 @@ suite "hyperdrive endpoints":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
     discard waitFor client.postAccountsAccountIdHyperdriveIntegrationsOperationsPlanetScaleCreateDatabaseSignature("test")
+
+  test "POST /accounts/{account_id}/hyperdrive/mtls/bind":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.postAccountsAccountIdHyperdriveMtlsBind("test", newHyperdriveHyperdriveMtlsCertificateBinding())
 

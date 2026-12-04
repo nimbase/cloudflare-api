@@ -104,9 +104,9 @@ proc patchAccountsAccountIdContainersApplicationsApplicationId*(client: Cloudfla
 
 proc getAccountsAccountIdContainersApplicationsApplicationIdVersions*(client: CloudflareClient,
                                                                       applicationId: types.CcApplicationID): Future[JsonNode] {.async.} =
-  ## Returns all versions for a scheduler-backed application with
-  ## `scheduling_policy: "default"`. Versions and rollouts do not apply to
-  ## applications with `scheduling_policy: "durable_object"`.
+  ## Returns configuration history for applications with `scheduling_policy:
+  ## "default"`
+  ## and for Durable Object applications with versioning enabled.
 
   let res = await client.httpGET(fmt"/accounts/{account_id}/containers/applications/{applicationId}/versions")
   let body = await res.body
