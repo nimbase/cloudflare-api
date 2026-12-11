@@ -9,12 +9,14 @@ import ./private/metaclient
 import ./private/types
 
 
-proc getAccountsAccountIdPayPerUseOperatorConfiguration*(client: CloudflareClient,
-                                                         accountId: string): Future[types.PayPerCrawlPPUOperatorConfigurationResultResponse] {.async.} =
-  ## Gets the pay-per-use operator configuration for an account, including its
-  ## read-only non-billable classification timestamp.
+proc getAccountsAccountIdPayPerUseBuyerConfiguration*(client: CloudflareClient,
+                                                      accountId: string): Future[types.PayPerCrawlPPUOperatorConfigurationResultResponse] {.async.} =
+  ## Gets the pay-per-use operator configuration for an account, including the
+  ## buyer's stable ID, the one deals and the publisher's usage stats name, whether
+  ## Cloudflare has verified it, and its read-only billing method: manual until the
+  ## account's Stripe onboarding is OK, then stripe.
 
-  let res = await client.httpGET(fmt"/accounts/{accountId}/pay-per-use/operator/configuration")
+  let res = await client.httpGET(fmt"/accounts/{accountId}/pay-per-use/buyer/configuration")
   let body = await res.body
   case res.code
   of Http200:
@@ -22,16 +24,19 @@ proc getAccountsAccountIdPayPerUseOperatorConfiguration*(client: CloudflareClien
   else:
     raise newException(CloudflareClientError, body)
 
-proc putAccountsAccountIdPayPerUseOperatorConfiguration*(client: CloudflareClient,
-                                                         accountId: string,
-                                                         body: types.PayPerCrawlPPUOperatorConfiguration): Future[types.PayPerCrawlPPUOperatorConfigurationResponse] {.async.} =
-  ## Creates or updates the pay-per-use operator configuration for an account.
-  ## Creating an enabled configuration or re-enabling a disabled billable operator
-  ## requires completed Stripe onboarding, while non-billable operators do not; an
-  ## already-enabled operator is not affected by later Stripe status changes. A
-  ## Cloudflare-verified operator's name and default price cannot be changed.
+proc putAccountsAccountIdPayPerUseBuyerConfiguration*(client: CloudflareClient,
+                                                      accountId: string,
+                                                      body: types.PayPerCrawlPPUOperatorConfiguration): Future[types.PayPerCrawlPPUOperatorConfigurationResponse] {.async.} =
+  ## Creates or updates the pay-per-use operator configuration for an account. The
+  ## request replaces the whole configuration and only name is required: enabled is
+  ## false and default_price_usd_microcents is unset when they are omitted or null,
+  ## for an existing operator too. Re-enabling a disabled operator billed through
+  ## Stripe requires completed Stripe onboarding, while an operator billed manually
+  ## does not; an already-enabled operator is not affected by later Stripe status
+  ## changes. A Cloudflare-verified operator's name cannot be changed, but its
+  ## default price can.
 
-  let res = await client.httpPUT(fmt"/accounts/{accountId}/pay-per-use/operator/configuration", body)
+  let res = await client.httpPUT(fmt"/accounts/{accountId}/pay-per-use/buyer/configuration", body)
   let body = await res.body
   case res.code
   of Http200:
@@ -39,20 +44,34 @@ proc putAccountsAccountIdPayPerUseOperatorConfiguration*(client: CloudflareClien
   else:
     raise newException(CloudflareClientError, body)
 
-proc patchAccountsAccountIdPayPerUseOperatorConfiguration*(client: CloudflareClient,
-                                                           accountId: string,
-                                                           body: types.PayPerCrawlPPUOperatorConfigurationUpdate): Future[types.PayPerCrawlPPUOperatorConfigurationResponse] {.async.} =
+proc patchAccountsAccountIdPayPerUseBuyerConfiguration*(client: CloudflareClient,
+                                                        accountId: string,
+                                                        body: types.PayPerCrawlPPUOperatorConfigurationUpdate): Future[types.PayPerCrawlPPUOperatorConfigurationResponse] {.async.} =
   ## Updates one or more fields of an existing pay-per-use operator configuration.
-  ## Re-enabling a disabled billable operator requires completed Stripe onboarding,
-  ## while non-billable operators do not; an already-enabled operator is not affected
-  ## by later Stripe status changes. A Cloudflare-verified operator's name and
-  ## default price cannot be changed.
+  ## Re-enabling a disabled operator billed through Stripe requires completed Stripe
+  ## onboarding, while an operator billed manually does not; an already-enabled
+  ## operator is not affected by later Stripe status changes. A Cloudflare-verified
+  ## operator's name cannot be changed, but its default price can.
 
-  let res = await client.httpPATCH(fmt"/accounts/{accountId}/pay-per-use/operator/configuration", body)
+  let res = await client.httpPATCH(fmt"/accounts/{accountId}/pay-per-use/buyer/configuration", body)
   let body = await res.body
   case res.code
   of Http200:
     result = fromJson(body, types.PayPerCrawlPPUOperatorConfigurationResponse)
+  else:
+    raise newException(CloudflareClientError, body)
+
+proc getAccountsAccountIdPayPerUsePublisherConfiguration*(client: CloudflareClient,
+                                                          accountId: string): Future[types.PayPerCrawlPPUPublisherConfigurationResponse] {.async.} =
+  ## Returns the publisher's own configuration, including its stable publisher ID,
+  ## the one deals and usage reports name, plus its display name and enabled state.
+  ## The account needs the pay-per-use publisher entitlement.
+
+  let res = await client.httpGET(fmt"/accounts/{accountId}/pay-per-use/publisher/configuration")
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, types.PayPerCrawlPPUPublisherConfigurationResponse)
   else:
     raise newException(CloudflareClientError, body)
 

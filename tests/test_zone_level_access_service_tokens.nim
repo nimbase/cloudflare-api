@@ -11,9 +11,9 @@ import cloudflare
 import ./common
 
 suite "zone_level_access_service_tokens serialization":
-  test "round-trips AccessResponseCollection20":
-    let obj = newAccessResponseCollection20()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessResponseCollection20)) == openjson.toJson(obj)
+  test "round-trips AccessResponseCollection19":
+    let obj = newAccessResponseCollection19()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessResponseCollection19)) == openjson.toJson(obj)
 
   test "round-trips AccessSingleResponse19":
     let obj = newAccessSingleResponse19()

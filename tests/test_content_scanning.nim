@@ -11,25 +11,25 @@ import cloudflare
 import ./common
 
 suite "content_scanning serialization":
-  test "round-trips WafProductApiBundleCustomScanId":
-    let obj = newWafProductApiBundleCustomScanId()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WafProductApiBundleCustomScanId)) == openjson.toJson(obj)
+  test "round-trips WadPublicResponseStatus2":
+    let obj = newWadPublicResponseStatus2()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WadPublicResponseStatus2)) == openjson.toJson(obj)
 
-  test "round-trips WafProductApiBundleApiResponseCommonFailure2":
-    let obj = newWafProductApiBundleApiResponseCommonFailure2()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WafProductApiBundleApiResponseCommonFailure2)) == openjson.toJson(obj)
+  test "round-trips WadPublicCustomScanId":
+    let obj = newWadPublicCustomScanId()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WadPublicCustomScanId)) == openjson.toJson(obj)
 
-  test "round-trips WafProductApiBundleApiResponseCommon2":
-    let obj = newWafProductApiBundleApiResponseCommon2()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WafProductApiBundleApiResponseCommon2)) == openjson.toJson(obj)
+  test "round-trips WadPublicResponseCustomScanCollection":
+    let obj = newWadPublicResponseCustomScanCollection()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WadPublicResponseCustomScanCollection)) == openjson.toJson(obj)
 
-  test "round-trips WafProductApiBundleResponseCustomScanCollection":
-    let obj = newWafProductApiBundleResponseCustomScanCollection()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WafProductApiBundleResponseCustomScanCollection)) == openjson.toJson(obj)
+  test "round-trips WadPublicApiResponseCommonFailure2":
+    let obj = newWadPublicApiResponseCommonFailure2()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WadPublicApiResponseCommonFailure2)) == openjson.toJson(obj)
 
-  test "round-trips WafProductApiBundleResponseStatus2":
-    let obj = newWafProductApiBundleResponseStatus2()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WafProductApiBundleResponseStatus2)) == openjson.toJson(obj)
+  test "round-trips WadPublicApiResponseCommon2":
+    let obj = newWadPublicApiResponseCommon2()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WadPublicApiResponseCommon2)) == openjson.toJson(obj)
 
 suite "content_scanning endpoints":
   test "POST /zones/{zone_id}/content-upload-scan/disable":
@@ -55,7 +55,7 @@ suite "content_scanning endpoints":
   test "DELETE /zones/{zone_id}/content-upload-scan/payloads/{expression_id}":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.deleteZonesZoneIdContentUploadScanPayloadsExpressionId("test", newWafProductApiBundleCustomScanId())
+    discard waitFor client.deleteZonesZoneIdContentUploadScanPayloadsExpressionId("test", newWadPublicCustomScanId())
 
   test "GET /zones/{zone_id}/content-upload-scan/settings":
     let client = initCloudflareClient("test-key")

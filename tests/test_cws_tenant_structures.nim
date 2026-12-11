@@ -23,6 +23,10 @@ suite "cws_tenant_structures serialization":
     let obj = newCwsPageResponseTenantStructureNode()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.CwsPageResponseTenantStructureNode)) == openjson.toJson(obj)
 
+  test "round-trips CwsTenantNodeUpdateBody":
+    let obj = newCwsTenantNodeUpdateBody()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.CwsTenantNodeUpdateBody)) == openjson.toJson(obj)
+
   test "round-trips CwsUpdateTenantStructureInputBody":
     let obj = newCwsUpdateTenantStructureInputBody()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.CwsUpdateTenantStructureInputBody)) == openjson.toJson(obj)
@@ -104,7 +108,7 @@ suite "cws_tenant_structures endpoints":
   test "PUT /accounts/{account_id}/cws/tenant-structures/{structure_id}/nodes/{node_id}":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.putAccountsAccountIdCwsTenantStructuresStructureIdNodesNodeId("test", "test", "test", newCwsTenantNodeBody())
+    discard waitFor client.putAccountsAccountIdCwsTenantStructuresStructureIdNodesNodeId("test", "test", "test", newCwsTenantNodeUpdateBody())
 
   test "DELETE /accounts/{account_id}/cws/tenant-structures/{structure_id}/nodes/{node_id}":
     let client = initCloudflareClient("test-key")

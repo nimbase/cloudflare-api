@@ -255,7 +255,9 @@ proc getAccountsAccountIdR2BucketsBucketNameCustomDomains*(client: CloudflareCli
   ## m/api/resources/r2/subresources/buckets/subresources/domains/subresources/custom
   ## /methods/list/) (`GET
   ## /accounts/{account_id}/r2/buckets/{bucket_name}/domains/custom`) instead. This
-  ## endpoint will be removed.
+  ## endpoint will be removed on June 30, 2027. Successful responses carry a
+  ## `Deprecation` header, a `Sunset` header with the removal date, and a `Link`
+  ## header with `rel="successor-version"` that points to the replacement.
 
   let res = await client.httpGET(fmt"/accounts/{accountId}/r2/buckets/{bucketName}/custom_domains")
   let body = await res.body
@@ -270,17 +272,17 @@ proc postAccountsAccountIdR2BucketsBucketNameCustomDomains*(client: CloudflareCl
                                                             bucketName: types.R2BucketName,
                                                             body: types.R2AddCustomDomainLegacyRequest): Future[JsonNode] {.async.} =
   ## Registers a new custom domain for an existing R2 bucket. This endpoint does not
-  ## change whether the domain is enabled; enable it with [Configure Custom Domain Se
-  ## ttings](https://developers.cloudflare.com/api/resources/r2/subresources/buckets/
-  ## subresources/domains/subresources/custom/methods/update/). A domain that was
-  ## enabled on this bucket and then removed with the deprecated remove endpoint is
-  ## enabled again as soon as it is attached.
+  ## enable the domain; enable it with [Configure Custom Domain Settings](https://dev
+  ## elopers.cloudflare.com/api/resources/r2/subresources/buckets/subresources/domain
+  ## s/subresources/custom/methods/update/).
   ##
   ## Deprecated: use [Attach Custom Domain To Bucket](https://developers.cloudflare.c
   ## om/api/resources/r2/subresources/buckets/subresources/domains/subresources/custo
   ## m/methods/create/) (`POST
   ## /accounts/{account_id}/r2/buckets/{bucket_name}/domains/custom`) instead. This
-  ## endpoint will be removed.
+  ## endpoint will be removed on June 30, 2027. Successful responses carry a
+  ## `Deprecation` header, a `Sunset` header with the removal date, and a `Link`
+  ## header with `rel="successor-version"` that points to the replacement.
 
   let res = await client.httpPOST(fmt"/accounts/{accountId}/r2/buckets/{bucketName}/custom_domains", body)
   let body = await res.body
@@ -294,18 +296,18 @@ proc deleteAccountsAccountIdR2BucketsBucketNameCustomDomainsDomain*(client: Clou
                                                                     accountId: types.R2AccountIdentifier,
                                                                     bucketName: types.R2BucketName,
                                                                     domain: types.R2DomainName): Future[JsonNode] {.async.} =
-  ## Disconnects a custom domain from an R2 bucket and removes its configuration.
-  ## Unlike the replacement endpoint, it does not reset whether the domain is
-  ## enabled, so attaching the same domain to this bucket again restores its previous
-  ## state: a domain that was enabled before removal is enabled again immediately. It
-  ## succeeds when the account has no such domain, and fails with 409 when the domain
-  ## is attached to a different bucket.
+  ## Disconnects a custom domain from an R2 bucket, removes its configuration and
+  ## disables it. It succeeds when the account has no such domain, fails with 404
+  ## when the bucket does not exist, and fails with 409 when the domain is attached
+  ## to a different bucket.
   ##
   ## Deprecated: use [Remove Custom Domain From Bucket](https://developers.cloudflare
   ## .com/api/resources/r2/subresources/buckets/subresources/domains/subresources/cus
   ## tom/methods/delete/) (`DELETE
   ## /accounts/{account_id}/r2/buckets/{bucket_name}/domains/custom/{domain}`)
-  ## instead. This endpoint will be removed.
+  ## instead. This endpoint will be removed on June 30, 2027. Successful responses
+  ## carry a `Deprecation` header, a `Sunset` header with the removal date, and a
+  ## `Link` header with `rel="successor-version"` that points to the replacement.
 
   let res = await client.httpDELETE(fmt"/accounts/{accountId}/r2/buckets/{bucketName}/custom_domains/{domain}")
   let body = await res.body
@@ -661,7 +663,10 @@ proc postAccountsAccountIdR2TempAccessCredentials*(client: CloudflareClient,
                                                    body: types.R2TempAccessCredsRequest): Future[JsonNode] {.async.} =
   ## Creates temporary access credentials on a bucket that can be optionally scoped
   ## to prefixes or objects. The credentials grant either a permission level or an
-  ## explicit list of S3 actions.
+  ## explicit list of S3 actions. Set `cf-r2-jurisdiction` to the bucket's
+  ## jurisdiction; without the header the default jurisdiction is used. Credentials
+  ## created for a non-default jurisdiction only work on that jurisdiction's S3
+  ## endpoint.
 
   let res = await client.httpPOST(fmt"/accounts/{accountId}/r2/temp-access-credentials", body)
   let body = await res.body

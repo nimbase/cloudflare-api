@@ -10,14 +10,14 @@ import ./private/types
 
 
 proc getZonesZoneIdAccessApps*(client: CloudflareClient,
-                               zoneId: types.AccessIdentifier): Future[types.AccessResponseCollection23] {.async.} =
+                               zoneId: types.AccessIdentifier): Future[types.AccessResponseCollection22] {.async.} =
   ## List all Access Applications in a zone.
 
   let res = await client.httpGET(fmt"/zones/{zoneId}/access/apps")
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.AccessResponseCollection23)
+    result = fromJson(body, types.AccessResponseCollection22)
   else:
     raise newException(CloudflareClientError, body)
 

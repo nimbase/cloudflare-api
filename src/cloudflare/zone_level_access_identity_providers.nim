@@ -10,14 +10,14 @@ import ./private/types
 
 
 proc getZonesZoneIdAccessIdentityProviders*(client: CloudflareClient,
-                                            zoneId: types.AccessIdentifier): Future[types.AccessResponseCollection18] {.async.} =
+                                            zoneId: types.AccessIdentifier): Future[types.AccessResponseCollection17] {.async.} =
   ## Lists all configured identity providers.
 
   let res = await client.httpGET(fmt"/zones/{zoneId}/access/identity_providers")
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.AccessResponseCollection18)
+    result = fromJson(body, types.AccessResponseCollection17)
   else:
     raise newException(CloudflareClientError, body)
 

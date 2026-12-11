@@ -10,6 +10,9 @@ import ./private/types
 
 type
   GetAccountsAccountIdCloudforceOneV2BrandProtectionDomainMatchesResponse* = object
+    daily_limit: JsonNode
+      ## The account's daily new-match limit. `null` when no limit applies or it couldn't
+      ## be read. Updates to matches already stored are never limited.
     matches: seq[JsonNode]
     total: int64
       ## Number of matching domains available for pagination. For requests with several

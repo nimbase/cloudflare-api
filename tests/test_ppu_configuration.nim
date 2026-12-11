@@ -55,21 +55,30 @@ suite "ppu_configuration serialization":
     let obj = newPayPerCrawlPPUOperatorConfigurationResultResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PayPerCrawlPPUOperatorConfigurationResultResponse)) == openjson.toJson(obj)
 
+  test "round-trips PayPerCrawlPPUPublisherConfigurationResponse":
+    let obj = newPayPerCrawlPPUPublisherConfigurationResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PayPerCrawlPPUPublisherConfigurationResponse)) == openjson.toJson(obj)
+
 suite "ppu_configuration endpoints":
-  test "GET /accounts/{account_id}/pay-per-use/operator/configuration":
+  test "GET /accounts/{account_id}/pay-per-use/buyer/configuration":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.getAccountsAccountIdPayPerUseOperatorConfiguration("test")
+    discard waitFor client.getAccountsAccountIdPayPerUseBuyerConfiguration("test")
 
-  test "PUT /accounts/{account_id}/pay-per-use/operator/configuration":
+  test "PUT /accounts/{account_id}/pay-per-use/buyer/configuration":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.putAccountsAccountIdPayPerUseOperatorConfiguration("test", newPayPerCrawlPPUOperatorConfiguration())
+    discard waitFor client.putAccountsAccountIdPayPerUseBuyerConfiguration("test", newPayPerCrawlPPUOperatorConfiguration())
 
-  test "PATCH /accounts/{account_id}/pay-per-use/operator/configuration":
+  test "PATCH /accounts/{account_id}/pay-per-use/buyer/configuration":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.patchAccountsAccountIdPayPerUseOperatorConfiguration("test", newPayPerCrawlPPUOperatorConfigurationUpdate())
+    discard waitFor client.patchAccountsAccountIdPayPerUseBuyerConfiguration("test", newPayPerCrawlPPUOperatorConfigurationUpdate())
+
+  test "GET /accounts/{account_id}/pay-per-use/publisher/configuration":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdPayPerUsePublisherConfiguration("test")
 
   test "PATCH /accounts/{account_id}/pay-per-use/zones_can_be_enabled":
     let client = initCloudflareClient("test-key")

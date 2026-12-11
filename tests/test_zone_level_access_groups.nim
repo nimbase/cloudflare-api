@@ -11,13 +11,13 @@ import cloudflare
 import ./common
 
 suite "zone_level_access_groups serialization":
-  test "round-trips AccessResponseCollection19":
-    let obj = newAccessResponseCollection19()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessResponseCollection19)) == openjson.toJson(obj)
-
   test "round-trips AccessApiResponseCommonFailure":
     let obj = newAccessApiResponseCommonFailure()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessApiResponseCommonFailure)) == openjson.toJson(obj)
+
+  test "round-trips AccessResponseCollection18":
+    let obj = newAccessResponseCollection18()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessResponseCollection18)) == openjson.toJson(obj)
 
   test "round-trips AccessIdResponse":
     let obj = newAccessIdResponse()

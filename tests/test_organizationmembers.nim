@@ -35,6 +35,10 @@ suite "organizationmembers serialization":
     let obj = newOrganizationsCreateMemberRequest()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.OrganizationsCreateMemberRequest)) == openjson.toJson(obj)
 
+  test "round-trips OrganizationsMemberCreateErrorResponse":
+    let obj = newOrganizationsMemberCreateErrorResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.OrganizationsMemberCreateErrorResponse)) == openjson.toJson(obj)
+
   test "round-trips OrganizationsBatchCreateMembersRequest":
     let obj = newOrganizationsBatchCreateMembersRequest()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.OrganizationsBatchCreateMembersRequest)) == openjson.toJson(obj)

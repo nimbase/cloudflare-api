@@ -21,14 +21,14 @@ type
     require: Option[types.AccessRequire]
 
 proc getZonesZoneIdAccessGroups*(client: CloudflareClient,
-                                 zoneId: types.AccessIdentifier): Future[types.AccessResponseCollection19] {.async.} =
+                                 zoneId: types.AccessIdentifier): Future[types.AccessResponseCollection18] {.async.} =
   ## Lists all Access groups.
 
   let res = await client.httpGET(fmt"/zones/{zoneId}/access/groups")
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.AccessResponseCollection19)
+    result = fromJson(body, types.AccessResponseCollection18)
   else:
     raise newException(CloudflareClientError, body)
 

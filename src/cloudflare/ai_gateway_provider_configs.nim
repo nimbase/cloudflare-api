@@ -4,21 +4,13 @@
 # Nimbase CLI https://github.com/nimbase/nimbase
 #
 # License: MIT
-import std/[strformat, options, json]
+import std/[strformat, json]
 import ./private/metaclient
 
 type
   GetAccountsAccountIdAiGatewayGatewaysGatewayIdProviderConfigsResponse* = object
     result: seq[JsonNode]
     success: bool
-  PostAccountsAccountIdAiGatewayGatewaysGatewayIdProviderConfigsRequest = object
-    alias: string
-    default_config: bool
-    provider_slug: string
-    rate_limit: Option[float64]
-    rate_limit_period: Option[float64]
-    secret: Option[string]
-    secret_id: Option[string]
   PostAccountsAccountIdAiGatewayGatewaysGatewayIdProviderConfigsResponse* = object
     result: JsonNode
     success: bool
@@ -58,11 +50,12 @@ proc getAccountsAccountIdAiGatewayGatewaysGatewayIdProviderConfigs*(client: Clou
 
 proc postAccountsAccountIdAiGatewayGatewaysGatewayIdProviderConfigs*(client: CloudflareClient,
                                                                      accountId: string,
-                                                                     gatewayId: string,
-                                                                     body: PostAccountsAccountIdAiGatewayGatewaysGatewayIdProviderConfigsRequest): Future[PostAccountsAccountIdAiGatewayGatewaysGatewayIdProviderConfigsResponse] {.async.} =
+                                                                     gatewayId: string): Future[PostAccountsAccountIdAiGatewayGatewaysGatewayIdProviderConfigsResponse] {.async.} =
   ## Stores an upstream AI provider API key for an AI Gateway in the Secrets Store
   ## configured on the gateway, with an optional rate limit. Pass `secret` to store a
-  ## new key, or omit it to use an existing Secrets Store secret.
+  ## new key, or omit it to use an existing Secrets Store secret. For aws-bedrock,
+  ## pass `aws_role` instead to have AI Gateway assume an IAM role in your AWS
+  ## account.
 
   let res = await client.httpPOST(fmt"/accounts/{accountId}/ai-gateway/gateways/{gatewayId}/provider_configs", body)
   let body = await res.body

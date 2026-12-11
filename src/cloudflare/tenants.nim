@@ -44,10 +44,12 @@ proc getTenantsTenantIdAccounts*(client: CloudflareClient, tenantId: string,
                                  pageSize: int64 = default(int64)): Future[GetTenantsTenantIdAccountsResponse] {.async.} =
   ## Lists all Cloudflare accounts across this tenant's hierarchy using the legacy
   ## Account
-  ## response shape. Use `GET /organizations/{organization_id}/accounts` to list only
+  ## response shape. Use `GET /organizations/{organization_id}/accounts` to list
   ## accounts
-  ## immediately attached to a specific Organization using the modern Account
-  ## response shape.
+  ## immediately attached to a specific Organization (or, with
+  ## `include_descendants=true`,
+  ## attached anywhere in its subtree) using the modern Account response shape.
+  ## `include_descendants` does not apply to this endpoint.
   ## Use `page_token` and `page_size` for cursor pagination.
 
   var q = initOrderedTable[string, string]()

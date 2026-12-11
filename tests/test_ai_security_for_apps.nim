@@ -11,25 +11,25 @@ import cloudflare
 import ./common
 
 suite "ai_security_for_apps serialization":
-  test "round-trips WafProductApiBundleCustomTopics":
-    let obj = newWafProductApiBundleCustomTopics()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WafProductApiBundleCustomTopics)) == openjson.toJson(obj)
+  test "round-trips WadPublicResponseCustomTopics":
+    let obj = newWadPublicResponseCustomTopics()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WadPublicResponseCustomTopics)) == openjson.toJson(obj)
 
-  test "round-trips WafProductApiBundleSettings":
-    let obj = newWafProductApiBundleSettings()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WafProductApiBundleSettings)) == openjson.toJson(obj)
+  test "round-trips WadPublicSettings":
+    let obj = newWadPublicSettings()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WadPublicSettings)) == openjson.toJson(obj)
 
-  test "round-trips WafProductApiBundleApiResponseCommonFailure3":
-    let obj = newWafProductApiBundleApiResponseCommonFailure3()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WafProductApiBundleApiResponseCommonFailure3)) == openjson.toJson(obj)
+  test "round-trips WadPublicResponseSettings":
+    let obj = newWadPublicResponseSettings()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WadPublicResponseSettings)) == openjson.toJson(obj)
 
-  test "round-trips WafProductApiBundleResponseCustomTopics":
-    let obj = newWafProductApiBundleResponseCustomTopics()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WafProductApiBundleResponseCustomTopics)) == openjson.toJson(obj)
+  test "round-trips WadPublicApiResponseCommonFailure3":
+    let obj = newWadPublicApiResponseCommonFailure3()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WadPublicApiResponseCommonFailure3)) == openjson.toJson(obj)
 
-  test "round-trips WafProductApiBundleResponseSettings":
-    let obj = newWafProductApiBundleResponseSettings()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WafProductApiBundleResponseSettings)) == openjson.toJson(obj)
+  test "round-trips WadPublicCustomTopics":
+    let obj = newWadPublicCustomTopics()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WadPublicCustomTopics)) == openjson.toJson(obj)
 
 suite "ai_security_for_apps endpoints":
   test "GET /zones/{zone_id}/ai-security/custom-topics":
@@ -40,7 +40,7 @@ suite "ai_security_for_apps endpoints":
   test "PUT /zones/{zone_id}/ai-security/custom-topics":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.putZonesZoneIdAiSecurityCustomTopics("test", newWafProductApiBundleCustomTopics())
+    discard waitFor client.putZonesZoneIdAiSecurityCustomTopics("test", newWadPublicCustomTopics())
 
   test "GET /zones/{zone_id}/ai-security/settings":
     let client = initCloudflareClient("test-key")
@@ -50,5 +50,5 @@ suite "ai_security_for_apps endpoints":
   test "PUT /zones/{zone_id}/ai-security/settings":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.putZonesZoneIdAiSecuritySettings("test", newWafProductApiBundleSettings())
+    discard waitFor client.putZonesZoneIdAiSecuritySettings("test", newWadPublicSettings())
 

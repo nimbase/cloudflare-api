@@ -17,7 +17,7 @@ proc getAccountsAccountIdAccessApps*(client: CloudflareClient,
                                      targetAttributes: string = default(string),
                                      exact: bool = default(bool),
                                      search: string = default(string),
-                                     page: int64 = 1, perPage: int64 = 1000): Future[types.AccessResponseCollection8] {.async.} =
+                                     page: int64 = 1, perPage: int64 = 1000): Future[types.AccessResponseCollection7] {.async.} =
   ## Lists all Access applications in an account.
 
   var q = initOrderedTable[string, string]()
@@ -33,7 +33,7 @@ proc getAccountsAccountIdAccessApps*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.AccessResponseCollection8)
+    result = fromJson(body, types.AccessResponseCollection7)
   else:
     raise newException(CloudflareClientError, body)
 
@@ -154,7 +154,7 @@ proc getAccountOrZoneAccountOrZoneIdAccessApps*(client: CloudflareClient,
                                                 exact: bool = default(bool),
                                                 search: string = default(string),
                                                 page: int64 = 1,
-                                                perPage: int64 = 1000): Future[types.AccessResponseCollection8] {.async.} =
+                                                perPage: int64 = 1000): Future[types.AccessResponseCollection7] {.async.} =
   ## Lists all Access applications in an account or zone.
 
   var q = initOrderedTable[string, string]()
@@ -170,7 +170,7 @@ proc getAccountOrZoneAccountOrZoneIdAccessApps*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.AccessResponseCollection8)
+    result = fromJson(body, types.AccessResponseCollection7)
   else:
     raise newException(CloudflareClientError, body)
 

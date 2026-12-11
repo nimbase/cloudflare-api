@@ -174,6 +174,7 @@ type
   PostAccountsAccountIdCloudforceOneEventsQueriesCreateRequest = object
     alert_enabled: Option[bool]
     alert_rollup_enabled: Option[bool]
+    display_json: Option[string]
     name: string
     query_json: string
     rule_enabled: Option[bool]
@@ -190,6 +191,12 @@ type
       ## Creation timestamp
     custom_threat_feed_id: int64
       ## Deprecated: saved-query alerting and rules were removed. Always null.
+    display_json: string
+      ## Opaque JSON object string owned by the dashboard, holding display settings for
+      ## the saved view such as added charts. It is not part of the query and does not
+      ## affect alerts. Example:
+      ## {"version":1,"charts":["top:ATTACKER","time:ATTACKER:APT%2028"]}. At most 16 KB
+      ## (16,384 bytes). Null when unset.
     id: int64
       ## Unique identifier for the saved query
     name: string
@@ -218,6 +225,12 @@ type
       ## Creation timestamp
     custom_threat_feed_id: int64
       ## Deprecated: saved-query alerting and rules were removed. Always null.
+    display_json: string
+      ## Opaque JSON object string owned by the dashboard, holding display settings for
+      ## the saved view such as added charts. It is not part of the query and does not
+      ## affect alerts. Example:
+      ## {"version":1,"charts":["top:ATTACKER","time:ATTACKER:APT%2028"]}. At most 16 KB
+      ## (16,384 bytes). Null when unset.
     id: int64
       ## Unique identifier for the saved query
     name: string
@@ -237,6 +250,7 @@ type
   PostAccountsAccountIdCloudforceOneEventsQueriesQueryIdRequest = object
     alert_enabled: Option[bool]
     alert_rollup_enabled: Option[bool]
+    display_json: Option[string]
     name: Option[string]
     query_json: Option[string]
     rule_enabled: Option[bool]
@@ -253,6 +267,12 @@ type
       ## Creation timestamp
     custom_threat_feed_id: int64
       ## Deprecated: saved-query alerting and rules were removed. Always null.
+    display_json: string
+      ## Opaque JSON object string owned by the dashboard, holding display settings for
+      ## the saved view such as added charts. It is not part of the query and does not
+      ## affect alerts. Example:
+      ## {"version":1,"charts":["top:ATTACKER","time:ATTACKER:APT%2028"]}. At most 16 KB
+      ## (16,384 bytes). Null when unset.
     id: int64
       ## Unique identifier for the saved query
     name: string
@@ -272,6 +292,7 @@ type
   PatchAccountsAccountIdCloudforceOneEventsQueriesQueryIdRequest = object
     alert_enabled: Option[bool]
     alert_rollup_enabled: Option[bool]
+    display_json: Option[string]
     name: Option[string]
     query_json: Option[string]
     rule_enabled: Option[bool]
@@ -288,6 +309,12 @@ type
       ## Creation timestamp
     custom_threat_feed_id: int64
       ## Deprecated: saved-query alerting and rules were removed. Always null.
+    display_json: string
+      ## Opaque JSON object string owned by the dashboard, holding display settings for
+      ## the saved view such as added charts. It is not part of the query and does not
+      ## affect alerts. Example:
+      ## {"version":1,"charts":["top:ATTACKER","time:ATTACKER:APT%2028"]}. At most 16 KB
+      ## (16,384 bytes). Null when unset.
     id: int64
       ## Unique identifier for the saved query
     name: string

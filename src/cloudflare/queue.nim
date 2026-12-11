@@ -134,12 +134,13 @@ proc patchAccountsAccountIdEventSubscriptionsSubscriptionsSubscriptionId*(client
 
 proc getAccountsAccountIdQueues*(client: CloudflareClient,
                                  accountId: types.MqIdentifier, page: int64 = 1,
-                                 perPage: int64 = 100): Future[JsonNode] {.async.} =
+                                 perPage: int64 = 100, name: seq[string] = @[]): Future[JsonNode] {.async.} =
   ## Returns the queues owned by an account.
 
   var q = initOrderedTable[string, string]()
   q["page"] = $page
   q["per_page"] = $perPage
+  for v in name: q["name"] = $v
   let res = await client.httpGET(fmt"/accounts/{accountId}/queues", q)
   let body = await res.body
   case res.code

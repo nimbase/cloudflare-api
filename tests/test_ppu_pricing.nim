@@ -31,6 +31,10 @@ suite "ppu_pricing serialization":
     let obj = newPayPerCrawlApiErrorResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PayPerCrawlApiErrorResponse)) == openjson.toJson(obj)
 
+  test "round-trips PayPerCrawlPPUPublisherSuggestedPricingResponse":
+    let obj = newPayPerCrawlPPUPublisherSuggestedPricingResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PayPerCrawlPPUPublisherSuggestedPricingResponse)) == openjson.toJson(obj)
+
   test "round-trips PayPerCrawlApiNoResultResponse":
     let obj = newPayPerCrawlApiNoResultResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PayPerCrawlApiNoResultResponse)) == openjson.toJson(obj)
@@ -38,6 +42,10 @@ suite "ppu_pricing serialization":
   test "round-trips PayPerCrawlPPUPriceResponse":
     let obj = newPayPerCrawlPPUPriceResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PayPerCrawlPPUPriceResponse)) == openjson.toJson(obj)
+
+  test "round-trips PayPerCrawlPPUPublisherSuggestedPricing":
+    let obj = newPayPerCrawlPPUPublisherSuggestedPricing()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PayPerCrawlPPUPublisherSuggestedPricing)) == openjson.toJson(obj)
 
 suite "ppu_pricing endpoints":
   test "GET /accounts/{account_id}/pay-per-use/proposals":
@@ -49,6 +57,16 @@ suite "ppu_pricing endpoints":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
     discard waitFor client.postAccountsAccountIdPayPerUseProposals("test", newPayPerCrawlPPUOperatorProposalActionRequest())
+
+  test "GET /accounts/{account_id}/pay-per-use/publisher/suggested-pricing":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdPayPerUsePublisherSuggestedPricing("test")
+
+  test "PUT /accounts/{account_id}/pay-per-use/publisher/suggested-pricing":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.putAccountsAccountIdPayPerUsePublisherSuggestedPricing("test", newPayPerCrawlPPUPublisherSuggestedPricing())
 
   test "GET /zones/{zone_id}/pay-per-use/operators":
     let client = initCloudflareClient("test-key")

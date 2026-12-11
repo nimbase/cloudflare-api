@@ -19,6 +19,10 @@ suite "ai_gateway_policies serialization":
     let obj = cloudflare.PostAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesResponse)) == openjson.toJson(obj)
 
+  test "round-trips PostAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesSimulateResponse":
+    let obj = cloudflare.PostAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesSimulateResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesSimulateResponse)) == openjson.toJson(obj)
+
   test "round-trips GetAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesIdResponse":
     let obj = cloudflare.GetAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesIdResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.GetAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesIdResponse)) == openjson.toJson(obj)

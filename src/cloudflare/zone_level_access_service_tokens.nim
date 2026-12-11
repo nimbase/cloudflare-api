@@ -25,14 +25,14 @@ type
     tags: Option[types.AccessTags]
 
 proc getZonesZoneIdAccessServiceTokens*(client: CloudflareClient,
-                                        zoneId: types.AccessIdentifier): Future[types.AccessResponseCollection20] {.async.} =
+                                        zoneId: types.AccessIdentifier): Future[types.AccessResponseCollection19] {.async.} =
   ## Lists all service tokens.
 
   let res = await client.httpGET(fmt"/zones/{zoneId}/access/service_tokens")
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.AccessResponseCollection20)
+    result = fromJson(body, types.AccessResponseCollection19)
   else:
     raise newException(CloudflareClientError, body)
 

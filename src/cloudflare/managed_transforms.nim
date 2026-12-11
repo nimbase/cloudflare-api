@@ -11,7 +11,8 @@ import ./private/types
 
 proc getZonesZoneIdManagedHeaders*(client: CloudflareClient,
                                    zoneId: types.ManagedTransformsZoneId): Future[JsonNode] {.async.} =
-  ## Fetches a list of all Managed Transforms.
+  ## Lists the available Managed Transforms for a zone, including their enabled
+  ## state, grouped by request and response headers.
 
   let res = await client.httpGET(fmt"/zones/{zoneId}/managed_headers")
   let body = await res.body
@@ -23,7 +24,7 @@ proc getZonesZoneIdManagedHeaders*(client: CloudflareClient,
 
 proc deleteZonesZoneIdManagedHeaders*(client: CloudflareClient,
                                       zoneId: types.ManagedTransformsZoneId): Future[AsyncResponse] {.async.} =
-  ## Disables all Managed Transforms.
+  ## Disables all Managed Transforms for a zone.
 
   let res = await client.httpDELETE(fmt"/zones/{zoneId}/managed_headers")
   return res
@@ -31,7 +32,9 @@ proc deleteZonesZoneIdManagedHeaders*(client: CloudflareClient,
 proc patchZonesZoneIdManagedHeaders*(client: CloudflareClient,
                                      zoneId: types.ManagedTransformsZoneId,
                                      body: types.ManagedTransformsManagedTransformsPatch): Future[JsonNode] {.async.} =
-  ## Updates the status of one or more Managed Transforms.
+  ## Updates the enabled state of one or more Managed Transforms for a zone. Returns
+  ## the available Managed Transforms and their updated state, grouped by request and
+  ## response headers.
 
   let res = await client.httpPATCH(fmt"/zones/{zoneId}/managed_headers", body)
   let body = await res.body

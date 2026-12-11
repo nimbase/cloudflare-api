@@ -332,11 +332,14 @@ proc postAccountsAccountIdCloudforceOneV2PriorityIntelligenceResolve*(client: Cl
   ## Returns the requirement and event query that saving `definition` would generate,
   ## using the account's current organization profile and topic. `resolved.issues`
   ## lists problems that would block saving, and `resolved.notices` inputs that would
-  ## be ignored. Search events with `resolved.event_plan.branches`: a beta value for
-  ## running searches, not a stable contract, which changes whenever a topic's event
-  ## rules change. Show `resolved.event_plan.rules[].explanation` to explain matches.
-  ## Send `resolved.based_on` with the save so it fails with 409 if the profile or
-  ## topic changes in between. Nothing is saved, and no model is called.
+  ## be ignored. The query is compiled for `resolved.event_source`, `operational`
+  ## unless `definition.event_source` is `analytics`: search only datasets of that
+  ## kind. Analytics events have no tags, so their CVEs are matched in event text.
+  ## Search events with `resolved.event_plan.branches`: a beta value for running
+  ## searches, not a stable contract, which changes whenever a topic's event rules
+  ## change. Show `resolved.event_plan.rules[].explanation` to explain matches. Send
+  ## `resolved.based_on` with the save so it fails with 409 if the profile or topic
+  ## changes in between. Nothing is saved, and no model is called.
 
   let res = await client.httpPOST(fmt"/accounts/{accountId}/cloudforce-one/v2/priority-intelligence/resolve", body)
   return res

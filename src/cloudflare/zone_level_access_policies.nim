@@ -36,14 +36,14 @@ type
 
 proc getZonesZoneIdAccessAppsAppIdPolicies*(client: CloudflareClient,
                                             appId: types.AccessUuid,
-                                            zoneId: types.AccessIdentifier): Future[types.AccessResponseCollection24] {.async.} =
+                                            zoneId: types.AccessIdentifier): Future[types.AccessResponseCollection23] {.async.} =
   ## Lists Access policies configured for an application.
 
   let res = await client.httpGET(fmt"/zones/{zoneId}/access/apps/{appId}/policies")
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.AccessResponseCollection24)
+    result = fromJson(body, types.AccessResponseCollection23)
   else:
     raise newException(CloudflareClientError, body)
 

@@ -182,11 +182,16 @@ proc getOrganizationsOrganizationIdAccounts*(client: CloudflareClient,
                                              direction: OrganizationDirectionOption = directionAsc,
                                              includeTags: bool = default(bool),
                                              includeTotal: bool = true,
+                                             includeDescendants: bool = false,
                                              pageToken: string = default(string),
                                              pageSize: int64 = default(int64)): Future[GetOrganizationsOrganizationIdAccountsResponse] {.async.} =
-  ## Retrieve the accounts immediately attached to a specific organization. Accounts
-  ## attached to sub-organizations are not included. Use `page_token` and `page_size`
-  ## for cursor
+  ## Retrieve the accounts attached to a specific organization. By default only
+  ## accounts
+  ## immediately attached to the organization are returned and accounts attached to
+  ## sub-organizations are not included. Set `include_descendants=true` to also
+  ## return the
+  ## accounts attached to every sub-organization below it, at any depth. Each account
+  ## carries `parent_organization_id`. Use `page_token` and `page_size` for cursor
   ## pagination. The default response uses Account fields;
   ## `Accept: application/json; legacy=true` requests the LegacyAccount
   ## representation.
@@ -205,6 +210,7 @@ proc getOrganizationsOrganizationIdAccounts*(client: CloudflareClient,
   q["direction"] = $direction
   q["include_tags"] = $includeTags
   q["include_total"] = $includeTotal
+  q["include_descendants"] = $includeDescendants
   q["page_token"] = $pageToken
   q["page_size"] = $pageSize
   let res = await client.httpGET(fmt"/organizations/{organizationId}/accounts", q)

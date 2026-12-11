@@ -11,7 +11,7 @@ import ./private/types
 
 proc getAccountsAccountIdAccessCustomPages*(client: CloudflareClient,
                                             accountId: types.AccessIdentifier,
-                                            page: int64 = 1, perPage: int64 = 50): Future[types.AccessResponseCollection11] {.async.} =
+                                            page: int64 = 1, perPage: int64 = 50): Future[types.AccessResponseCollection10] {.async.} =
   ## List custom pages
 
   var q = initOrderedTable[string, string]()
@@ -21,7 +21,7 @@ proc getAccountsAccountIdAccessCustomPages*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.AccessResponseCollection11)
+    result = fromJson(body, types.AccessResponseCollection10)
   else:
     raise newException(CloudflareClientError, body)
 

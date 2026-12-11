@@ -46,7 +46,7 @@ proc postAccountsAccountIdAnalyticsSql*(client: CloudflareClient,
 
 proc getAccountsAccountIdAnalyticsSqlIntrospection*(client: CloudflareClient,
                                                     accountId: string,
-                                                    includeColumns: bool = false,
+                                                    includeColumns: bool = default(bool),
                                                     includeCustomAttributes: bool = false,
                                                     includeAttributes: bool = false,
                                                     includeWae: bool = true,
@@ -108,17 +108,19 @@ proc postAnalyticsSql*(client: CloudflareClient,
     raise newException(CloudflareClientError, body)
 
 proc getAnalyticsSqlIntrospection*(client: CloudflareClient, accountTag: string,
-                                   includeColumns: bool = false,
+                                   includeColumns: bool = default(bool),
                                    includeCustomAttributes: bool = false,
                                    includeAttributes: bool = false,
                                    includeWae: bool = true,
                                    includeLex: bool = true,
                                    datasetName: string = default(string)): Future[types.AnalyticsSqlIntrospectionResponse] {.async.} =
   ## Returns the analytics dataset catalogue. By default, the response contains
-  ## dataset names, titles, categories, descriptions, kinds, and hidden flags. Set
-  ## `include_columns` to include each dataset's column names, descriptions, data
-  ## types, and hidden flags. The caller must have Account Analytics Read permission
-  ## on the account identified by `account_tag`. Dataset names, descriptions, and
+  ## dataset names, titles, categories, descriptions, kinds, and hidden flags. Each
+  ## dataset's column names, descriptions, data types, and hidden flags are included
+  ## by default when `dataset_name` is supplied; set `include_columns=true` to
+  ## include them in an unfiltered listing, or `include_columns=false` to omit them
+  ## for a named dataset. The caller must have Account Analytics Read permission on
+  ## the account identified by `account_tag`. Dataset names, descriptions, and
   ## columns are the same for every authorized account. When
   ## `include_custom_attributes` or `include_attributes` is set, the response also
   ## includes attribute names and types discovered from that account's own data,

@@ -13,7 +13,7 @@ proc getAccountsAccountIdAccessAppsAppIdPolicies*(client: CloudflareClient,
                                                   appId: types.AccessUuid,
                                                   accountId: types.AccessIdentifier,
                                                   page: int64 = 1,
-                                                  perPage: int64 = 200): Future[types.AccessResponseCollection9] {.async.} =
+                                                  perPage: int64 = 200): Future[types.AccessResponseCollection8] {.async.} =
   ## Lists Access policies configured for an application. Returns both exclusively
   ## scoped and reusable policies used by the application.
 
@@ -24,7 +24,7 @@ proc getAccountsAccountIdAccessAppsAppIdPolicies*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.AccessResponseCollection9)
+    result = fromJson(body, types.AccessResponseCollection8)
   else:
     raise newException(CloudflareClientError, body)
 
@@ -94,7 +94,7 @@ proc deleteAccountsAccountIdAccessAppsAppIdPoliciesPolicyId*(client: CloudflareC
 proc putAccountsAccountIdAccessAppsAppIdPoliciesPolicyIdMakeReusable*(client: CloudflareClient,
                                                                       appId: types.AccessUuid,
                                                                       policyId: types.AccessUuid,
-                                                                      accountId: types.AccessIdentifier): Future[types.AccessResponseCollection9] {.async.} =
+                                                                      accountId: types.AccessIdentifier): Future[types.AccessResponseCollection8] {.async.} =
   ## Converts an application-scoped policy to a reusable policy. The policy will no
   ## longer be exclusively scoped to the application. Further updates to the policy
   ## should go through the /accounts/{account_id}/policies/{uid} endpoint.
@@ -103,7 +103,7 @@ proc putAccountsAccountIdAccessAppsAppIdPoliciesPolicyIdMakeReusable*(client: Cl
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.AccessResponseCollection9)
+    result = fromJson(body, types.AccessResponseCollection8)
   else:
     raise newException(CloudflareClientError, body)
 
@@ -112,7 +112,7 @@ proc getAccountOrZoneAccountOrZoneIdAccessAppsAppIdPolicies*(client: CloudflareC
                                                              appId: types.AccessUuid,
                                                              accountOrZoneId: types.AccessIdentifier,
                                                              page: int64 = 1,
-                                                             perPage: int64 = 200): Future[types.AccessResponseCollection9] {.async.} =
+                                                             perPage: int64 = 200): Future[types.AccessResponseCollection8] {.async.} =
   ## Lists Access policies configured for an application. Returns both exclusively
   ## scoped and reusable policies used by the application.
 
@@ -123,7 +123,7 @@ proc getAccountOrZoneAccountOrZoneIdAccessAppsAppIdPolicies*(client: CloudflareC
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.AccessResponseCollection9)
+    result = fromJson(body, types.AccessResponseCollection8)
   else:
     raise newException(CloudflareClientError, body)
 

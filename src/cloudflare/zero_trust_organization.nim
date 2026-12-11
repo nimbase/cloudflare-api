@@ -233,13 +233,10 @@ proc putAccountsAccountIdAccessOrganizationsDoh*(client: CloudflareClient,
 
 proc postAccountsAccountIdAccessOrganizationsRevokeUser*(client: CloudflareClient,
                                                          accountId: types.AccessIdentifier,
-                                                         devices: bool = default(bool),
                                                          body: PostAccountsAccountIdAccessOrganizationsRevokeUserRequest): Future[types.AccessEmptyResponse] {.async.} =
   ## Revokes a user's access across all applications.
 
-  var q = initOrderedTable[string, string]()
-  q["devices"] = $devices
-  let res = await client.httpPOST(fmt"/accounts/{accountId}/access/organizations/revoke_user", q)
+  let res = await client.httpPOST(fmt"/accounts/{accountId}/access/organizations/revoke_user", body)
   let body = await res.body
   case res.code
   of Http200:
@@ -249,7 +246,8 @@ proc postAccountsAccountIdAccessOrganizationsRevokeUser*(client: CloudflareClien
 
 proc getAccountsAccountIdAccessOrganizationsTrustSettings*(client: CloudflareClient,
                                                            accountId: types.AccessIdentifier): Future[types.AccessTrustSettingsResponse] {.async.} =
-  ## Returns the trust settings for your Zero Trust organization.
+  ## Returns the trust settings for your Zero Trust organization. Requires the
+  ## `tenant.unit.update` permission.
 
   let res = await client.httpGET(fmt"/accounts/{accountId}/access/organizations/trust_settings")
   let body = await res.body
@@ -262,7 +260,8 @@ proc getAccountsAccountIdAccessOrganizationsTrustSettings*(client: CloudflareCli
 proc putAccountsAccountIdAccessOrganizationsTrustSettings*(client: CloudflareClient,
                                                            accountId: types.AccessIdentifier,
                                                            body: PutAccountsAccountIdAccessOrganizationsTrustSettingsRequest): Future[types.AccessTrustSettingsResponse] {.async.} =
-  ## Replaces the trust settings for your Zero Trust organization.
+  ## Replaces the trust settings for your Zero Trust organization. Requires the
+  ## `tenant.unit.update` permission.
 
   let res = await client.httpPUT(fmt"/accounts/{accountId}/access/organizations/trust_settings", body)
   let body = await res.body
@@ -274,7 +273,8 @@ proc putAccountsAccountIdAccessOrganizationsTrustSettings*(client: CloudflareCli
 
 proc deleteAccountsAccountIdAccessOrganizationsTrustSettings*(client: CloudflareClient,
                                                               accountId: types.AccessIdentifier): Future[types.AccessTrustSettingsResponse] {.async.} =
-  ## Resets the trust settings for your Zero Trust organization.
+  ## Resets the trust settings for your Zero Trust organization. Requires the
+  ## `tenant.unit.update` permission.
 
   let res = await client.httpDELETE(fmt"/accounts/{accountId}/access/organizations/trust_settings")
   let body = await res.body
@@ -287,7 +287,8 @@ proc deleteAccountsAccountIdAccessOrganizationsTrustSettings*(client: Cloudflare
 proc patchAccountsAccountIdAccessOrganizationsTrustSettings*(client: CloudflareClient,
                                                              accountId: types.AccessIdentifier,
                                                              body: PatchAccountsAccountIdAccessOrganizationsTrustSettingsRequest): Future[types.AccessTrustSettingsResponse] {.async.} =
-  ## Updates the trust settings for your Zero Trust organization.
+  ## Updates the trust settings for your Zero Trust organization. Requires the
+  ## `tenant.unit.update` permission.
 
   let res = await client.httpPATCH(fmt"/accounts/{accountId}/access/organizations/trust_settings", body)
   let body = await res.body
@@ -357,13 +358,10 @@ proc patchAccountOrZoneAccountOrZoneIdAccessOrganizations*(client: CloudflareCli
 proc postAccountOrZoneAccountOrZoneIdAccessOrganizationsRevokeUser*(client: CloudflareClient,
                                                                     accountOrZone: AccountOrZone,
                                                                     accountOrZoneId: types.AccessIdentifier,
-                                                                    devices: bool = default(bool),
                                                                     body: PostAccountOrZoneAccountOrZoneIdAccessOrganizationsRevokeUserRequest): Future[types.AccessEmptyResponse] {.async.} =
   ## Revokes a user's access across all applications.
 
-  var q = initOrderedTable[string, string]()
-  q["devices"] = $devices
-  let res = await client.httpPOST(fmt"/{accountOrZone}/{accountOrZoneId}/access/organizations/revoke_user", q)
+  let res = await client.httpPOST(fmt"/{accountOrZone}/{accountOrZoneId}/access/organizations/revoke_user", body)
   let body = await res.body
   case res.code
   of Http200:

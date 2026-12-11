@@ -27,6 +27,17 @@ type
       ## The policy.
     success: bool
       ## Whether the request succeeded.
+  PostAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesSimulateRequest = object
+    draft_ids: Option[seq[string]]
+    identity: JsonNode
+    model: string
+    provider: string
+    spent: Option[JsonNode]
+  PostAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesSimulateResponse* = object
+    result: JsonNode
+      ## The decision for the test request.
+    success: bool
+      ## Whether the request succeeded.
   GetAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesIdResponse* = object
     result: JsonNode
       ## The policy.
@@ -77,7 +88,7 @@ proc postAccountsAccountIdAiGatewayGatewaysGatewayIdPolicies*(client: Cloudflare
                                                               accountId: string,
                                                               gatewayId: string,
                                                               body: PostAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesRequest): Future[PostAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesResponse] {.async.} =
-  ## Creates a policy on a gateway. It applies to requests as soon as it's created. A
+  ## Creates a policy on a gateway. It applies to requests within 15 minutes. A
   ## gateway can have up to 100 policies.
 
   let res = await client.httpPOST(fmt"/accounts/{accountId}/ai-gateway/gateways/{gatewayId}/policies", body)
@@ -85,6 +96,22 @@ proc postAccountsAccountIdAiGatewayGatewaysGatewayIdPolicies*(client: Cloudflare
   case res.code
   of Http200:
     result = fromJson(body, PostAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesResponse)
+  else:
+    raise newException(CloudflareClientError, body)
+
+proc postAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesSimulate*(client: CloudflareClient,
+                                                                      accountId: string,
+                                                                      gatewayId: string,
+                                                                      body: PostAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesSimulateRequest): Future[PostAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesSimulateResponse] {.async.} =
+  ## Shows what the gateway's policies would decide for a test request, without
+  ## sending it or recording spend. Pass `draft_ids` to apply drafts over the live
+  ## policies first: the result is what committing those drafts would decide.
+
+  let res = await client.httpPOST(fmt"/accounts/{accountId}/ai-gateway/gateways/{gatewayId}/policies/simulate", body)
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, PostAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesSimulateResponse)
   else:
     raise newException(CloudflareClientError, body)
 
@@ -106,7 +133,7 @@ proc deleteAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesId*(client: Cloudf
                                                                   accountId: string,
                                                                   gatewayId: string,
                                                                   id: string): Future[DeleteAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesIdResponse] {.async.} =
-  ## Deletes a policy from a gateway.
+  ## Deletes a policy from a gateway. It also discards the policy's draft, if any.
 
   let res = await client.httpDELETE(fmt"/accounts/{accountId}/ai-gateway/gateways/{gatewayId}/policies/{id}")
   let body = await res.body
@@ -122,7 +149,8 @@ proc patchAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesId*(client: Cloudfl
                                                                  id: string,
                                                                  body: PatchAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesIdRequest): Future[PatchAccountsAccountIdAiGatewayGatewaysGatewayIdPoliciesIdResponse] {.async.} =
   ## Changes the fields you send. Each one replaces the stored field whole, and
-  ## fields you leave out keep their values.
+  ## fields you leave out keep their values. The change applies to requests within 15
+  ## minutes. It also discards the policy's draft, if any.
 
   let res = await client.httpPATCH(fmt"/accounts/{accountId}/ai-gateway/gateways/{gatewayId}/policies/{id}", body)
   let body = await res.body

@@ -75,9 +75,17 @@ suite "applications serialization":
     let obj = newOnePaginatedSetupFlowList()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.OnePaginatedSetupFlowList)) == openjson.toJson(obj)
 
+  test "round-trips AlexandriaApplicationTagsResponse":
+    let obj = newAlexandriaApplicationTagsResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AlexandriaApplicationTagsResponse)) == openjson.toJson(obj)
+
   test "round-trips CcV4BaseErrorResponse":
     let obj = newCcV4BaseErrorResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.CcV4BaseErrorResponse)) == openjson.toJson(obj)
+
+  test "round-trips AlexandriaSetApplicationTagsRequest":
+    let obj = newAlexandriaSetApplicationTagsRequest()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AlexandriaSetApplicationTagsRequest)) == openjson.toJson(obj)
 
   test "round-trips AlexandriaGetApplicationsResponse":
     let obj = newAlexandriaGetApplicationsResponse()
@@ -165,4 +173,9 @@ suite "applications endpoints":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
     discard waitFor client.getAccountsAccountIdResourceLibraryApplicationsIdReferences("test", 1)
+
+  test "PUT /accounts/{account_id}/resource-library/applications/{id}/tags":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.putAccountsAccountIdResourceLibraryApplicationsIdTags("test", 1, newAlexandriaSetApplicationTagsRequest())
 

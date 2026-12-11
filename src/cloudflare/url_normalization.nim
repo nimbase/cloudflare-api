@@ -11,7 +11,7 @@ import ./private/types
 
 proc getZonesZoneIdUrlNormalization*(client: CloudflareClient,
                                      zoneId: types.UrlNormalizationZoneId): Future[JsonNode] {.async.} =
-  ## Fetches the current URL Normalization settings.
+  ## Returns the URL normalization type and scope configured for the zone.
 
   let res = await client.httpGET(fmt"/zones/{zoneId}/url_normalization")
   let body = await res.body
@@ -24,7 +24,10 @@ proc getZonesZoneIdUrlNormalization*(client: CloudflareClient,
 proc putZonesZoneIdUrlNormalization*(client: CloudflareClient,
                                      zoneId: types.UrlNormalizationZoneId,
                                      body: types.UrlNormalizationUrlNormalization): Future[JsonNode] {.async.} =
-  ## Updates the URL Normalization settings.
+  ## Sets the URL normalization type and scope for the zone and returns the updated
+  ## settings. The scope selects whether to normalize incoming URLs only, both
+  ## incoming URLs and URLs sent to the origin, or neither. Cloudflare's baseline URL
+  ## normalization still applies when the scope is none.
 
   let res = await client.httpPUT(fmt"/zones/{zoneId}/url_normalization", body)
   let body = await res.body
@@ -36,7 +39,7 @@ proc putZonesZoneIdUrlNormalization*(client: CloudflareClient,
 
 proc deleteZonesZoneIdUrlNormalization*(client: CloudflareClient,
                                         zoneId: types.UrlNormalizationZoneId): Future[AsyncResponse] {.async.} =
-  ## Deletes the URL Normalization settings.
+  ## Deletes the URL normalization settings for the zone.
 
   let res = await client.httpDELETE(fmt"/zones/{zoneId}/url_normalization")
   return res

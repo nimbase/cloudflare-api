@@ -10,14 +10,14 @@ import ./private/types
 
 
 proc getZonesZoneIdAccessAppsCa*(client: CloudflareClient,
-                                 zoneId: types.AccessIdentifier): Future[types.AccessResponseCollection21] {.async.} =
+                                 zoneId: types.AccessIdentifier): Future[types.AccessResponseCollection20] {.async.} =
   ## Lists short-lived certificate CAs and their public keys.
 
   let res = await client.httpGET(fmt"/zones/{zoneId}/access/apps/ca")
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.AccessResponseCollection21)
+    result = fromJson(body, types.AccessResponseCollection20)
   else:
     raise newException(CloudflareClientError, body)
 

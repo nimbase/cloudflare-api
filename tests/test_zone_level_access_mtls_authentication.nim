@@ -31,9 +31,9 @@ suite "zone_level_access_mtls_authentication serialization":
     let obj = newAccessApiResponseCommonFailure()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessApiResponseCommonFailure)) == openjson.toJson(obj)
 
-  test "round-trips AccessResponseCollection22":
-    let obj = newAccessResponseCollection22()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessResponseCollection22)) == openjson.toJson(obj)
+  test "round-trips AccessResponseCollection21":
+    let obj = newAccessResponseCollection21()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessResponseCollection21)) == openjson.toJson(obj)
 
 suite "zone_level_access_mtls_authentication endpoints":
   test "GET /zones/{zone_id}/access/certificates":

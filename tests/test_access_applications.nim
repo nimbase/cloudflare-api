@@ -43,13 +43,13 @@ suite "access_applications serialization":
     let obj = newAccessEmptyResponse2()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessEmptyResponse2)) == openjson.toJson(obj)
 
+  test "round-trips AccessResponseCollection7":
+    let obj = newAccessResponseCollection7()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessResponseCollection7)) == openjson.toJson(obj)
+
   test "round-trips AccessIdResponse":
     let obj = newAccessIdResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessIdResponse)) == openjson.toJson(obj)
-
-  test "round-trips AccessResponseCollection8":
-    let obj = newAccessResponseCollection8()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessResponseCollection8)) == openjson.toJson(obj)
 
   test "round-trips AccessSingleResponseUpdate":
     let obj = newAccessSingleResponseUpdate()

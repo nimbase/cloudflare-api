@@ -176,7 +176,7 @@ proc putAccountsAccountIdCwsTenantStructuresStructureIdNodesNodeId*(client: Clou
                                                                     accountId: string,
                                                                     structureId: string,
                                                                     nodeId: string,
-                                                                    body: types.CwsTenantNodeBody): Future[types.CwsResponseTenantStructureNode] {.async.} =
+                                                                    body: types.CwsTenantNodeUpdateBody): Future[types.CwsResponseTenantStructureNode] {.async.} =
   ## Updates the node's display name or parent while preserving its immutable
   ## identity fields.
 

@@ -7,8 +7,8 @@
 </p>
 
 <p align="center">
-  <a href="https://nimbase.github.io/cloudflare-api/">API reference</a><br>
-  <img src="https://github.com/nimbase/cloudflare-api/workflows/test/badge.svg" alt="Github Actions">  <img src="https://github.com/nimbase/cloudflare-api/workflows/docs/badge.svg" alt="Github Actions">
+  <a href="https://nimbase.github.io/cloudflare/">API reference</a><br>
+  <img src="https://github.com/nimbase/cloudflare/workflows/test/badge.svg" alt="Github Actions">  <img src="https://github.com/nimbase/cloudflare/workflows/docs/badge.svg" alt="Github Actions">
 </p>
 
 > [!NOTE]
@@ -17,7 +17,7 @@
 > generated sources by hand — regenerate with `nimbase` instead.
 
 ## Features
-- Typed client for Cloudflare API (3967 endpoints)
+- Typed client for Cloudflare API (4006 endpoints)
 - Bearer-token authentication
 - Mock-server backed test suite
 - Async-first, generated with Nimbase
@@ -43,8 +43,8 @@ when isMainModule:
 
 
 ### ❤ Contributions & Support
-- 🐛 Found a bug? [Create a new Issue](https://github.com/nimbase/cloudflare-api/issues)
-- 👋 Wanna help? [Fork it!](https://github.com/nimbase/cloudflare-api/fork)
+- 🐛 Found a bug? [Create a new Issue](https://github.com/nimbase/cloudflare/issues)
+- 👋 Wanna help? [Fork it!](https://github.com/nimbase/cloudflare/fork)
 
 ### 🎩 License
 MIT license. [Made with Nimbase Codegen](https://github.com/nimbase)<br>

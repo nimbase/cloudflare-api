@@ -180,8 +180,7 @@ proc getAccountsAccountIdAiGatewayBillingTopupEligibility*(client: CloudflareCli
                                                            accountId: string): Future[types.AigBillingGetTopupEligibilityV2Response] {.async.} =
   ## Reports whether the account can top up: its payment methods and whether each can
   ## pay for a top-up, whether a manual top-up is available and its limits, and the
-  ## auto top-up state. Advisory only: every top-up checks again. Answers 409 while
-  ## this endpoint isn't available for the account yet.
+  ## auto top-up state. Advisory only: every top-up checks again.
 
   let res = await client.httpGET(fmt"/accounts/{accountId}/ai-gateway/billing/topup/eligibility")
   let body = await res.body
@@ -195,9 +194,8 @@ proc postAccountsAccountIdAiGatewayBillingTopupEligibility*(client: CloudflareCl
                                                             accountId: string,
                                                             body: PostAccountsAccountIdAiGatewayBillingTopupEligibilityRequest): Future[types.AigBillingGetTopupEligibilityResponse] {.async.} =
   ## Deprecated: use GET /topup/eligibility, which reads the account's payment
-  ## methods itself. This endpoint keeps working while that one answers 409 for the
-  ## account. Reports whether the account can make a manual top-up, given the payment
-  ## methods in the request body. Advisory only: every top-up checks again.
+  ## methods itself. Reports whether the account can make a manual top-up, given the
+  ## payment methods in the request body. Advisory only: every top-up checks again.
 
   let res = await client.httpPOST(fmt"/accounts/{accountId}/ai-gateway/billing/topup/eligibility", body)
   let body = await res.body

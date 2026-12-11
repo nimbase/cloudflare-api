@@ -33,6 +33,7 @@ type
     retry_backoff: Option[string]
     retry_delay: Option[int64]
     retry_max_attempts: Option[int64]
+    secret_name_format: Option[string]
     spend_limits: Option[JsonNode]
     store_id: Option[string]
     stripe: Option[JsonNode]

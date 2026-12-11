@@ -11,7 +11,7 @@ import ./private/types
 
 proc getAccountsAccountIdAccessPolicies*(client: CloudflareClient,
                                          accountId: types.AccessIdentifier,
-                                         page: int64 = 1, perPage: int64 = 100): Future[types.AccessResponseCollection10] {.async.} =
+                                         page: int64 = 1, perPage: int64 = 100): Future[types.AccessResponseCollection9] {.async.} =
   ## Lists Access reusable policies.
 
   var q = initOrderedTable[string, string]()
@@ -21,7 +21,7 @@ proc getAccountsAccountIdAccessPolicies*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.AccessResponseCollection10)
+    result = fromJson(body, types.AccessResponseCollection9)
   else:
     raise newException(CloudflareClientError, body)
 

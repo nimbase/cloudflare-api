@@ -10,7 +10,7 @@ import ./private/types
 
 
 proc getZonesZoneIdLeakedCredentialChecks*(client: CloudflareClient,
-                                           zoneId: types.WafProductApiBundleIdentifier): Future[types.WafProductApiBundleResponseStatus] {.async.} =
+                                           zoneId: types.WadPublicIdentifier): Future[types.WadPublicResponseStatus] {.async.} =
   ## Get the current Leaked Credential Checks status for the zone. While enabled,
   ## Cloudflare scans incoming requests for usernames and passwords that were exposed
   ## in known data breaches.
@@ -19,13 +19,13 @@ proc getZonesZoneIdLeakedCredentialChecks*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.WafProductApiBundleResponseStatus)
+    result = fromJson(body, types.WadPublicResponseStatus)
   else:
     raise newException(CloudflareClientError, body)
 
 proc postZonesZoneIdLeakedCredentialChecks*(client: CloudflareClient,
-                                            zoneId: types.WafProductApiBundleIdentifier,
-                                            body: types.WafProductApiBundleStatus): Future[types.WafProductApiBundleResponseStatus] {.async.} =
+                                            zoneId: types.WadPublicIdentifier,
+                                            body: types.WadPublicStatus): Future[types.WadPublicResponseStatus] {.async.} =
   ## Update the Leaked Credential Checks status for the zone, enabling or disabling
   ## the detection. While enabled, the detection populates the
   ## `cf.waf.credential_check.*` fields, which you can reference in custom rules and
@@ -36,12 +36,12 @@ proc postZonesZoneIdLeakedCredentialChecks*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.WafProductApiBundleResponseStatus)
+    result = fromJson(body, types.WadPublicResponseStatus)
   else:
     raise newException(CloudflareClientError, body)
 
 proc getZonesZoneIdLeakedCredentialChecksDetections*(client: CloudflareClient,
-                                                     zoneId: types.WafProductApiBundleIdentifier): Future[types.WafProductApiBundleResponseCustomDetectionCollection] {.async.} =
+                                                     zoneId: types.WadPublicIdentifier): Future[types.WadPublicResponseCustomDetectionCollection] {.async.} =
   ## List the user-defined detection locations configured for Leaked Credential
   ## Checks, each with its own identifier. A custom detection location tells the WAF
   ## where to find the username and password in requests to your application.
@@ -50,13 +50,13 @@ proc getZonesZoneIdLeakedCredentialChecksDetections*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.WafProductApiBundleResponseCustomDetectionCollection)
+    result = fromJson(body, types.WadPublicResponseCustomDetectionCollection)
   else:
     raise newException(CloudflareClientError, body)
 
 proc postZonesZoneIdLeakedCredentialChecksDetections*(client: CloudflareClient,
-                                                      zoneId: types.WafProductApiBundleIdentifier,
-                                                      body: types.WafProductApiBundleCustomDetection): Future[types.WafProductApiBundleResponseCustomDetection] {.async.} =
+                                                      zoneId: types.WadPublicIdentifier,
+                                                      body: types.WadPublicCustomDetection): Future[types.WadPublicResponseCustomDetection] {.async.} =
   ## Create a detection location for credentials that the default scan locations do
   ## not cover, using Rules language expressions such as
   ## `lookup_json_string(http.request.body.raw, "user")`. Only the username
@@ -67,13 +67,13 @@ proc postZonesZoneIdLeakedCredentialChecksDetections*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.WafProductApiBundleResponseCustomDetection)
+    result = fromJson(body, types.WadPublicResponseCustomDetection)
   else:
     raise newException(CloudflareClientError, body)
 
 proc getZonesZoneIdLeakedCredentialChecksDetectionsDetectionId*(client: CloudflareClient,
-                                                                zoneId: types.WafProductApiBundleIdentifier,
-                                                                detectionId: types.WafProductApiBundleDetectionId): Future[types.WafProductApiBundleResponseCustomDetection] {.async.} =
+                                                                zoneId: types.WadPublicIdentifier,
+                                                                detectionId: types.WadPublicDetectionId): Future[types.WadPublicResponseCustomDetection] {.async.} =
   ## Get the username and password expressions of a single user-defined detection
   ## location, identified by its detection ID.
 
@@ -81,14 +81,14 @@ proc getZonesZoneIdLeakedCredentialChecksDetectionsDetectionId*(client: Cloudfla
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.WafProductApiBundleResponseCustomDetection)
+    result = fromJson(body, types.WadPublicResponseCustomDetection)
   else:
     raise newException(CloudflareClientError, body)
 
 proc putZonesZoneIdLeakedCredentialChecksDetectionsDetectionId*(client: CloudflareClient,
-                                                                zoneId: types.WafProductApiBundleIdentifier,
-                                                                detectionId: types.WafProductApiBundleDetectionId,
-                                                                body: types.WafProductApiBundleCustomDetection): Future[types.WafProductApiBundleResponseCustomDetection] {.async.} =
+                                                                zoneId: types.WadPublicIdentifier,
+                                                                detectionId: types.WadPublicDetectionId,
+                                                                body: types.WadPublicCustomDetection): Future[types.WadPublicResponseCustomDetection] {.async.} =
   ## Update the username and password expressions of an existing detection location,
   ## identified by its detection ID. Both expressions are overwritten, so omitting
   ## the password expression clears it.
@@ -97,13 +97,13 @@ proc putZonesZoneIdLeakedCredentialChecksDetectionsDetectionId*(client: Cloudfla
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.WafProductApiBundleResponseCustomDetection)
+    result = fromJson(body, types.WadPublicResponseCustomDetection)
   else:
     raise newException(CloudflareClientError, body)
 
 proc deleteZonesZoneIdLeakedCredentialChecksDetectionsDetectionId*(client: CloudflareClient,
-                                                                   zoneId: types.WafProductApiBundleIdentifier,
-                                                                   detectionId: types.WafProductApiBundleDetectionId): Future[types.WafProductApiBundleApiResponseCommon] {.async.} =
+                                                                   zoneId: types.WadPublicIdentifier,
+                                                                   detectionId: types.WadPublicDetectionId): Future[types.WadPublicApiResponseCommon] {.async.} =
   ## Delete a user-defined detection location, identified by its detection ID.
   ## Incoming requests are then scanned using only the default scan locations and the
   ## detection locations that remain.
@@ -112,6 +112,6 @@ proc deleteZonesZoneIdLeakedCredentialChecksDetectionsDetectionId*(client: Cloud
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.WafProductApiBundleApiResponseCommon)
+    result = fromJson(body, types.WadPublicApiResponseCommon)
   else:
     raise newException(CloudflareClientError, body)

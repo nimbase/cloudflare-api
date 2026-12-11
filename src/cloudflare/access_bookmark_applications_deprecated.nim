@@ -10,14 +10,14 @@ import ./private/types
 
 
 proc getAccountsAccountIdAccessBookmarks*(client: CloudflareClient,
-                                          accountId: types.AccessIdentifier3): Future[types.AccessResponseCollection15] {.async.} =
+                                          accountId: types.AccessIdentifier3): Future[types.AccessResponseCollection14] {.async.} =
   ## Lists Bookmark applications.
 
   let res = await client.httpGET(fmt"/accounts/{accountId}/access/bookmarks")
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.AccessResponseCollection15)
+    result = fromJson(body, types.AccessResponseCollection14)
   else:
     raise newException(CloudflareClientError, body)
 

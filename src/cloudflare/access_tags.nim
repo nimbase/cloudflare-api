@@ -14,7 +14,7 @@ type
 
 proc getAccountsAccountIdAccessTags*(client: CloudflareClient,
                                      accountId: types.AccessIdentifier,
-                                     page: int64 = 1, perPage: int64 = 50): Future[types.AccessResponseCollection16] {.async.} =
+                                     page: int64 = 1, perPage: int64 = 50): Future[types.AccessResponseCollection15] {.async.} =
   ## List tags
 
   var q = initOrderedTable[string, string]()
@@ -24,7 +24,7 @@ proc getAccountsAccountIdAccessTags*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.AccessResponseCollection16)
+    result = fromJson(body, types.AccessResponseCollection15)
   else:
     raise newException(CloudflareClientError, body)
 

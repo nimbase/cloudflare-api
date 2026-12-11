@@ -27,9 +27,9 @@ suite "access_application_scoped_policies serialization":
     let obj = newAccessIdResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessIdResponse)) == openjson.toJson(obj)
 
-  test "round-trips AccessResponseCollection9":
-    let obj = newAccessResponseCollection9()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessResponseCollection9)) == openjson.toJson(obj)
+  test "round-trips AccessResponseCollection8":
+    let obj = newAccessResponseCollection8()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessResponseCollection8)) == openjson.toJson(obj)
 
 suite "access_application_scoped_policies endpoints":
   test "GET /accounts/{account_id}/access/apps/{app_id}/policies":

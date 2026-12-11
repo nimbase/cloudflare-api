@@ -32,8 +32,7 @@ proc postAccountsAccountIdPayPerUseProposals*(client: CloudflareClient,
                                               body: types.PayPerCrawlPPUOperatorProposalActionRequest): Future[types.PayPerCrawlPPUPriceResponse] {.async.} =
   ## Accepts or rejects the pending pay-per-use price proposal identified by price_id
   ## in the request body. Acceptance requires an enabled operator with a verified
-  ## name, an enabled publisher zone, and matching billing classifications; rejection
-  ## remains available for cleanup.
+  ## name, and an enabled publisher zone; rejection remains available for cleanup.
 
   let res = await client.httpPOST(fmt"/accounts/{accountId}/pay-per-use/proposals", body)
   let body = await res.body
@@ -43,10 +42,39 @@ proc postAccountsAccountIdPayPerUseProposals*(client: CloudflareClient,
   else:
     raise newException(CloudflareClientError, body)
 
+proc getAccountsAccountIdPayPerUsePublisherSuggestedPricing*(client: CloudflareClient,
+                                                             accountId: string): Future[types.PayPerCrawlPPUPublisherSuggestedPricingResponse] {.async.} =
+  ## Returns ordered non-binding prices keyed by content type and unit. Each
+  ## dimension may be a known label slug or free text.
+
+  let res = await client.httpGET(fmt"/accounts/{accountId}/pay-per-use/publisher/suggested-pricing")
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, types.PayPerCrawlPPUPublisherSuggestedPricingResponse)
+  else:
+    raise newException(CloudflareClientError, body)
+
+proc putAccountsAccountIdPayPerUsePublisherSuggestedPricing*(client: CloudflareClient,
+                                                             accountId: string,
+                                                             body: types.PayPerCrawlPPUPublisherSuggestedPricing): Future[types.PayPerCrawlPPUPublisherSuggestedPricingResponse] {.async.} =
+  ## Replaces the publisher's complete ordered suggested-price list. Each row names a
+  ## content type and unit, either of which may be a known label slug or free text,
+  ## and may explain custom values with a description. An empty prices list clears
+  ## all suggestions.
+
+  let res = await client.httpPUT(fmt"/accounts/{accountId}/pay-per-use/publisher/suggested-pricing", body)
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, types.PayPerCrawlPPUPublisherSuggestedPricingResponse)
+  else:
+    raise newException(CloudflareClientError, body)
+
 proc getZonesZoneIdPayPerUseOperators*(client: CloudflareClient, zoneId: string,
                                        page: int64 = 1, perPage: int64 = 100): Future[types.PayPerCrawlPPUOperatorPricesResponse] {.async.} =
-  ## Lists a paginated set of enabled pay-per-use operators with verified names,
-  ## matching billing classification, and their prices for a zone.
+  ## Lists a paginated set of enabled pay-per-use operators with verified names and
+  ## their prices for a zone.
 
   var q = initOrderedTable[string, string]()
   q["page"] = $page
@@ -66,7 +94,7 @@ proc postZonesZoneIdPayPerUseOperatorsOperatorIdPrice*(client: CloudflareClient,
   ## Proposes a required price, withdraws a pending proposal, accepts an operator's
   ## default pay-per-use price, or resumes an accepted price before its scheduled
   ## expiry. Propose, accept_default, and resume require an enabled operator with a
-  ## verified name, an enabled publisher zone, and matching billing classifications.
+  ## verified name, and an enabled publisher zone.
 
   let res = await client.httpPOST(fmt"/zones/{zoneId}/pay-per-use/operators/{operatorId}/price", body)
   let body = await res.body

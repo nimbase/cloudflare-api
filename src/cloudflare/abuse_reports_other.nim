@@ -155,9 +155,10 @@ proc getAccountsAccountIdAbuseReportsReportIdAppealsEligibility*(client: Cloudfl
   ## behind that decision: whether it already has an open appeal, how many appeals
   ## have been submitted against it, and whether it has at least one mitigation that
   ## an appeal could reverse.
-  ## Report-level appeals are currently available only for DMCA (copyright) reports.
-  ## For other report types this operation returns the same `404 Report not found`
-  ## response as a report that does not exist for the account.
+  ## Report-level appeals are available for DMCA (copyright) reports, and for
+  ## trademark reports where enabled. For other report types this operation returns
+  ## the same `404 Report not found` response as a report that does not exist for the
+  ## account.
 
   let res = await client.httpGET(fmt"/accounts/{accountId}/abuse-reports/{reportId}/appeals/eligibility")
   let body = await res.body
@@ -229,8 +230,8 @@ proc postAccountsAccountIdAbuseReportsReportIdMitigationsAppeal*(client: Cloudfl
   ## unresolved appeal is idempotent and returns that mitigation in the in-review
   ## state.
   ## - To submit a report-level appeal, send `type` and, for a `counter_notice`, the
-  ## counter-notice details in `data`. Report-level appeals are currently available
-  ## only for DMCA (copyright) reports.
+  ## counter-notice details in `data`. Report-level appeals are available for DMCA
+  ## (copyright) reports, and for trademark reports where enabled.
 
   let res = await client.httpPOST(fmt"/accounts/{accountId}/abuse-reports/{reportId}/mitigations/appeal", body)
   let body = await res.body

@@ -788,6 +788,10 @@ type
     urls*: Option[seq[string]]
 
   AbuseReportsAppealEligibility* = ref object of RootObj
+    allowed_types*: seq[AbuseReportsAppealType]
+      ## Appeal types the report accepts right now, given its report type and notice
+      ## period. Listed even when `appealable` is false, and empty when the report
+      ## accepts no type.
     appeal_count*: int64
       ## Number of appeals submitted against the report so far.
     appealable*: bool
@@ -813,9 +817,11 @@ type
     misclassified = "misclassified"
 
   AbuseReportsAppealType* = enum
-    ## The type of appeal being submitted.
+    ## The type of appeal being submitted. "misclassified" says the report is a mistake
+    ## (shown as "False positive").
     counterNotice = "counter_notice"
     contentRemoved = "content_removed"
+    misclassified = "misclassified"
 
   AbuseReportsAuthErrorResponse* = ref object of RootObj
     ## The Abuse Reports API returns this HTTP 401 authorization error after
@@ -971,7 +977,8 @@ type
   AbuseReportsDBError* = string
 
   AbuseReportsDMCACounterNotice* = ref object of RootObj
-    ## Counter-notice details supporting an appeal.
+    ## Counter-notice details supporting an appeal. Used for a DMCA counter notice and
+    ## for a trademark counter-statement.
     city*: string
     company*: Option[string]
     counter_notice_response*: Option[string]
@@ -1183,17 +1190,23 @@ type
   AbuseReportsMitigationAppealRequest* = ref object of RootObj
     ## Submit an appeal for a report. Provide either a list of mitigations to appeal,
     ## or an appeal type with its supporting details, but not both. When type is
-    ## "counter_notice", the counter-notice details are required. A "content_removed"
-    ## appeal takes an optional explanation instead and is accepted only while the
-    ## report is in its Notice and Takedown notice period (`has_pending_notice` on the
-    ## eligibility response). Reports that allow a single appeal (`max_appeals` of 1)
-    ## never have a notice period and accept it whenever `appealable` is true.
+    ## "counter_notice", the counter-notice details are required. "content_removed" and
+    ## "misclassified" take an optional explanation instead. On DMCA and Trademark
+    ## reports, "content_removed" is accepted only while the report is in its Notice
+    ## and Takedown notice period (`has_pending_notice` on the eligibility response).
+    ## Reports that allow a single appeal (`max_appeals` of 1) never have a notice
+    ## period and accept it whenever `appealable` is true. Other report types accept
+    ## "content_removed" whenever `appealable` is true. "misclassified" is not accepted
+    ## on DMCA and Trademark reports, or on a report that was a DMCA report, and
+    ## "counter_notice" is accepted only on DMCA and Trademark reports. `allowed_types`
+    ## on the eligibility response lists the types the report accepts.
     appeals*: Option[seq[AbuseReportsMitigationAppeal]]
       ## List of mitigations to appeal.
     data*: Option[AbuseReportsDMCACounterNotice]
     explanation*: Option[string]
       ## Optional explanation for a "content_removed" appeal, such as how the content was
-      ## removed. Not accepted for other appeal types.
+      ## removed, or for a "misclassified" appeal, such as why the report is a mistake.
+      ## Not accepted for "counter_notice".
     `type`*: Option[AbuseReportsAppealType]
 
   AbuseReportsMitigationAppealResult* = ref object of RootObj
@@ -3983,24 +3996,16 @@ type
     success*: bool
       ## Whether the API call was successful.
     result_info*: Option[JsonNode]
-    result*: Option[seq[AccessReusablePolicyResp]]
+    result*: Option[seq[AccessCustomPageWithoutHtml]]
 
   AccessResponseCollection11* = ref object of RootObj
     errors*: AccessMessages
     messages*: AccessMessages
     success*: bool
       ## Whether the API call was successful.
-    result_info*: Option[JsonNode]
-    result*: Option[seq[AccessCustomPageWithoutHtml]]
-
-  AccessResponseCollection12* = ref object of RootObj
-    errors*: AccessMessages
-    messages*: AccessMessages
-    success*: bool
-      ## Whether the API call was successful.
     result*: Option[seq[AccessAccessRequests]]
 
-  AccessResponseCollection13* = ref object of RootObj
+  AccessResponseCollection12* = ref object of RootObj
     errors*: AccessMessages
     messages*: AccessMessages
     success*: bool
@@ -4008,7 +4013,7 @@ type
     result_info*: Option[JsonNode]
     result*: Option[seq[AccessJitRequestLog]]
 
-  AccessResponseCollection14* = ref object of RootObj
+  AccessResponseCollection13* = ref object of RootObj
     errors*: AccessMessages
     messages*: AccessMessages
     success*: bool
@@ -4016,7 +4021,7 @@ type
     result_info*: Option[JsonNode]
     result*: Option[seq[AccessSeats]]
 
-  AccessResponseCollection15* = ref object of RootObj
+  AccessResponseCollection14* = ref object of RootObj
     errors*: AccessMessages
     messages*: AccessMessages
     success*: bool
@@ -4024,7 +4029,7 @@ type
     result_info*: Option[JsonNode]
     result*: Option[seq[AccessBookmarks]]
 
-  AccessResponseCollection16* = ref object of RootObj
+  AccessResponseCollection15* = ref object of RootObj
     errors*: AccessMessages
     messages*: AccessMessages
     success*: bool
@@ -4032,7 +4037,7 @@ type
     result_info*: Option[JsonNode]
     result*: Option[seq[AccessTag]]
 
-  AccessResponseCollection17* = ref object of RootObj
+  AccessResponseCollection16* = ref object of RootObj
     errors*: AccessMessages
     messages*: AccessMessages
     success*: bool
@@ -4040,7 +4045,7 @@ type
     result_info*: Option[JsonNode]
     result*: Option[seq[AccessAuthenticatorDeviceAaguid]]
 
-  AccessResponseCollection18* = ref object of RootObj
+  AccessResponseCollection17* = ref object of RootObj
     errors*: AccessMessages
     messages*: AccessMessages
     success*: bool
@@ -4048,13 +4053,21 @@ type
     result_info*: Option[JsonNode]
     result*: Option[seq[JsonNode]]
 
-  AccessResponseCollection19* = ref object of RootObj
+  AccessResponseCollection18* = ref object of RootObj
     errors*: AccessMessages
     messages*: AccessMessages
     success*: bool
       ## Whether the API call was successful.
     result_info*: Option[JsonNode]
     result*: Option[seq[AccessGroups3]]
+
+  AccessResponseCollection19* = ref object of RootObj
+    errors*: AccessMessages
+    messages*: AccessMessages
+    success*: bool
+      ## Whether the API call was successful.
+    result_info*: Option[JsonNode]
+    result*: Option[seq[AccessServiceTokens2]]
 
   AccessResponseCollection2* = ref object of RootObj
     errors*: AccessMessages
@@ -4070,7 +4083,7 @@ type
     success*: bool
       ## Whether the API call was successful.
     result_info*: Option[JsonNode]
-    result*: Option[seq[AccessServiceTokens2]]
+    result*: Option[seq[AccessCa2]]
 
   AccessResponseCollection21* = ref object of RootObj
     errors*: AccessMessages
@@ -4078,7 +4091,7 @@ type
     success*: bool
       ## Whether the API call was successful.
     result_info*: Option[JsonNode]
-    result*: Option[seq[AccessCa2]]
+    result*: Option[seq[AccessCertificates3]]
 
   AccessResponseCollection22* = ref object of RootObj
     errors*: AccessMessages
@@ -4086,7 +4099,7 @@ type
     success*: bool
       ## Whether the API call was successful.
     result_info*: Option[JsonNode]
-    result*: Option[seq[AccessCertificates3]]
+    result*: Option[seq[AccessApps]]
 
   AccessResponseCollection23* = ref object of RootObj
     errors*: AccessMessages
@@ -4094,17 +4107,9 @@ type
     success*: bool
       ## Whether the API call was successful.
     result_info*: Option[JsonNode]
-    result*: Option[seq[AccessApps]]
-
-  AccessResponseCollection24* = ref object of RootObj
-    errors*: AccessMessages
-    messages*: AccessMessages
-    success*: bool
-      ## Whether the API call was successful.
-    result_info*: Option[JsonNode]
     result*: Option[seq[AccessPolicies]]
 
-  AccessResponseCollection25* = ref object of RootObj
+  AccessResponseCollection24* = ref object of RootObj
     errors*: AccessMessages
     messages*: AccessMessages
     success*: bool
@@ -4150,7 +4155,7 @@ type
     success*: bool
       ## Whether the API call was successful.
     result_info*: Option[JsonNode]
-    result*: Option[seq[AccessCertificates2]]
+    result*: Option[seq[AccessAppResponse]]
 
   AccessResponseCollection8* = ref object of RootObj
     errors*: AccessMessages
@@ -4158,7 +4163,7 @@ type
     success*: bool
       ## Whether the API call was successful.
     result_info*: Option[JsonNode]
-    result*: Option[seq[AccessAppResponse]]
+    result*: Option[seq[AccessAppPolicyResult]]
 
   AccessResponseCollection9* = ref object of RootObj
     errors*: AccessMessages
@@ -4166,7 +4171,7 @@ type
     success*: bool
       ## Whether the API call was successful.
     result_info*: Option[JsonNode]
-    result*: Option[seq[AccessAppPolicyResult]]
+    result*: Option[seq[AccessReusablePolicyResp]]
 
   AccessResponseCollectionHostnames* = ref object of RootObj
     errors*: AccessMessages
@@ -4763,9 +4768,10 @@ type
 
   AccessServiceTokenInactivity* = ref object of RootObj
     ## Configures automatic enforcement for inactive service tokens. A service token is
-    ## inactive if no policy references it, and it has not successfully authenticated
-    ## with an Access application during the selected inactivity period. This setting
-    ## applies to every service token in your Zero Trust account.
+    ## inactive if it has not successfully authenticated with an Access application
+    ## during the selected inactivity period. This setting applies to every service
+    ## token in your Zero Trust account. Service tokens referenced by a policy or
+    ## application are not deleted.
     action*: string
       ## The action applied to an inactive service token.
     enabled*: bool
@@ -6599,6 +6605,16 @@ type
 
   AlexandriaApplicationSupported* = seq[string]
 
+  AlexandriaApplicationTags* = ref object of RootObj
+    ## Tags as key-value pairs. An empty value makes a key-only tag.
+
+  AlexandriaApplicationTagsResponse* = ref object of RootObj
+    errors*: AlexandriaMessages
+    messages*: AlexandriaMessages
+    success*: bool
+      ## Indicates whether the API call was successful.
+    result*: JsonNode
+
   AlexandriaApplicationType* = string
 
   AlexandriaApplicationTypeDescription* = string
@@ -6690,6 +6706,9 @@ type
 
   AlexandriaMessages* = seq[JsonNode]
 
+  AlexandriaSetApplicationTagsRequest* = ref object of RootObj
+    tags*: AlexandriaApplicationTags
+
   AlexandriaUpdateApplicationRequest* = ref object of RootObj
     ## Update the network matchers for the application. The service preserves omitted
     ## matcher lists; send an empty array to clear a list. The resulting application
@@ -6779,7 +6798,8 @@ type
     category*: string
       ## Human-readable dataset category from the catalogue metadata.
     columns*: Option[seq[AnalyticsSqlIntrospectionColumn]]
-      ## Present when `include_columns` is true.
+      ## Present when `include_columns` is true, which also defaults to true when
+      ## `dataset_name` is supplied.
     custom_attributes*: Option[seq[AnalyticsSqlCustomAttribute]]
       ## Present when `include_custom_attributes` is true and the dataset supports custom
       ## attributes. Deprecated in favor of `attributes`.
@@ -6820,8 +6840,13 @@ type
 
   AnalyticsSqlIntrospectionSampling* = enum
     ## Whether the dataset is sampled. `unsampled` means every row is recorded.
-    ## `adaptive` means Adaptive Bit Rate (ABR) sampling is applied, and aggregates
-    ## must be weighted accordingly.
+    ## `adaptive` means Adaptive Bit Rate (ABR) sampling is applied: each stored row
+    ## represents one or more original events. Aggregates that count, total, or average
+    ## values (`COUNT(*)`, `countIf`, `SUM`, `AVG`, `topK`) apply the stored sample
+    ## weight automatically. Do not weight them again by aggregating the weight column
+    ## itself (usually `sampleInterval`): for example, `SUM(sampleInterval)` applies
+    ## the weight twice and over-counts. Functions with an explicit weight argument
+    ## (`quantileWeighted`, `topKWeighted`) use the weight the caller passes.
     ##
     unsampled = "unsampled"
     adaptive = "adaptive"
@@ -6866,6 +6891,16 @@ type
   AnalyticsSqlSqlQueryStatistics* = ref object of RootObj
     ## Execution statistics. All counters are zero for queries authorized through
     ## Worker script grants.
+    abr_multiplier*: float64
+      ## Sampling interval of the ABR tier that answered the query on the ClickHouse
+      ## backend — the thinning factor of the ladder table that was queried, not the
+      ## effective ratio of original rows represented by the returned rows (compute that
+      ## with `COUNT(*) / SUM(1/sampleInterval)`; see the SQL reference). `1` means full
+      ## resolution — an unsampled dataset, a full-resolution tier, a cached response, or
+      ## no tier reported. Weighted aggregates such as `COUNT(*)` are already
+      ## resolution-stable and must not be divided by this value. Log Explorer responses
+      ## have no `statistics` envelope.
+      ##
     bytes_read*: int64
       ## Number of source bytes read while executing the query.
     elapsed_ms*: int64
@@ -9219,8 +9254,6 @@ type
     muse*: Option[BotManagementAiAgentAction]
     openai_agent*: Option[BotManagementAiAgentAction]
 
-  BotManagementAiBotsMigrationOptOut* = bool
-
   BotManagementAiBotsProtection* = enum
     ## Enable rule to block AI Scrapers and Crawlers.
     Block = "block"
@@ -9269,7 +9302,6 @@ type
 
   BotManagementBaseConfig* = ref object of RootObj
     ai_agents*: Option[BotManagementAiAgents]
-    ai_bots_migration_opt_out*: Option[BotManagementAiBotsMigrationOptOut]
     ai_bots_protection*: Option[BotManagementAiBotsProtection]
     ai_search*: Option[BotManagementAiSearch]
     ai_training*: Option[BotManagementAiTraining]
@@ -9287,7 +9319,6 @@ type
 
   BotManagementBmSubscriptionConfig* = ref object of RootObj
     ai_agents*: Option[BotManagementAiAgents]
-    ai_bots_migration_opt_out*: Option[BotManagementAiBotsMigrationOptOut]
     ai_bots_protection*: Option[BotManagementAiBotsProtection]
     ai_search*: Option[BotManagementAiSearch]
     ai_training*: Option[BotManagementAiTraining]
@@ -9309,7 +9340,6 @@ type
 
   BotManagementBotFightModeConfig* = ref object of RootObj
     ai_agents*: Option[BotManagementAiAgents]
-    ai_bots_migration_opt_out*: Option[BotManagementAiBotsMigrationOptOut]
     ai_bots_protection*: Option[BotManagementAiBotsProtection]
     ai_search*: Option[BotManagementAiSearch]
     ai_training*: Option[BotManagementAiTraining]
@@ -9416,7 +9446,6 @@ type
 
   BotManagementSbfmDefinitelyConfig* = ref object of RootObj
     ai_agents*: Option[BotManagementAiAgents]
-    ai_bots_migration_opt_out*: Option[BotManagementAiBotsMigrationOptOut]
     ai_bots_protection*: Option[BotManagementAiBotsProtection]
     ai_search*: Option[BotManagementAiSearch]
     ai_training*: Option[BotManagementAiTraining]
@@ -9447,7 +9476,6 @@ type
 
   BotManagementSbfmLikelyConfig* = ref object of RootObj
     ai_agents*: Option[BotManagementAiAgents]
-    ai_bots_migration_opt_out*: Option[BotManagementAiBotsMigrationOptOut]
     ai_bots_protection*: Option[BotManagementAiBotsProtection]
     ai_search*: Option[BotManagementAiSearch]
     ai_training*: Option[BotManagementAiTraining]
@@ -11199,6 +11227,7 @@ type
       ## The image for the current container placement, or the image currently configured
       ## for the application when the instance lacks a placement.
       ##
+    last_termination*: Option[CcContainerInstanceTermination]
     location*: Option[CcContainerInstanceLocation]
     name*: Option[string]
       ## The customer-provided instance name, when available. Its UTF-8 encoding uses at
@@ -11216,6 +11245,7 @@ type
     image*: Option[JsonNode]
       ## The image for the current container placement, when one is available.
       ##
+    last_termination*: Option[CcContainerInstanceTermination]
     location*: Option[CcContainerInstanceLocation]
     name*: Option[string]
       ## The customer-provided instance name, when available. Its UTF-8 encoding uses at
@@ -11258,6 +11288,26 @@ type
     unhealthy = "unhealthy"
     inactive = "inactive"
     unknown = "unknown"
+
+  CcContainerInstanceTermination* = ref object of RootObj
+    ## The most recent retained termination of this logical instance, independent of
+    ## its current state. Shutdown attribution varies by runtime and may be
+    ## unavailable.
+    exit_code*: Option[int64]
+      ## The reported process exit code. Omitted when unknown.
+    last_signal*: Option[JsonNode]
+      ## The last successful caller signal request. This does not establish that the
+      ## signal caused termination.
+    placement_id*: string
+    requested_stop_reason*: Option[string]
+      ## The runtime stop reason requested by the host, before compatibility mapping.
+    runtime_reason*: Option[string]
+      ## The runtime's reported stop reason, when available.
+    shutdown_signal*: Option[int64]
+      ## The signal received by the launcher when shutdown_trigger is launcher_signal.
+    shutdown_trigger*: Option[string]
+      ## The observed request that initiated runtime shutdown, when known.
+    stopped_at*: CcISO8601Timestamp
 
   CcContainersAccountRegistryToken* = ref object of RootObj
     ## Credentials returned for an authenticated registry configured on a Containers
@@ -14603,6 +14653,16 @@ type
       ## Native ID of this node's parent. Required for non-root nodes and omitted for the
       ## root. The parent must be in the same structure and able to contain this node
       ## kind.
+
+  CwsTenantNodeUpdateBody* = ref object of RootObj
+    name*: Option[string]
+      ## Full replacement display name.
+    native_id*: string
+      ## Cloud-native identifier. Must match the existing immutable value.
+    node_kind*: string
+      ## Position in the tree. Must match the existing immutable value.
+    parent*: Option[string]
+      ## Full replacement parent native ID; omit for the root.
 
   CwsTenantStructure* = ref object of RootObj
     application*: string
@@ -22286,8 +22346,10 @@ type
       ## Set to `true` and omit `unit` to create a standalone Free Account. If provided,
       ## this field must be `true`.
     `type`*: Option[JsonNode]
-      ## the type of account being created. For self-serve customers, use standard. for
-      ## enterprise customers, use enterprise.
+      ## The type of Account to create. Use `enterprise` only with a `unit` in an
+      ## Organization that is entitled to create Enterprise Accounts; otherwise the
+      ## request is rejected. Standalone Accounts must be `standard`. The type cannot be
+      ## changed after the Account is created.
     unit*: Option[JsonNode]
       ## Information related to the tenant unit. Provide its ID and omit `standalone` to
       ## create the Account within an Organization. See
@@ -25272,8 +25334,7 @@ type
       ## of traffic set by default_percent and session_percent. Set to dynamic to shed
       ## traffic automatically when the load reported by the pool's origins exceeds
       ## target_load. Dynamic load shedding only applies to new sessions and traffic
-      ## without session affinity. Dynamic load shedding is currently in limited
-      ## availability.
+      ## without session affinity. Dynamic load shedding is currently in beta.
     scaling_factor*: Option[float64]
       ## Controls how aggressively traffic is shed once the pool load exceeds
       ## target_load. Higher values shed more traffic for the same amount of excess load.
@@ -28710,12 +28771,19 @@ type
   ManagedDefenseVulnerabilityDiscoveryScan* = ref object of RootObj
     completed_at*: Option[string]
     id*: string
+    initiated_by*: string
+      ## Who started the scan. `operator` marks a scan Cloudflare ran on the account's
+      ## repositories and shared with the account; it was not created through this API.
     message*: Option[string]
     phase*: Option[string]
     repositories*: seq[ManagedDefenseVulnerabilityDiscoveryScanRepository]
     started_at*: Option[string]
     status*: string
     submitted_at*: string
+    superseded_by*: Option[string]
+      ## ID of the scan that replaced this one. Its replacement carries the reviewed
+      ## results. While no report is published or withdrawn for this scan, its report
+      ## routes return 410 `report_superseded` naming the replacement.
     telemetry_window*: Option[JsonNode]
       ## Telemetry interval persisted when the request was accepted. Absent only for
       ## requests accepted before defaults were persisted.
@@ -29946,6 +30014,16 @@ type
     code*: Option[int64]
     message*: Option[string]
 
+  MonetizationWalletsActivationInput* = ref object of RootObj
+    accepted_terms_of_service*: bool
+      ## Confirms acceptance of the wallets terms of service.
+
+  MonetizationWalletsActivationResponse* = ref object of RootObj
+    errors*: seq[MonetizationResponseInfo]
+    messages*: seq[MonetizationResponseInfo]
+    success*: bool
+    result*: JsonNode
+
   MonetizationZoneIdentifier* = string
 
   MoqAccountIdentifier* = string
@@ -30197,7 +30275,8 @@ type
     producers_total_count*: Option[float64]
     queue_id*: Option[string]
     queue_name*: Option[MqQueueName]
-    settings*: Option[MqQueueSettings]
+    settings*: Option[JsonNode]
+      ## Delivery and message retention settings for the queue.
 
   MqQueueBatch* = ref object of RootObj
     delay_seconds*: Option[float64]
@@ -30235,12 +30314,15 @@ type
   MqQueuePullBatch* = seq[JsonNode]
 
   MqQueueSettings* = ref object of RootObj
-    delivery_delay*: Option[float64]
-      ## Number of seconds to delay delivery of all messages to consumers.
+    delivery_delay*: Option[int64]
     delivery_paused*: Option[bool]
-      ## Indicates if message delivery to consumers is currently paused.
-    message_retention_period*: Option[float64]
-      ## Number of seconds after which an unconsumed message will be delayed.
+    message_retention_period*: Option[int64]
+
+  MqQueueSettingsDeliveryDelay* = int64
+
+  MqQueueSettingsDeliveryPaused* = bool
+
+  MqQueueSettingsMessageRetentionPeriod* = int64
 
   MqR2Producer* = ref object of RootObj
     bucket_name*: Option[string]
@@ -31271,10 +31353,11 @@ type
     name*: string
       ## Human-readable flow name.
     steps*: seq[OneSetupFlowStep]
-      ## Ordered list of setup steps. Each step/field is flagged
-      ## `is_used_in_create`/`is_used_in_update` for whether it belongs to the one-time
-      ## create flow, the credential-update (PATCH) flow for an existing integration, or
-      ## both.
+      ## Ordered list of setup steps. Each step is flagged
+      ## `is_used_in_create`/`is_used_in_update`/`is_used_in_use_case_update` for whether
+      ## it belongs to the one-time create flow, the credential-update (PATCH) flow, the
+      ## use-case change flow of an existing integration, or a combination. Fields carry
+      ## only the first two flags.
     supported_environments*: seq[string]
       ## Environments this auth method supports (standard, fedramp).
 
@@ -31296,6 +31379,9 @@ type
       ## Whether this step is shown when fixing an existing integration's credentials
       ## (e.g. a re-authorize/delete-and-recreate instruction, or a step holding a
       ## patchable field).
+    is_used_in_use_case_update*: bool
+      ## Whether this step is shown when the use cases of an existing integration change
+      ## (e.g. a manual action the user must take outside the product).
     parameters*: Option[JsonNode]
       ## Component parameters (for component type).
     title*: Option[string]
@@ -31338,6 +31424,9 @@ type
     enterprise_provisioning_status*: Option[string]
     id*: string
     name*: Option[string]
+    parent_organization_id*: Option[string]
+      ## ID of the organization the account is directly attached to. Not included in the
+      ## LegacyAccount representation.
     provisioning_mode*: Option[string]
     settings*: JsonNode
     tags*: Option[JsonNode]
@@ -31412,11 +31501,26 @@ type
     id*: OrganizationsMemberID
     meta*: JsonNode
     policies*: Option[seq[OrganizationsMemberPolicy]]
-      ## Direct policies of the membership. Present only for DSR members enrolled in
-      ## Organization Roles.
+      ## Direct policies of the membership. Omitted when Organization Roles are
+      ## unavailable for this member.
     status*: string
     update_time*: string
     user*: OrganizationsMemberSubjectUser
+
+  OrganizationsMemberCreateError* = ref object of RootObj
+    code*: int64
+    message*: string
+    reason*: Option[string]
+    source*: Option[OrganizationsMemberCreateErrorSource]
+
+  OrganizationsMemberCreateErrorResponse* = ref object of RootObj
+    errors*: seq[OrganizationsMemberCreateError]
+    messages*: seq[OrganizationsV4Message]
+    result*: Option[JsonNode]
+    success*: bool
+
+  OrganizationsMemberCreateErrorSource* = ref object of RootObj
+    pointer*: string
 
   OrganizationsMemberID* = string
 
@@ -31953,9 +32057,9 @@ type
       ## Whether the selected accepted price agreement is currently active or retained
       ## after expiration
     price_usd_microcents*: int64
-      ## Price of the selected accepted agreement in microcents. For an active license
-      ## this is the price currently in effect; for an expired license it is the last
-      ## accepted price.
+      ## Price of one use under the selected accepted agreement, in microcents. For an
+      ## active license this is the price currently in effect; for an expired license it
+      ## is the last accepted price.
 
   PayPerCrawlEnabledDomainsResponse* = ref object of RootObj
     result*: PayPerCrawlEnabledDomainsResult
@@ -31969,21 +32073,23 @@ type
     domains*: seq[PayPerCrawlEnabledDomain]
 
   PayPerCrawlEnabledPublisher* = ref object of RootObj
+    deal_id*: string
+      ## Identifier of the selected accepted deal.
     domains*: seq[string]
       ## Domains the publisher covers, sorted. Empty when the publisher covers no
       ## domains.
     license_expires_at*: Option[string]
-      ## Earlier non-null exclusive expiration from the accepted offer and the publisher
+      ## Earlier non-null exclusive expiration from the accepted deal and the publisher
       ## lifecycle, or null when neither expires
     license_status*: string
-      ## Whether the selected accepted offer is currently active or retained after
+      ## Whether the selected accepted deal is currently active or retained after
       ## expiration
-    price_usd_microcents*: int64
-      ## Price of the selected accepted offer in microcents. For an active license this
-      ## is the price currently in effect; for an expired license it is the last accepted
-      ## price.
+    prices*: seq[PayPerCrawlPPUEnabledAgreement]
+      ## The deal's accepted price agreements, in the order they were proposed, each with
+      ## the window usage is charged against it in. A price agreement that is not
+      ## accepted yet is not listed.
     publisher_id*: string
-      ## Identifier of the publisher whose accepted offer this is. Report usage for this
+      ## Identifier of the publisher whose accepted deal this is. Report usage for this
       ## publisher with this publisher_id.
     publisher_name*: string
       ## Display name of the publisher.
@@ -32017,63 +32123,215 @@ type
     source*: Option[PayPerCrawlSource]
 
   PayPerCrawlPPUAgreement* = ref object of RootObj
-    created_at*: string
+    ## A price agreement of a deal. It says what it prices with labels or, when it has
+    ## none, with the unit the buyer suggested and described.
+    agreement_id*: string
+      ## Stable identifier of the price agreement, which usage reports name.
+    description*: Option[string]
+      ## What the suggested unit is. Null for a price agreement without a suggested unit.
+    effective_at*: Option[string]
+      ## Start of the window usage is charged against the price agreement in, the later
+      ## of the day it and its deal took effect, at the start of a UTC day. Null while it
+      ## charges nothing, such as before it and its deal are both accepted or while the
+      ## publisher cannot be paid.
+    expires_at*: Option[string]
+      ## Exclusive end of that window, at the start of a UTC day, the earliest of the
+      ## price agreement's own expiry, its deal's and the end of a disabled publisher's
+      ## grace period. It is set when the price agreement or its deal is cancelled, and
+      ## usage is charged until then. Null when the window has no end or the price
+      ## agreement charges nothing.
+    labels*: seq[PayPerCrawlPPUDealLabel]
+      ## Labels that say what the price agreement prices, such as its content type and
+      ## its unit, in the order they were proposed. Empty when only a suggested unit says
+      ## it.
     price_usd_microcents*: Option[int64]
-      ## Offered price per use in USD microcents, or null when no price is agreed yet.
+      ## Price of one unit in USD microcents. A usage report line is charged it for each
+      ## unit it reports. Null while the price agreement is not accepted and has no price
+      ## yet.
+    status*: string
+      ## A price agreement is proposed, accepted or rejected on its own. Usage is charged
+      ## against it only while it and its deal are both accepted.
+    suggested_unit*: Option[JsonNode]
+      ## The unit the buyer suggested for the price agreement, when no label names it.
+      ## Null when it suggested none.
+
+  PayPerCrawlPPUAgreementRequest* = ref object of RootObj
+    ## A price agreement to propose. Labels say what it prices, such as its content
+    ## type and its unit. A buyer that needs a unit no label names suggests one with
+    ## suggested_unit and its description. It needs labels, a suggested_unit, or both.
+    description*: Option[string]
+      ## What the suggested unit is. Required with suggested_unit and not allowed without
+      ## it. Surrounding whitespace is removed.
+    labels*: Option[seq[PayPerCrawlPPUDealLabel]]
+      ## Labels that say what the price agreement prices, such as its content type and
+      ## its unit. Each must be known to Cloudflare and listed once, and the terms labels
+      ## are refused. They may be omitted when suggested_unit says what is priced.
+    price_usd_microcents*: Option[int64]
+      ## Proposed price of one unit in USD microcents. A usage report line is charged it
+      ## for each unit it reports. Omit it or send null to leave the price open; the
+      ## price agreement cannot be accepted until it has one.
+    suggested_unit*: Option[PayPerCrawlPPUAgreementSuggestedUnit]
+
+  PayPerCrawlPPUAgreementSuggestedUnit* = string
+
+  PayPerCrawlPPUCatalogPublisher* = ref object of RootObj
+    ## A publisher as the buyers' catalog shows it.
+    description*: Option[string]
+      ## The publisher's plain-text description of itself, at most 500 words. Null when
+      ## it has none.
+    domains*: seq[string]
+      ## The domains the publisher covers, sorted. Informational; they do not restrict
+      ## usage.
+    labels*: seq[PayPerCrawlPPUDealLabel]
+      ## Labels Cloudflare classifies the publisher with, such as its category
+      ## (category.news), sorted.
     publisher_id*: string
-      ## Identifier of the publisher the offer is made to.
+      ## Stable pay-per-use publisher identifier, which deals and usage reports name.
+    publisher_name*: string
+      ## The publisher's display name.
+    suggested_prices*: seq[PayPerCrawlPPUPublisherSuggestedPrice]
+      ## The publisher's ordered, non-binding suggested prices.
+
+  PayPerCrawlPPUDeal* = ref object of RootObj
+    ## What a buyer and a publisher agree on. It groups price agreements, which each
+    ## have a status and a window of their own. Both parties see the same deal, except
+    ## that cf_percentage_cut is shown only to the publisher.
+    buyer_id*: string
+      ## Identifier of the buyer.
+    buyer_name*: string
+      ## Display name of the buyer. Empty while the buyer has not chosen one.
+    cf_percentage_cut*: Option[int64]
+      ## Percentage Cloudflare keeps from each price agreement's gross amount. It is 0 by
+      ## default, so the publisher receives the full gross until Cloudflare sets a rate.
+      ## Set by Cloudflare only, while the deal is open. Omitted for buyers, because it
+      ## does not change what they pay.
+    created_at*: string
+    effective_at*: Option[string]
+      ## Start of the window the accepted deal licenses the buyer in, at the start of a
+      ## UTC day. Null when the deal licenses nothing, such as before it is accepted or
+      ## while the publisher cannot be paid.
+    expires_at*: Option[string]
+      ## Exclusive end of the window the accepted deal licenses the buyer in, at the
+      ## start of a UTC day. It is set when the deal is cancelled, and the deal stays
+      ## active until then. Once the publisher is disabled it is no later than the end of
+      ## the publisher's grace period. Null when the window has no end or the deal
+      ## licenses nothing.
+    id*: string
+      ## Stable pay-per-use deal identifier.
+    labels*: seq[PayPerCrawlPPUDealLabel]
+      ## Labels that describe the deal, in the order they were proposed. Once Cloudflare
+      ## edits them, they are listed sorted by slug.
+    non_billable_since*: Option[string]
+      ## When Cloudflare marked the deal non-billable, such as a test deal. Null for a
+      ## billable deal. Set by Cloudflare only, while the deal awaits Cloudflare.
+    prices*: seq[PayPerCrawlPPUAgreement]
+      ## The deal's price agreements, in the order they were proposed.
+    proposer*: string
+      ## The party that proposed the deal. Only buyers propose deals today.
+    publisher_id*: string
+      ## Identifier of the publisher.
     publisher_name*: string
       ## Display name of the publisher.
     status*: string
-      ## Open offers are proposed.
+      ## A deal is awaiting_cf until Cloudflare approves it, and then awaiting_pub until
+      ## the publisher accepts it, which makes it accepted. Cloudflare's rejection makes
+      ## it rejected_cf. The publisher's refusal makes it rejected_pub, which Cloudflare
+      ## also records for it once the deal awaits the publisher. A decision is final. A
+      ## deal is accepted only once all of its price agreements are.
 
-  PayPerCrawlPPUAgreementRequest* = ref object of RootObj
-    price_usd_microcents*: Option[int64]
-      ## Offered price per use in USD microcents. Omit it or send null when no price is
-      ## agreed yet.
+  PayPerCrawlPPUDealActionRequest* = ref object of RootObj
+    action*: string
+      ## Publisher decision to accept the deal and all of its price agreements.
+
+  PayPerCrawlPPUDealLabel* = string
+
+  PayPerCrawlPPUDealRequest* = ref object of RootObj
+    labels*: Option[seq[PayPerCrawlPPUDealLabel]]
+      ## Labels that describe the deal. Each must be known to Cloudflare and listed once.
+      ## The terms labels are refused, because they record an acceptance that only
+      ## Cloudflare sets.
+    prices*: Option[seq[PayPerCrawlPPUAgreementRequest]]
+      ## 0 to 20 price agreements. A deal with none, or with a price left empty, stays
+      ## awaiting_cf until Cloudflare sets its prices, because Cloudflare cannot approve
+      ## a deal before its price agreements each have a price and a label.
     publisher_id*: string
-      ## Identifier of the publisher the offer is made to.
+      ## Identifier of the publisher the deal is proposed to.
 
-  PayPerCrawlPPUAgreementResponse* = ref object of RootObj
+  PayPerCrawlPPUDealResponse* = ref object of RootObj
     errors*: Option[seq[PayPerCrawlMsg]]
     messages*: Option[seq[PayPerCrawlMsg]]
-    result*: Option[PayPerCrawlPPUAgreement]
+    result*: Option[PayPerCrawlPPUDeal]
     result_info*: Option[PayPerCrawlResultInfo]
     success*: Option[bool]
 
-  PayPerCrawlPPUAgreements* = ref object of RootObj
-    agreements*: seq[PayPerCrawlPPUAgreement]
+  PayPerCrawlPPUDeals* = ref object of RootObj
+    deals*: seq[PayPerCrawlPPUDeal]
 
-  PayPerCrawlPPUAgreementsResponse* = ref object of RootObj
+  PayPerCrawlPPUDealsResponse* = ref object of RootObj
     errors*: Option[seq[PayPerCrawlMsg]]
     messages*: Option[seq[PayPerCrawlMsg]]
-    result*: Option[PayPerCrawlPPUAgreements]
+    result*: Option[PayPerCrawlPPUDeals]
     result_info*: Option[PayPerCrawlResultInfo]
     success*: Option[bool]
+
+  PayPerCrawlPPUEnabledAgreement* = ref object of RootObj
+    ## An accepted price agreement of the selected deal. Its labels say what it prices;
+    ## a unit the buyer suggested is shown on the deal only.
+    agreement_id*: string
+      ## Stable identifier of the price agreement, which usage reports name.
+    effective_at*: Option[string]
+      ## Start of the window usage is charged against the price agreement in, the later
+      ## of the day it and its deal took effect, at the start of a UTC day. Null while it
+      ## charges nothing, such as before it and its deal are both accepted or while the
+      ## publisher cannot be paid.
+    expires_at*: Option[string]
+      ## Exclusive end of that window, at the start of a UTC day, the earliest of the
+      ## price agreement's own expiry, its deal's and the end of a disabled publisher's
+      ## grace period. It is set when the price agreement or its deal is cancelled, and
+      ## usage is charged until then. Null when the window has no end or the price
+      ## agreement charges nothing.
+    labels*: seq[PayPerCrawlPPUDealLabel]
+      ## Labels that say what the price agreement prices, such as its content type and
+      ## its unit, in the order they were proposed. Empty when only a unit the buyer
+      ## suggested says it, which the deal shows.
+    price_usd_microcents*: Option[int64]
+      ## Price of one unit in USD microcents. A usage report line is charged it for each
+      ## unit it reports. Null while the price agreement is not accepted and has no price
+      ## yet.
+    status*: string
+      ## A price agreement is proposed, accepted or rejected on its own. Usage is charged
+      ## against it only while it and its deal are both accepted.
 
   PayPerCrawlPPUOperatorConfiguration* = ref object of RootObj
-    default_price_usd_microcents*: int64
-      ## Default price in microcents. 1 USD = 100,000,000 microcents. Must be a multiple
-      ## of 100,000 ($0.001) between $0.001 and $9,999.999.
-    enabled*: bool
+    default_price_usd_microcents*: Option[int64]
+      ## Default price of one use in microcents. 1 USD = 100,000,000 microcents. Must be
+      ## a multiple of 100 ($0.000001) between $0.001 and $9,999.999. Optional: when
+      ## omitted or null the operator has no default price, and one it had is cleared.
+    enabled*: Option[bool]
+      ## Optional: when omitted or null the operator is disabled.
     name*: string
 
   PayPerCrawlPPUOperatorConfigurationResponse* = ref object of RootObj
     errors*: Option[seq[PayPerCrawlMsg]]
     messages*: Option[seq[PayPerCrawlMsg]]
-    result*: Option[PayPerCrawlPPUOperatorConfiguration]
+    result*: Option[PayPerCrawlPPUOperatorConfigurationStatus]
     result_info*: Option[PayPerCrawlResultInfo]
     success*: Option[bool]
 
   PayPerCrawlPPUOperatorConfigurationResult* = ref object of RootObj
-    default_price_usd_microcents*: int64
-      ## Default price in microcents. 1 USD = 100,000,000 microcents. Must be a multiple
-      ## of 100,000 ($0.001) between $0.001 and $9,999.999.
+    billing_method*: string
+      ## How the operator pays for billable usage. manual until the account's Stripe
+      ## onboarding is OK, then stripe, which it stays. Derived by DARIC and read-only.
+    cf_verified*: bool
+      ## Whether Cloudflare has verified the operator. Set by Cloudflare only.
+    default_price_usd_microcents*: Option[int64]
+      ## Default price of one use in microcents. 1 USD = 100,000,000 microcents. Null
+      ## until the buyer sets one.
     enabled*: bool
+    id*: string
+      ## Stable pay-per-use buyer identifier, which deals and the publisher's usage stats
+      ## name.
     name*: string
-    non_billable_since*: Option[string]
-      ## When this operator was classified for local-only, non-billable settlement. Null
-      ## for billable operators. Immutable.
 
   PayPerCrawlPPUOperatorConfigurationResultResponse* = ref object of RootObj
     errors*: Option[seq[PayPerCrawlMsg]]
@@ -32082,10 +32340,21 @@ type
     result_info*: Option[PayPerCrawlResultInfo]
     success*: Option[bool]
 
+  PayPerCrawlPPUOperatorConfigurationStatus* = ref object of RootObj
+    ## The operator configuration as write responses return it. Requests cannot set
+    ## cf_verified.
+    cf_verified*: bool
+      ## Whether Cloudflare has verified the operator. Set by Cloudflare only.
+    default_price_usd_microcents*: Option[int64]
+      ## Default price of one use in microcents. 1 USD = 100,000,000 microcents. Null
+      ## until the buyer sets one.
+    enabled*: bool
+    name*: string
+
   PayPerCrawlPPUOperatorConfigurationUpdate* = ref object of RootObj
     default_price_usd_microcents*: Option[int64]
-      ## Default price in microcents. 1 USD = 100,000,000 microcents. Must be a multiple
-      ## of 100,000 ($0.001) between $0.001 and $9,999.999.
+      ## Default price of one use in microcents. 1 USD = 100,000,000 microcents. Must be
+      ## a multiple of 100 ($0.000001) between $0.001 and $9,999.999.
     enabled*: Option[bool]
     name*: Option[string]
 
@@ -32093,6 +32362,7 @@ type
     current_price*: Option[JsonNode]
       ## Accepted price active at the current time.
     default_price_usd_microcents*: int64
+      ## The operator's default price of one use in microcents.
     name*: string
     operator_id*: string
       ## Stable pay-per-use operator identifier.
@@ -32116,6 +32386,97 @@ type
     price_id*: int64
       ## Pending pay-per-use price id returned in the operator proposal queue.
 
+  PayPerCrawlPPUOperatorUsageStats* = ref object of RootObj
+    data*: seq[PayPerCrawlPPUOperatorUsageStatsDataPoint]
+      ## Sparse time-series data for the publishers on the current page, ordered by
+      ## period.
+    interval*: string
+      ## UTC aggregation interval selected from the requested range duration.
+    last_updated_at*: Option[string]
+      ## Time the latest included usage-report rollup run finished, or null before the
+      ## first run completes.
+    publishers*: seq[PayPerCrawlPPUOperatorUsageStatsPublisher]
+      ## Range-wide usage for the current publisher page, ordered by publisher name and
+      ## then publisher ID.
+    since*: string
+      ## Inclusive beginning of the resolved range after UTC interval alignment.
+    totals*: PayPerCrawlPPUOperatorUsageStatsTotals
+    until*: string
+      ## Exclusive end of the resolved range after UTC interval alignment.
+
+  PayPerCrawlPPUOperatorUsageStatsDataPoint* = ref object of RootObj
+    agreement_id*: string
+      ## Identifier of the price agreement the usage was charged against.
+    period_start*: string
+      ## Inclusive start of the UTC hour or day represented by this data point.
+    publisher_id*: string
+      ## Identifier of the publisher.
+    total_price_usd_microcents*: int64
+      ## Full gross value of that usage in USD microcents. 1 USD = 100,000,000
+      ## microcents.
+    unit_count*: int64
+      ## Number of units those events report in this period for this price agreement,
+      ## which is what they are charged for.
+    usage_count*: int64
+      ## Number of reported usage events in this period for this price agreement. An
+      ## event counts once, however many units it reports.
+
+  PayPerCrawlPPUOperatorUsageStatsPublisher* = ref object of RootObj
+    ## The buyer's usage of one publisher over the resolved range.
+    prices*: seq[PayPerCrawlPPUOperatorUsageStatsPublisherPrice]
+      ## The price agreements the usage was charged against, by deal and then in the
+      ## order they were proposed.
+    publisher_id*: string
+      ## Identifier of the publisher.
+    publisher_name*: string
+      ## Display name of the publisher.
+    total_price_usd_microcents*: int64
+      ## Full gross value of that usage in USD microcents. 1 USD = 100,000,000
+      ## microcents.
+    unit_count*: int64
+      ## Number of units those events report for this publisher, which is what they are
+      ## charged for.
+    usage_count*: int64
+      ## Number of reported usage events for this publisher. An event counts once,
+      ## however many units it reports.
+
+  PayPerCrawlPPUOperatorUsageStatsPublisherPrice* = ref object of RootObj
+    ## The buyer's usage of one price agreement over the resolved range.
+    agreement_id*: string
+      ## Identifier of the price agreement, as usage reports name it.
+    deal_id*: string
+      ## Identifier of the deal the price agreement belongs to. A replaced deal still
+      ## reports the usage charged against it.
+    labels*: seq[PayPerCrawlPPUDealLabel]
+      ## Labels that say what the price agreement prices, such as its content type and
+      ## its unit, in the order they were proposed. Empty when only a unit the buyer
+      ## suggested says it, which the deal shows.
+    total_price_usd_microcents*: int64
+      ## Full gross value of that usage in USD microcents. 1 USD = 100,000,000
+      ## microcents.
+    unit_count*: int64
+      ## Number of units those events report for this price agreement, which is what they
+      ## are charged for.
+    usage_count*: int64
+      ## Number of reported usage events for this price agreement. An event counts once,
+      ## however many units it reports.
+
+  PayPerCrawlPPUOperatorUsageStatsResponse* = ref object of RootObj
+    result*: PayPerCrawlPPUOperatorUsageStats
+    result_info*: Option[PayPerCrawlResultInfo]
+    success*: bool
+
+  PayPerCrawlPPUOperatorUsageStatsTotals* = ref object of RootObj
+    total_price_usd_microcents*: int64
+      ## Full gross value of that usage in USD microcents. 1 USD = 100,000,000
+      ## microcents.
+    unit_count*: int64
+      ## Number of units those events report in the resolved range, across every
+      ## publisher, which is what they are charged for.
+    usage_count*: int64
+      ## Number of reported usage events in the resolved range, across every publisher.
+      ## An event counts once, however many units it reports.
+
   PayPerCrawlPPUPrice* = ref object of RootObj
     created_at*: string
     effective_at*: Option[string]
@@ -32128,7 +32489,7 @@ type
       ## becomes effective. Zone-wide grace is represented by the zone configuration
       ## expires_at instead.
     price_usd_microcents*: int64
-      ## Price in microcents. 1 USD = 100,000,000 microcents.
+      ## Price of one use in microcents. 1 USD = 100,000,000 microcents.
     status*: string
 
   PayPerCrawlPPUPriceResponse* = ref object of RootObj
@@ -32143,6 +32504,7 @@ type
     price_id*: int64
       ## Use this value to accept or reject this specific pending proposal.
     price_usd_microcents*: int64
+      ## Proposed price of one use in microcents.
     zone_name*: Option[string]
 
   PayPerCrawlPPUProposals* = ref object of RootObj
@@ -32155,6 +32517,88 @@ type
     result_info*: Option[PayPerCrawlResultInfo]
     success*: Option[bool]
 
+  PayPerCrawlPPUPublisherBalance* = ref object of RootObj
+    accumulated*: JsonNode
+      ## Closed-month earnings not yet assigned to a payout. These carry into the next
+      ## payout run.
+    incoming*: JsonNode
+      ## Current-month earnings processed by billing and not yet assigned to a payout.
+    minimum_payout_usd_microcents*: int64
+      ## Minimum accumulated publisher share required to create a payout, in USD
+      ## microcents.
+    next_payout_at*: string
+      ## Next UTC cutoff at which completed earnings can be considered for payout.
+    payouts*: seq[PayPerCrawlPPUPublisherBalancePayout]
+      ## Payouts linked to statements on this page only.
+    statements*: seq[PayPerCrawlPPUPublisherBalanceStatement]
+      ## Complete UTC-month statements in this page, newest first.
+
+  PayPerCrawlPPUPublisherBalanceAccumulated* = ref object of RootObj
+    amount_usd_microcents*: int64
+      ## Closed-month publisher earnings not yet assigned to a payout, in USD microcents.
+      ## 1 USD = 100,000,000 microcents.
+    since*: Option[string]
+      ## Start of the period containing accumulated earnings, or null when there are
+      ## none.
+
+  PayPerCrawlPPUPublisherBalanceAmount* = ref object of RootObj
+    amount_usd_microcents*: int64
+      ## Publisher earnings in USD microcents. 1 USD = 100,000,000 microcents.
+
+  PayPerCrawlPPUPublisherBalancePayout* = ref object of RootObj
+    amount_usd_cents*: int64
+      ## Rounded payout amount in USD cents.
+    billing_method*: Option[string]
+      ## Settlement method, or null for a non-billable payout.
+    id*: string
+      ## Identifier of the payout.
+    paid_at*: Option[string]
+      ## Time a paid or reversed payout was paid. Null for every other state and for
+      ## historical successful payouts created before paid-at tracking.
+    state*: string
+      ## Current payout state exposed to the publisher.
+
+  PayPerCrawlPPUPublisherBalanceResponse* = ref object of RootObj
+    result*: JsonNode
+      ## Publisher balance, statements, and payouts.
+    result_info*: Option[JsonNode]
+      ## Pagination information for the statement list.
+    success*: bool
+      ## Whether the request succeeded. Always true for this response.
+
+  PayPerCrawlPPUPublisherBalanceStatement* = ref object of RootObj
+    gross_usd_microcents*: int64
+      ## Full gross value of usage in the month, in USD microcents. 1 USD = 100,000,000
+      ## microcents.
+    month*: string
+      ## Complete UTC month in YYYY-MM form.
+    net_usd_microcents*: int64
+      ## Publisher's share for the month, after the Cloudflare take rate that applied to
+      ## the usage. A deal with no rate gives the publisher the full gross; zone usage
+      ## keeps the 30% cut.
+    payout_id*: Option[string]
+      ## Identifier of the active payout containing this statement, or null when it has
+      ## not entered a payout.
+
+  PayPerCrawlPPUPublisherCatalogResponse* = ref object of RootObj
+    result*: JsonNode
+    success*: bool
+      ## Whether the request succeeded.
+
+  PayPerCrawlPPUPublisherConfiguration* = ref object of RootObj
+    display_name*: string
+      ## The publisher's display name.
+    enabled*: bool
+      ## Whether Pay Per Use is enabled for the publisher.
+    id*: string
+      ## Stable pay-per-use publisher identifier, which deals and usage reports name.
+
+  PayPerCrawlPPUPublisherConfigurationResponse* = ref object of RootObj
+    result*: JsonNode
+      ## The publisher's own configuration.
+    success*: bool
+      ## Whether the request succeeded. Always true for this response.
+
   PayPerCrawlPPUPublisherPriceAcceptDefaultRequest* = ref object of RootObj
     action*: string
 
@@ -32163,14 +32607,120 @@ type
   PayPerCrawlPPUPublisherPriceProposeRequest* = ref object of RootObj
     action*: string
     price_usd_microcents*: int64
-      ## Price in microcents. Must be a multiple of 100,000 ($0.001) between $0.001 and
-      ## $9,999.999.
+      ## Price of one use in microcents. Must be a multiple of 100 ($0.000001) between
+      ## $0.001 and $9,999.999.
 
   PayPerCrawlPPUPublisherPriceResumeRequest* = ref object of RootObj
     action*: string
 
   PayPerCrawlPPUPublisherPriceWithdrawRequest* = ref object of RootObj
     action*: string
+
+  PayPerCrawlPPUPublisherSuggestedPrice* = ref object of RootObj
+    ## A publisher's non-binding price for one content type and unit. A dimension
+    ## matching a pay-per-use label slug is standardized; any other value is free text.
+    content_type*: string
+      ## Lowercase content-type label slug or publisher-defined content type.
+    description*: Option[string]
+      ## Optional explanation of publisher-defined dimensions.
+    price_usd_microcents*: int64
+      ## Suggested USD price for one unit. 1 USD = 100,000,000 microcents.
+    unit*: string
+      ## Lowercase pricing-unit label slug or publisher-defined unit.
+
+  PayPerCrawlPPUPublisherSuggestedPricing* = ref object of RootObj
+    prices*: seq[PayPerCrawlPPUPublisherSuggestedPrice]
+      ## Complete ordered suggested-price list. An empty list clears all suggestions.
+      ## Content type and unit pairs must be unique.
+
+  PayPerCrawlPPUPublisherSuggestedPricingResponse* = ref object of RootObj
+    result*: PayPerCrawlPPUPublisherSuggestedPricing
+    success*: bool
+      ## Whether the request succeeded. Always true for this response.
+
+  PayPerCrawlPPUPublisherUsageStats* = ref object of RootObj
+    accumulated*: JsonNode
+      ## Account-wide billable closed-month earnings not yet assigned to a payout. This
+      ## is independent of the requested usage range and buyer filter.
+    buyers*: seq[PayPerCrawlPPUPublisherUsageStatsBuyer]
+      ## Range-wide usage for the current buyer page, ordered by buyer name and then
+      ## buyer ID.
+    data*: seq[PayPerCrawlPPUPublisherUsageStatsDataPoint]
+      ## Sparse time-series data for the buyers on the current page, ordered by period.
+    incoming*: JsonNode
+      ## Account-wide billable current-month earnings processed by billing and not yet
+      ## assigned to a payout. This is independent of the requested usage range and buyer
+      ## filter.
+    interval*: string
+      ## UTC aggregation interval selected from the requested range duration.
+    last_updated_at*: Option[string]
+      ## Time the latest included usage-report rollup run finished, or null before the
+      ## first run completes.
+    since*: string
+      ## Inclusive beginning of the resolved range after UTC interval alignment.
+    totals*: JsonNode
+      ## Range-wide totals across every buyer, including buyers outside the current page.
+    until*: string
+      ## Exclusive end of the resolved range after UTC interval alignment.
+
+  PayPerCrawlPPUPublisherUsageStatsBuyer* = ref object of RootObj
+    total_price_usd_microcents*: int64
+      ## Full gross value of that usage in USD microcents. 1 USD = 100,000,000
+      ## microcents.
+    unit_count*: int64
+      ## Number of units those events report in the resolved range, across every
+      ## publisher, which is what they are charged for.
+    usage_count*: int64
+      ## Number of reported usage events in the resolved range, across every publisher.
+      ## An event counts once, however many units it reports.
+    buyer_id*: string
+      ## Identifier of the buyer that reported the usage.
+    buyer_name*: string
+      ## Display name of the buyer.
+    prices*: seq[PayPerCrawlPPUPublisherUsageStatsPrice]
+      ## Range-wide usage grouped by the buyer's price agreements.
+
+  PayPerCrawlPPUPublisherUsageStatsDataPoint* = ref object of RootObj
+    total_price_usd_microcents*: int64
+      ## Full gross value of that usage in USD microcents. 1 USD = 100,000,000
+      ## microcents.
+    unit_count*: int64
+      ## Number of units those events report in the resolved range, across every
+      ## publisher, which is what they are charged for.
+    usage_count*: int64
+      ## Number of reported usage events in the resolved range, across every publisher.
+      ## An event counts once, however many units it reports.
+    agreement_id*: string
+      ## Identifier of the price agreement the usage was charged against.
+    buyer_id*: string
+      ## Identifier of the buyer whose usage is represented.
+    period_start*: string
+      ## Inclusive start of the UTC hour or day represented by this data point.
+
+  PayPerCrawlPPUPublisherUsageStatsPrice* = ref object of RootObj
+    total_price_usd_microcents*: int64
+      ## Full gross value of that usage in USD microcents. 1 USD = 100,000,000
+      ## microcents.
+    unit_count*: int64
+      ## Number of units those events report in the resolved range, across every
+      ## publisher, which is what they are charged for.
+    usage_count*: int64
+      ## Number of reported usage events in the resolved range, across every publisher.
+      ## An event counts once, however many units it reports.
+    agreement_id*: string
+      ## Identifier of the price agreement this usage was charged against.
+    deal_id*: string
+      ## Identifier of the deal containing the price agreement.
+    labels*: seq[string]
+      ## Labels that describe what the price agreement charges for.
+
+  PayPerCrawlPPUPublisherUsageStatsResponse* = ref object of RootObj
+    result*: JsonNode
+      ## Publisher usage statistics for the resolved range.
+    result_info*: Option[JsonNode]
+      ## Pagination information for the buyer list.
+    success*: bool
+      ## Whether the request succeeded. Always true for this response.
 
   PayPerCrawlPPUUsageStats* = ref object of RootObj
     buyers*: seq[PayPerCrawlPPUUsageStatsBuyer]
@@ -32196,9 +32746,11 @@ type
     total_price_usd_microcents*: int64
       ## Full gross value attributed to this buyer over the resolved range before the
       ## publisher revenue share.
+    unit_count*: int64
+      ## Number of units attributed to this buyer over the resolved range.
     usage_count*: int64
       ## Number of reported usage events attributed to this buyer over the resolved
-      ## range.
+      ## range. An event counts once, however many units it reports.
 
   PayPerCrawlPPUUsageStatsDataPoint* = ref object of RootObj
     operator_id*: string
@@ -32209,6 +32761,8 @@ type
     total_price_usd_microcents*: int64
       ## Full gross value of this data point in USD microcents before the publisher
       ## revenue share.
+    unit_count*: int64
+      ## Number of units represented by this data point.
     usage_count*: int64
 
   PayPerCrawlPPUUsageStatsResponse* = ref object of RootObj
@@ -32220,8 +32774,12 @@ type
     total_price_usd_microcents*: int64
       ## Full gross value of reported usage in USD microcents before the publisher
       ## revenue share. 1 USD = 100,000,000 microcents.
+    unit_count*: int64
+      ## Number of units reported by those usage events. A zone usage event contributes
+      ## one unit.
     usage_count*: int64
-      ## Number of reported usage events in the selected window.
+      ## Number of reported usage events in the selected window. An event counts once,
+      ## however many units it reports.
 
   PayPerCrawlPPUZoneCanBeEnabled* = ref object of RootObj
     can_be_enabled*: bool
@@ -38557,6 +39115,14 @@ type
     success*: bool
       ## Whether the API call was successful.
 
+  RulesetsResponseHeader* = ref object of RootObj
+    expression*: Option[string]
+      ## An expression that returns a string to use as the response header value.
+    name*: string
+      ## The name of the response header.
+    value*: Option[string]
+      ## The literal value of the response header.
+
   RulesetsResponseRule* = ref object of RootObj
     action*: string
     enabled*: bool
@@ -41704,8 +42270,12 @@ type
   TeamsDevicesAlwaysIncludeRequest* = seq[JsonNode]
 
   TeamsDevicesAntivirusInputRequest* = ref object of RootObj
+    system_extensions*: Option[seq[JsonNode]]
+      ## System extensions that count as antivirus software. The check passes if any
+      ## listed system extension is activated and enabled. macOS only, and required when
+      ## the rule matches the `mac` platform.
     update_window_days*: Option[float64]
-      ## Number of days that the antivirus should be updated within.
+      ## Number of days that the antivirus should be updated within. Windows only.
 
   TeamsDevicesApiResponseCollection* = ref object of RootObj
     errors*: TeamsDevicesMessages
@@ -44750,6 +45320,8 @@ type
       ## must contain `fnr_id`. For `local`, must contain `vips`. For `none` and
       ## `disabled`, must be empty or omitted.
     ha_mode*: TunnelMeshHaMode
+    nat_mode*: Option[bool]
+      ## Whether source NAT is enabled. If omitted, the existing value is left unchanged.
 
   TunnelMeshConfigurationResponse* = ref object of RootObj
     config*: Option[JsonNode]
@@ -44758,6 +45330,8 @@ type
       ## Monotonically increasing configuration version, incremented on each PUT.
     created_at*: TunnelCreatedAt
     ha_mode*: TunnelMeshHaMode
+    nat_mode*: bool
+      ## Whether source NAT is enabled.
     tunnel_id*: TunnelTunnelId2
     updated_at*: Option[TunnelUpdatedAt]
 
@@ -45988,6 +46562,177 @@ type
       ## Cloudflare zone tag. The zone must belong to the account.
       ##
 
+  WadPublicApiResponseCollection* = ref object of RootObj
+    errors*: WadPublicMessages
+    messages*: WadPublicMessages
+    result*: Option[seq[JsonNode]]
+    success*: bool
+      ## Defines whether the API call was successful.
+
+  WadPublicApiResponseCollection2* = ref object of RootObj
+    errors*: WadPublicMessages
+    messages*: WadPublicMessages
+    result*: Option[seq[JsonNode]]
+    success*: bool
+      ## Whether the API call was successful.
+
+  WadPublicApiResponseCommon* = ref object of RootObj
+    errors*: WadPublicMessages
+    messages*: WadPublicMessages
+    result*: JsonNode
+    success*: bool
+      ## Defines whether the API call was successful.
+
+  WadPublicApiResponseCommon2* = ref object of RootObj
+    errors*: WadPublicMessages
+    messages*: WadPublicMessages
+    result*: JsonNode
+    success*: bool
+      ## Whether the API call was successful.
+
+  WadPublicApiResponseCommonFailure* = ref object of RootObj
+    errors*: JsonNode
+    messages*: JsonNode
+    result*: Option[JsonNode]
+    success*: bool
+      ## Defines whether the API call was successful.
+
+  WadPublicApiResponseCommonFailure2* = ref object of RootObj
+    errors*: JsonNode
+    messages*: JsonNode
+    result*: Option[JsonNode]
+    success*: bool
+      ## Whether the API call was successful.
+
+  WadPublicApiResponseCommonFailure3* = ref object of RootObj
+    errors*: JsonNode
+    messages*: JsonNode
+    result*: Option[JsonNode]
+    success*: bool
+      ## Defines whether the API call was successful.
+
+  WadPublicApiResponseSingle* = ref object of RootObj
+    errors*: WadPublicMessages
+    messages*: WadPublicMessages
+    result*: JsonNode
+    success*: bool
+      ## Defines whether the API call was successful.
+
+  WadPublicApiResponseSingle2* = ref object of RootObj
+    errors*: WadPublicMessages
+    messages*: WadPublicMessages
+    result*: JsonNode
+    success*: bool
+      ## Whether the API call was successful.
+
+  WadPublicCustomDetection* = ref object of RootObj
+    ## Defines a custom set of username/password expressions to match Leaked Credential
+    ## Checks on.
+    id*: Option[WadPublicDetectionId]
+    password*: Option[string]
+      ## Defines ehe ruleset expression to use in matching the password in a request.
+    username*: Option[string]
+      ## Defines the ruleset expression to use in matching the username in a request.
+
+  WadPublicCustomScan* = ref object of RootObj
+    ## Defines a Content Scanning custom expression.
+    id*: Option[WadPublicCustomScanId]
+    payload*: Option[WadPublicCustomScanPayload]
+
+  WadPublicCustomScanId* = ref object of RootObj
+    ## Defines the unique ID for this Content Scanning custom expression.
+
+  WadPublicCustomScanPayload* = string
+
+  WadPublicCustomTopic* = ref object of RootObj
+    label*: string
+      ## Unique label identifier. Must contain only lowercase letters (a–z), digits
+      ## (0–9), and hyphens.
+    topic*: string
+      ## Description of the topic category. Must contain 2–50 UTF-8 bytes. Text in any
+      ## language is supported, including spaces, numbers, punctuation, and symbols.
+      ## Tabs, line breaks, invalid text, and invisible formatting characters are not
+      ## allowed.
+
+  WadPublicCustomTopics* = ref object of RootObj
+    topics*: Option[seq[WadPublicCustomTopic]]
+      ## Custom topic categories for AI Security for Apps content detection.
+
+  WadPublicDetectionId* = ref object of RootObj
+    ## Defines the unique ID for this custom detection.
+
+  WadPublicIdentifier* = string
+
+  WadPublicMessages* = seq[JsonNode]
+
+  WadPublicResponseCustomDetection* = ref object of RootObj
+    errors*: WadPublicMessages
+    messages*: WadPublicMessages
+    result*: WadPublicCustomDetection
+    success*: bool
+      ## Defines whether the API call was successful.
+
+  WadPublicResponseCustomDetectionCollection* = ref object of RootObj
+    errors*: WadPublicMessages
+    messages*: WadPublicMessages
+    result*: seq[WadPublicCustomDetection]
+    success*: bool
+      ## Defines whether the API call was successful.
+
+  WadPublicResponseCustomScanCollection* = ref object of RootObj
+    errors*: WadPublicMessages
+    messages*: WadPublicMessages
+    result*: seq[WadPublicCustomScan]
+    success*: bool
+      ## Whether the API call was successful.
+
+  WadPublicResponseCustomTopics* = ref object of RootObj
+    errors*: WadPublicMessages
+    messages*: WadPublicMessages
+    result*: WadPublicCustomTopics
+    success*: bool
+      ## Defines whether the API call was successful.
+
+  WadPublicResponseSettings* = ref object of RootObj
+    errors*: WadPublicMessages
+    messages*: WadPublicMessages
+    result*: WadPublicSettings
+    success*: bool
+      ## Defines whether the API call was successful.
+
+  WadPublicResponseStatus* = ref object of RootObj
+    errors*: WadPublicMessages
+    messages*: WadPublicMessages
+    result*: WadPublicStatus
+    success*: bool
+      ## Defines whether the API call was successful.
+
+  WadPublicResponseStatus2* = ref object of RootObj
+    errors*: WadPublicMessages
+    messages*: WadPublicMessages
+    result*: WadPublicStatus2
+    success*: bool
+      ## Whether the API call was successful.
+
+  WadPublicSettings* = ref object of RootObj
+    ## AI Security for Apps enablement status for a zone.
+    enabled*: Option[bool]
+      ## Whether AI Security for Apps is enabled on the zone.
+
+  WadPublicStatus* = ref object of RootObj
+    ## Defines the overall status for Leaked Credential Checks.
+    enabled*: Option[bool]
+      ## Determines whether or not Leaked Credential Checks are enabled.
+
+  WadPublicStatus2* = ref object of RootObj
+    ## Defines the status for Content Scanning.
+    modified*: Option[string]
+      ## Defines the last modification date (ISO 8601) of the Content Scanning status.
+    value*: Option[string]
+      ## Defines the status of Content Scanning.
+
+  WadPublicZoneId* = string
+
   WafManagedRulesAllowedModes* = seq[WafManagedRulesMode]
 
   WafManagedRulesAllowedModesAllowTraditional* = seq[WafManagedRulesModeAllowTraditional]
@@ -46196,177 +46941,6 @@ type
     allowed_modes*: WafManagedRulesAllowedModesDenyTraditional
     default_mode*: WafManagedRulesDefaultMode
     mode*: WafManagedRulesModeDenyTraditional
-
-  WafProductApiBundleApiResponseCollection* = ref object of RootObj
-    errors*: WafProductApiBundleMessages
-    messages*: WafProductApiBundleMessages
-    result*: Option[seq[JsonNode]]
-    success*: bool
-      ## Defines whether the API call was successful.
-
-  WafProductApiBundleApiResponseCollection2* = ref object of RootObj
-    errors*: WafProductApiBundleMessages
-    messages*: WafProductApiBundleMessages
-    result*: Option[seq[JsonNode]]
-    success*: bool
-      ## Whether the API call was successful.
-
-  WafProductApiBundleApiResponseCommon* = ref object of RootObj
-    errors*: WafProductApiBundleMessages
-    messages*: WafProductApiBundleMessages
-    result*: JsonNode
-    success*: bool
-      ## Defines whether the API call was successful.
-
-  WafProductApiBundleApiResponseCommon2* = ref object of RootObj
-    errors*: WafProductApiBundleMessages
-    messages*: WafProductApiBundleMessages
-    result*: JsonNode
-    success*: bool
-      ## Whether the API call was successful.
-
-  WafProductApiBundleApiResponseCommonFailure* = ref object of RootObj
-    errors*: JsonNode
-    messages*: JsonNode
-    result*: Option[JsonNode]
-    success*: bool
-      ## Defines whether the API call was successful.
-
-  WafProductApiBundleApiResponseCommonFailure2* = ref object of RootObj
-    errors*: JsonNode
-    messages*: JsonNode
-    result*: Option[JsonNode]
-    success*: bool
-      ## Whether the API call was successful.
-
-  WafProductApiBundleApiResponseCommonFailure3* = ref object of RootObj
-    errors*: JsonNode
-    messages*: JsonNode
-    result*: Option[JsonNode]
-    success*: bool
-      ## Defines whether the API call was successful.
-
-  WafProductApiBundleApiResponseSingle* = ref object of RootObj
-    errors*: WafProductApiBundleMessages
-    messages*: WafProductApiBundleMessages
-    result*: JsonNode
-    success*: bool
-      ## Defines whether the API call was successful.
-
-  WafProductApiBundleApiResponseSingle2* = ref object of RootObj
-    errors*: WafProductApiBundleMessages
-    messages*: WafProductApiBundleMessages
-    result*: JsonNode
-    success*: bool
-      ## Whether the API call was successful.
-
-  WafProductApiBundleCustomDetection* = ref object of RootObj
-    ## Defines a custom set of username/password expressions to match Leaked Credential
-    ## Checks on.
-    id*: Option[WafProductApiBundleDetectionId]
-    password*: Option[string]
-      ## Defines ehe ruleset expression to use in matching the password in a request.
-    username*: Option[string]
-      ## Defines the ruleset expression to use in matching the username in a request.
-
-  WafProductApiBundleCustomScan* = ref object of RootObj
-    ## Defines a Content Scanning custom expression.
-    id*: Option[WafProductApiBundleCustomScanId]
-    payload*: Option[WafProductApiBundleCustomScanPayload]
-
-  WafProductApiBundleCustomScanId* = ref object of RootObj
-    ## Defines the unique ID for this Content Scanning custom expression.
-
-  WafProductApiBundleCustomScanPayload* = string
-
-  WafProductApiBundleCustomTopic* = ref object of RootObj
-    label*: string
-      ## Unique label identifier. Must contain only lowercase letters (a–z), digits
-      ## (0–9), and hyphens.
-    topic*: string
-      ## Description of the topic category. Must contain 2–50 UTF-8 bytes. Text in any
-      ## language is supported, including spaces, numbers, punctuation, and symbols.
-      ## Tabs, line breaks, invalid text, and invisible formatting characters are not
-      ## allowed.
-
-  WafProductApiBundleCustomTopics* = ref object of RootObj
-    topics*: Option[seq[WafProductApiBundleCustomTopic]]
-      ## Custom topic categories for AI Security for Apps content detection.
-
-  WafProductApiBundleDetectionId* = ref object of RootObj
-    ## Defines the unique ID for this custom detection.
-
-  WafProductApiBundleIdentifier* = string
-
-  WafProductApiBundleMessages* = seq[JsonNode]
-
-  WafProductApiBundleResponseCustomDetection* = ref object of RootObj
-    errors*: WafProductApiBundleMessages
-    messages*: WafProductApiBundleMessages
-    result*: WafProductApiBundleCustomDetection
-    success*: bool
-      ## Defines whether the API call was successful.
-
-  WafProductApiBundleResponseCustomDetectionCollection* = ref object of RootObj
-    errors*: WafProductApiBundleMessages
-    messages*: WafProductApiBundleMessages
-    result*: seq[WafProductApiBundleCustomDetection]
-    success*: bool
-      ## Defines whether the API call was successful.
-
-  WafProductApiBundleResponseCustomScanCollection* = ref object of RootObj
-    errors*: WafProductApiBundleMessages
-    messages*: WafProductApiBundleMessages
-    result*: seq[WafProductApiBundleCustomScan]
-    success*: bool
-      ## Whether the API call was successful.
-
-  WafProductApiBundleResponseCustomTopics* = ref object of RootObj
-    errors*: WafProductApiBundleMessages
-    messages*: WafProductApiBundleMessages
-    result*: WafProductApiBundleCustomTopics
-    success*: bool
-      ## Defines whether the API call was successful.
-
-  WafProductApiBundleResponseSettings* = ref object of RootObj
-    errors*: WafProductApiBundleMessages
-    messages*: WafProductApiBundleMessages
-    result*: WafProductApiBundleSettings
-    success*: bool
-      ## Defines whether the API call was successful.
-
-  WafProductApiBundleResponseStatus* = ref object of RootObj
-    errors*: WafProductApiBundleMessages
-    messages*: WafProductApiBundleMessages
-    result*: WafProductApiBundleStatus
-    success*: bool
-      ## Defines whether the API call was successful.
-
-  WafProductApiBundleResponseStatus2* = ref object of RootObj
-    errors*: WafProductApiBundleMessages
-    messages*: WafProductApiBundleMessages
-    result*: WafProductApiBundleStatus2
-    success*: bool
-      ## Whether the API call was successful.
-
-  WafProductApiBundleSettings* = ref object of RootObj
-    ## AI Security for Apps enablement status for a zone.
-    enabled*: Option[bool]
-      ## Whether AI Security for Apps is enabled on the zone.
-
-  WafProductApiBundleStatus* = ref object of RootObj
-    ## Defines the overall status for Leaked Credential Checks.
-    enabled*: Option[bool]
-      ## Determines whether or not Leaked Credential Checks are enabled.
-
-  WafProductApiBundleStatus2* = ref object of RootObj
-    ## Defines the status for Content Scanning.
-    modified*: Option[string]
-      ## Defines the last modification date (ISO 8601) of the Content Scanning status.
-    value*: Option[string]
-      ## Defines the status of Content Scanning.
-
-  WafProductApiBundleZoneId* = string
 
   WaitingroomAdditionalRoutes* = seq[JsonNode]
 
@@ -47277,6 +47851,8 @@ type
   WorkersObservabilityFilterNode* = ref object of RootObj
     ## Supports nested groups via kind: 'group'.
 
+  WorkersObservabilityIdentifier* = string
+
   WorkersObservabilityIssueOccurrence* = ref object of RootObj
     context*: Option[JsonNode]
     error*: JsonNode
@@ -47353,8 +47929,7 @@ type
     dry*: bool
       ## Whether this was a dry run (results not persisted).
     granularity*: float64
-      ## Number of time-series buckets used for the query. Higher values produce more
-      ## detailed series data.
+      ## Time-series bucket size in milliseconds used for the query.
     id*: string
       ## Unique identifier for this query run.
     query*: JsonNode
@@ -48940,8 +49515,6 @@ type
 
   WorkersObservability* = ref object of RootObj
     ## Observability settings for the Worker.
-    agents*: Option[JsonNode]
-      ## Agents observability settings for the Worker.
     enabled*: Option[bool]
       ## Whether observability is enabled for the Worker.
     head_sampling_rate*: Option[float64]
@@ -48957,8 +49530,6 @@ type
 
   WorkersObservability2* = ref object of RootObj
     ## Observability settings for the Worker.
-    agents*: Option[JsonNode]
-      ## Agents observability settings for the Worker.
     enabled*: bool
       ## Whether observability is enabled for the Worker.
     head_sampling_rate*: Option[float64]
@@ -49762,7 +50333,7 @@ type
 
   ZeroTrustGatewayApiResponseCommonFailure* = ref object of RootObj
     errors*: JsonNode
-    messages*: JsonNode
+    messages*: ZeroTrustGatewayMessages
     result*: Option[JsonNode]
     success*: bool
       ## Indicate whether the API call was successful.
@@ -49924,6 +50495,8 @@ type
 
   ZeroTrustGatewayClientDefault* = bool
 
+  ZeroTrustGatewayCompatibleFilters* = seq[string]
+
   ZeroTrustGatewayContents* = string
 
   ZeroTrustGatewayCount* = float64
@@ -49977,6 +50550,8 @@ type
   ZeroTrustGatewayDescription3* = string
 
   ZeroTrustGatewayDescription4* = string
+
+  ZeroTrustGatewayDescription5* = string
 
   ZeroTrustGatewayDescriptionItem* = string
 
@@ -50069,6 +50644,8 @@ type
     expired*: Option[bool]
       ## Indicates whether the policy is expired.
     expires_at*: JsonNode
+
+  ZeroTrustGatewayExpression* = string
 
   ZeroTrustGatewayExtendedEmailMatching* = ref object of RootObj
     ## Configures user email settings for firewall policies. When you enable this, the
@@ -50299,6 +50876,8 @@ type
 
   ZeroTrustGatewayName7* = string
 
+  ZeroTrustGatewayName8* = string
+
   ZeroTrustGatewayNotificationSettings* = ref object of RootObj
     ## Configure the message the user's device shows during an antivirus scan.
     enabled*: Option[bool]
@@ -50345,6 +50924,25 @@ type
 
   ZeroTrustGatewayPrecedence* = int64
 
+  ZeroTrustGatewayProfile* = ref object of RootObj
+    compatible_filters*: ZeroTrustGatewayCompatibleFilters
+    created_at*: JsonNode
+      ## The date and time the profile was created.
+    description*: ZeroTrustGatewayDescription5
+    expression*: ZeroTrustGatewayExpression
+    id*: JsonNode
+      ## The server-generated identifier of the profile.
+    name*: ZeroTrustGatewayName8
+    referencing_count*: Option[ZeroTrustGatewayReferencingCount]
+    section*: ZeroTrustGatewaySection
+    updated_at*: JsonNode
+      ## The date and time the profile was last updated.
+
+  ZeroTrustGatewayProfileRequest* = ref object of RootObj
+    description*: Option[ZeroTrustGatewayDescription5]
+    expression*: ZeroTrustGatewayExpression
+    name*: ZeroTrustGatewayName8
+
   ZeroTrustGatewayProtocolDetection* = ref object of RootObj
     ## Specify whether to detect protocols from the initial bytes of client traffic.
     enabled*: Option[bool]
@@ -50389,6 +50987,27 @@ type
 
   ZeroTrustGatewayReadOnlyTimestamp* = string
 
+  ZeroTrustGatewayReadOnlyTimestamp2* = ref object of RootObj
+    ## A server-generated timestamp in RFC 3339 format.
+
+  ZeroTrustGatewayReferencesResponse* = ref object of RootObj
+    errors*: ZeroTrustGatewayMessages
+    messages*: ZeroTrustGatewayMessages
+    success*: bool
+      ## Indicate whether the API call was successful.
+    result*: Option[JsonNode]
+
+  ZeroTrustGatewayReferencingCount* = ref object of RootObj
+    ## A count of all rules that reference the profile, including rules the caller
+    ## cannot read. Omitted when no rules reference the profile, and on create.
+    rules*: int64
+      ## The number of Secure Web Gateway rules that reference the profile.
+
+  ZeroTrustGatewayReferencingRule* = ref object of RootObj
+    id*: ZeroTrustGatewayUuid6
+    name*: string
+      ## The name of the referencing rule.
+
   ZeroTrustGatewayRegion* = string
 
   ZeroTrustGatewayRegionSetting* = ref object of RootObj
@@ -50418,6 +51037,13 @@ type
       ## Indicate whether the API call was successful.
     result_info*: Option[JsonNode]
     result*: Option[seq[JsonNode]]
+
+  ZeroTrustGatewayResponseCollection11* = ref object of RootObj
+    errors*: ZeroTrustGatewayMessages
+    messages*: ZeroTrustGatewayMessages
+    success*: bool
+      ## Indicate whether the API call was successful.
+    result*: Option[seq[ZeroTrustGatewayProfile]]
 
   ZeroTrustGatewayResponseCollection2* = ref object of RootObj
     errors*: ZeroTrustGatewayMessages
@@ -50680,6 +51306,12 @@ type
       ## deactivated on Wednesdays. API returns a formatted version of this string, which
       ## may cause Terraform drift if a unformatted value is used.
 
+  ZeroTrustGatewaySection* = enum
+    ## The section the profile's expression selects, derived from the expression.
+    traffic = "traffic"
+    identity = "identity"
+    devicePosture = "device_posture"
+
   ZeroTrustGatewaySettings* = ref object of RootObj
     created_at*: Option[ZeroTrustGatewayReadOnlyTimestamp]
     public_key*: Option[ZeroTrustGatewayPublicKey]
@@ -50736,6 +51368,13 @@ type
     success*: bool
       ## Indicate whether the API call was successful.
     result*: Option[ZeroTrustGatewayPacfile]
+
+  ZeroTrustGatewaySingleResponse8* = ref object of RootObj
+    errors*: ZeroTrustGatewayMessages
+    messages*: ZeroTrustGatewayMessages
+    success*: bool
+      ## Indicate whether the API call was successful.
+    result*: Option[ZeroTrustGatewayProfile]
 
   ZeroTrustGatewaySingleResponseWithListItems* = ref object of RootObj
     errors*: ZeroTrustGatewayMessages
@@ -50798,6 +51437,8 @@ type
   ZeroTrustGatewayUuid4* = string
 
   ZeroTrustGatewayUuid5* = string
+
+  ZeroTrustGatewayUuid6* = string
 
   ZeroTrustGatewayValue* = string
 

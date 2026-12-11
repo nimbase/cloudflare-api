@@ -15,9 +15,9 @@ suite "access_custom_pages serialization":
     let obj = newAccessSingleResponseWithoutHtml()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessSingleResponseWithoutHtml)) == openjson.toJson(obj)
 
-  test "round-trips AccessResponseCollection11":
-    let obj = newAccessResponseCollection11()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessResponseCollection11)) == openjson.toJson(obj)
+  test "round-trips AccessResponseCollection10":
+    let obj = newAccessResponseCollection10()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessResponseCollection10)) == openjson.toJson(obj)
 
   test "round-trips AccessIdResponse3":
     let obj = newAccessIdResponse3()

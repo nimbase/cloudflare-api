@@ -10,7 +10,7 @@ import ./private/types
 
 
 proc getZonesZoneIdAiSecurityCustomTopics*(client: CloudflareClient,
-                                           zoneId: types.WafProductApiBundleZoneId): Future[types.WafProductApiBundleResponseCustomTopics] {.async.} =
+                                           zoneId: types.WadPublicZoneId): Future[types.WadPublicResponseCustomTopics] {.async.} =
   ## Get the custom topic categories defined for the zone. While AI Security for Apps
   ## is enabled, it scores every incoming prompt against these topics and writes the
   ## scores to the `cf.llm.prompt.custom_topic_categories` field, keyed by topic
@@ -21,13 +21,13 @@ proc getZonesZoneIdAiSecurityCustomTopics*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.WafProductApiBundleResponseCustomTopics)
+    result = fromJson(body, types.WadPublicResponseCustomTopics)
   else:
     raise newException(CloudflareClientError, body)
 
 proc putZonesZoneIdAiSecurityCustomTopics*(client: CloudflareClient,
-                                           zoneId: types.WafProductApiBundleZoneId,
-                                           body: types.WafProductApiBundleCustomTopics): Future[types.WafProductApiBundleResponseCustomTopics] {.async.} =
+                                           zoneId: types.WadPublicZoneId,
+                                           body: types.WadPublicCustomTopics): Future[types.WadPublicResponseCustomTopics] {.async.} =
   ## Update the custom topic list of the zone, overwriting it entirely with the
   ## topics in the request, so include
   ## every topic you want to keep. Changes can take up to a minute to propagate.
@@ -51,12 +51,12 @@ proc putZonesZoneIdAiSecurityCustomTopics*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.WafProductApiBundleResponseCustomTopics)
+    result = fromJson(body, types.WadPublicResponseCustomTopics)
   else:
     raise newException(CloudflareClientError, body)
 
 proc getZonesZoneIdAiSecuritySettings*(client: CloudflareClient,
-                                       zoneId: types.WafProductApiBundleZoneId): Future[types.WafProductApiBundleResponseSettings] {.async.} =
+                                       zoneId: types.WadPublicZoneId): Future[types.WadPublicResponseSettings] {.async.} =
   ## Get the current AI Security for Apps status for the zone. While enabled,
   ## Cloudflare scans prompts sent to endpoints labeled `cf-llm` for personally
   ## identifiable information, unsafe topics, and prompt injection attempts.
@@ -65,13 +65,13 @@ proc getZonesZoneIdAiSecuritySettings*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.WafProductApiBundleResponseSettings)
+    result = fromJson(body, types.WadPublicResponseSettings)
   else:
     raise newException(CloudflareClientError, body)
 
 proc putZonesZoneIdAiSecuritySettings*(client: CloudflareClient,
-                                       zoneId: types.WafProductApiBundleZoneId,
-                                       body: types.WafProductApiBundleSettings): Future[types.WafProductApiBundleResponseSettings] {.async.} =
+                                       zoneId: types.WadPublicZoneId,
+                                       body: types.WadPublicSettings): Future[types.WadPublicResponseSettings] {.async.} =
   ## Update the AI Security for Apps status for the zone, enabling or disabling the
   ## detection. The detection results are exposed as `cf.llm.prompt.*` fields for use
   ## in custom rules and rate limiting rules; changes can take up to a minute to
@@ -81,6 +81,6 @@ proc putZonesZoneIdAiSecuritySettings*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.WafProductApiBundleResponseSettings)
+    result = fromJson(body, types.WadPublicResponseSettings)
   else:
     raise newException(CloudflareClientError, body)

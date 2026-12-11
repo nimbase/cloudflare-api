@@ -11,37 +11,37 @@ import cloudflare
 import ./common
 
 suite "leaked_credential_checks serialization":
-  test "round-trips WafProductApiBundleResponseCustomDetectionCollection":
-    let obj = newWafProductApiBundleResponseCustomDetectionCollection()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WafProductApiBundleResponseCustomDetectionCollection)) == openjson.toJson(obj)
+  test "round-trips WadPublicResponseCustomDetection":
+    let obj = newWadPublicResponseCustomDetection()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WadPublicResponseCustomDetection)) == openjson.toJson(obj)
 
-  test "round-trips WafProductApiBundleResponseStatus":
-    let obj = newWafProductApiBundleResponseStatus()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WafProductApiBundleResponseStatus)) == openjson.toJson(obj)
+  test "round-trips WadPublicResponseStatus":
+    let obj = newWadPublicResponseStatus()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WadPublicResponseStatus)) == openjson.toJson(obj)
 
-  test "round-trips WafProductApiBundleStatus":
-    let obj = newWafProductApiBundleStatus()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WafProductApiBundleStatus)) == openjson.toJson(obj)
+  test "round-trips WadPublicStatus":
+    let obj = newWadPublicStatus()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WadPublicStatus)) == openjson.toJson(obj)
 
-  test "round-trips WafProductApiBundleApiResponseCommonFailure":
-    let obj = newWafProductApiBundleApiResponseCommonFailure()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WafProductApiBundleApiResponseCommonFailure)) == openjson.toJson(obj)
+  test "round-trips WadPublicApiResponseCommon":
+    let obj = newWadPublicApiResponseCommon()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WadPublicApiResponseCommon)) == openjson.toJson(obj)
 
-  test "round-trips WafProductApiBundleCustomDetection":
-    let obj = newWafProductApiBundleCustomDetection()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WafProductApiBundleCustomDetection)) == openjson.toJson(obj)
+  test "round-trips WadPublicApiResponseCommonFailure":
+    let obj = newWadPublicApiResponseCommonFailure()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WadPublicApiResponseCommonFailure)) == openjson.toJson(obj)
 
-  test "round-trips WafProductApiBundleApiResponseCommon":
-    let obj = newWafProductApiBundleApiResponseCommon()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WafProductApiBundleApiResponseCommon)) == openjson.toJson(obj)
+  test "round-trips WadPublicCustomDetection":
+    let obj = newWadPublicCustomDetection()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WadPublicCustomDetection)) == openjson.toJson(obj)
 
-  test "round-trips WafProductApiBundleResponseCustomDetection":
-    let obj = newWafProductApiBundleResponseCustomDetection()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WafProductApiBundleResponseCustomDetection)) == openjson.toJson(obj)
+  test "round-trips WadPublicResponseCustomDetectionCollection":
+    let obj = newWadPublicResponseCustomDetectionCollection()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WadPublicResponseCustomDetectionCollection)) == openjson.toJson(obj)
 
-  test "round-trips WafProductApiBundleDetectionId":
-    let obj = newWafProductApiBundleDetectionId()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WafProductApiBundleDetectionId)) == openjson.toJson(obj)
+  test "round-trips WadPublicDetectionId":
+    let obj = newWadPublicDetectionId()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WadPublicDetectionId)) == openjson.toJson(obj)
 
 suite "leaked_credential_checks endpoints":
   test "GET /zones/{zone_id}/leaked-credential-checks":
@@ -52,7 +52,7 @@ suite "leaked_credential_checks endpoints":
   test "POST /zones/{zone_id}/leaked-credential-checks":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.postZonesZoneIdLeakedCredentialChecks("test", newWafProductApiBundleStatus())
+    discard waitFor client.postZonesZoneIdLeakedCredentialChecks("test", newWadPublicStatus())
 
   test "GET /zones/{zone_id}/leaked-credential-checks/detections":
     let client = initCloudflareClient("test-key")
@@ -62,20 +62,20 @@ suite "leaked_credential_checks endpoints":
   test "POST /zones/{zone_id}/leaked-credential-checks/detections":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.postZonesZoneIdLeakedCredentialChecksDetections("test", newWafProductApiBundleCustomDetection())
+    discard waitFor client.postZonesZoneIdLeakedCredentialChecksDetections("test", newWadPublicCustomDetection())
 
   test "GET /zones/{zone_id}/leaked-credential-checks/detections/{detection_id}":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.getZonesZoneIdLeakedCredentialChecksDetectionsDetectionId("test", newWafProductApiBundleDetectionId())
+    discard waitFor client.getZonesZoneIdLeakedCredentialChecksDetectionsDetectionId("test", newWadPublicDetectionId())
 
   test "PUT /zones/{zone_id}/leaked-credential-checks/detections/{detection_id}":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.putZonesZoneIdLeakedCredentialChecksDetectionsDetectionId("test", newWafProductApiBundleDetectionId(), newWafProductApiBundleCustomDetection())
+    discard waitFor client.putZonesZoneIdLeakedCredentialChecksDetectionsDetectionId("test", newWadPublicDetectionId(), newWadPublicCustomDetection())
 
   test "DELETE /zones/{zone_id}/leaked-credential-checks/detections/{detection_id}":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.deleteZonesZoneIdLeakedCredentialChecksDetectionsDetectionId("test", newWafProductApiBundleDetectionId())
+    discard waitFor client.deleteZonesZoneIdLeakedCredentialChecksDetectionsDetectionId("test", newWadPublicDetectionId())
 

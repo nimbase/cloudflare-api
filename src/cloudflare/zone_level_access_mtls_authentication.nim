@@ -20,14 +20,14 @@ type
     name: Option[types.AccessName7]
 
 proc getZonesZoneIdAccessCertificates*(client: CloudflareClient,
-                                       zoneId: types.AccessIdentifier): Future[types.AccessResponseCollection22] {.async.} =
+                                       zoneId: types.AccessIdentifier): Future[types.AccessResponseCollection21] {.async.} =
   ## Lists all mTLS certificates.
 
   let res = await client.httpGET(fmt"/zones/{zoneId}/access/certificates")
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.AccessResponseCollection22)
+    result = fromJson(body, types.AccessResponseCollection21)
   else:
     raise newException(CloudflareClientError, body)
 

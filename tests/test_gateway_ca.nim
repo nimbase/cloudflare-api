@@ -19,10 +19,6 @@ suite "gateway_ca serialization":
     let obj = newAccessSingleResponse8()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessSingleResponse8)) == openjson.toJson(obj)
 
-  test "round-trips AccessResponseCollection7":
-    let obj = newAccessResponseCollection7()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessResponseCollection7)) == openjson.toJson(obj)
-
   test "round-trips AccessIdResponse":
     let obj = newAccessIdResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessIdResponse)) == openjson.toJson(obj)
@@ -38,8 +34,8 @@ suite "gateway_ca endpoints":
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
     discard waitFor client.postAccountsAccountIdAccessGatewayCa("test")
 
-  test "DELETE /accounts/{account_id}/access/gateway_ca/{certificate_id}":
+  test "DELETE /accounts/{account_id}/access/gateway_ca":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.deleteAccountsAccountIdAccessGatewayCaCertificateId("test", "test")
+    discard waitFor client.deleteAccountsAccountIdAccessGatewayCa("test")
 
