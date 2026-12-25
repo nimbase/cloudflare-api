@@ -508,11 +508,25 @@ proc renameHook*(v: types.BillableUsageApiV2AccountBillableMetric, fieldName: va
   elif fieldName == "tag_keys":
     fieldName = "TagKeys"
 
+proc renameHook*(v: types.BillableUsageApiV2DimensionFilter, fieldName: var string) {.inline.} =
+  if fieldName == "Key":
+    fieldName = "key"
+  elif fieldName == "key":
+    fieldName = "Key"
+  elif fieldName == "Values":
+    fieldName = "values"
+  elif fieldName == "values":
+    fieldName = "Values"
+
 proc renameHook*(v: types.BillableUsageApiV2FilterBy, fieldName: var string) {.inline.} =
   if fieldName == "BillableMetricIds":
     fieldName = "billable_metric_ids"
   elif fieldName == "billable_metric_ids":
     fieldName = "BillableMetricIds"
+  elif fieldName == "Dimensions":
+    fieldName = "dimensions"
+  elif fieldName == "dimensions":
+    fieldName = "Dimensions"
   elif fieldName == "ProductFamilyIds":
     fieldName = "product_family_ids"
   elif fieldName == "product_family_ids":
@@ -1138,12 +1152,6 @@ proc renameHook*(v: types.DnssecDnssecZsk, fieldName: var string) {.inline.} =
   elif fieldName == "tag":
     fieldName = "Tag"
 
-proc renameHook*(v: types.DomainConnectTemplateSpec, fieldName: var string) {.inline.} =
-  if fieldName == "accountTags":
-    fieldName = "account_tags"
-  elif fieldName == "account_tags":
-    fieldName = "accountTags"
-
 proc renameHook*(v: types.FlagshipEvaluationError, fieldName: var string) {.inline.} =
   if fieldName == "errorCode":
     fieldName = "error_code"
@@ -1155,6 +1163,18 @@ proc renameHook*(v: types.FlagshipEvaluationResult, fieldName: var string) {.inl
     fieldName = "flag_key"
   elif fieldName == "flag_key":
     fieldName = "flagKey"
+
+proc renameHook*(v: types.FlagshipFlagDefinitions, fieldName: var string) {.inline.} =
+  if fieldName == "eventStreams":
+    fieldName = "event_streams"
+  elif fieldName == "event_streams":
+    fieldName = "eventStreams"
+
+proc renameHook*(v: types.FlagshipOfrepBulkEvaluationResponse, fieldName: var string) {.inline.} =
+  if fieldName == "eventStreams":
+    fieldName = "event_streams"
+  elif fieldName == "event_streams":
+    fieldName = "eventStreams"
 
 proc renameHook*(v: types.FlagshipOfrepEvaluationFailure, fieldName: var string) {.inline.} =
   if fieldName == "errorCode":
@@ -2642,8 +2662,34 @@ proc renameHook*(v: types.VectorizeListMetadataIndexResponse, fieldName: var str
   elif fieldName == "metadata_indexes":
     fieldName = "metadataIndexes"
 
+proc renameHook*(v: types.WorkersObservabilityAgentSession, fieldName: var string) {.inline.} =
+  if fieldName == "conversationId":
+    fieldName = "conversation_id"
+  elif fieldName == "conversation_id":
+    fieldName = "conversationId"
+  elif fieldName == "lastActiveMs":
+    fieldName = "last_active_ms"
+  elif fieldName == "last_active_ms":
+    fieldName = "lastActiveMs"
+  elif fieldName == "sessionDurationMs":
+    fieldName = "session_duration_ms"
+  elif fieldName == "session_duration_ms":
+    fieldName = "sessionDurationMs"
+  elif fieldName == "sessionStartMs":
+    fieldName = "session_start_ms"
+  elif fieldName == "session_start_ms":
+    fieldName = "sessionStartMs"
+  elif fieldName == "traceCount":
+    fieldName = "trace_count"
+  elif fieldName == "trace_count":
+    fieldName = "traceCount"
+
 proc renameHook*(v: types.WorkersObservabilityAgentTraceSummary, fieldName: var string) {.inline.} =
-  if fieldName == "errorCount":
+  if fieldName == "cachedInputTokens":
+    fieldName = "cached_input_tokens"
+  elif fieldName == "cached_input_tokens":
+    fieldName = "cachedInputTokens"
+  elif fieldName == "errorCount":
     fieldName = "error_count"
   elif fieldName == "error_count":
     fieldName = "errorCount"
@@ -2738,6 +2784,16 @@ proc renameHook*(v: types.WorkersObservabilityQueryRun, fieldName: var string) {
   elif fieldName == "user_id":
     fieldName = "userId"
 
+proc renameHook*(v: types.WorkersObservabilitySpanLink, fieldName: var string) {.inline.} =
+  if fieldName == "spanId":
+    fieldName = "span_id"
+  elif fieldName == "span_id":
+    fieldName = "spanId"
+  elif fieldName == "traceId":
+    fieldName = "trace_id"
+  elif fieldName == "trace_id":
+    fieldName = "traceId"
+
 proc renameHook*(v: types.WorkersObservabilityTelemetryEvent, fieldName: var string) {.inline.} =
   if fieldName == "$containers":
     fieldName = "containers"
@@ -2753,7 +2809,11 @@ proc renameHook*(v: types.WorkersObservabilityTelemetryEvent, fieldName: var str
     fieldName = "$workers"
 
 proc renameHook*(v: types.WorkersObservabilityTraceSummary, fieldName: var string) {.inline.} =
-  if fieldName == "errorCount":
+  if fieldName == "cachedInputTokens":
+    fieldName = "cached_input_tokens"
+  elif fieldName == "cached_input_tokens":
+    fieldName = "cachedInputTokens"
+  elif fieldName == "errorCount":
     fieldName = "error_count"
   elif fieldName == "error_count":
     fieldName = "errorCount"

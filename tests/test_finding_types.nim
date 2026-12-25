@@ -11,41 +11,41 @@ import cloudflare
 import ./common
 
 suite "finding_types serialization":
-  test "round-trips PostureApiCustomFindingTypeSingleResponse":
-    let obj = newPostureApiCustomFindingTypeSingleResponse()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiCustomFindingTypeSingleResponse)) == openjson.toJson(obj)
+  test "round-trips PostureApiResponseCommon":
+    let obj = newPostureApiResponseCommon()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiResponseCommon)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiCreateFindingTypeRequest":
-    let obj = newPostureApiCreateFindingTypeRequest()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiCreateFindingTypeRequest)) == openjson.toJson(obj)
+  test "round-trips PostureErrorResponse":
+    let obj = newPostureErrorResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureErrorResponse)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiValidateFindingTypeResponse":
-    let obj = newPostureApiValidateFindingTypeResponse()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiValidateFindingTypeResponse)) == openjson.toJson(obj)
+  test "round-trips PostureUpdateFindingTypeRequest":
+    let obj = newPostureUpdateFindingTypeRequest()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureUpdateFindingTypeRequest)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiPaginatedFindingTypeList":
-    let obj = newPostureApiPaginatedFindingTypeList()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiPaginatedFindingTypeList)) == openjson.toJson(obj)
+  test "round-trips PostureFindingTypeResponse":
+    let obj = newPostureFindingTypeResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureFindingTypeResponse)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiFindingTypeResponse":
-    let obj = newPostureApiFindingTypeResponse()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiFindingTypeResponse)) == openjson.toJson(obj)
+  test "round-trips PostureValidateFindingTypeResponse":
+    let obj = newPostureValidateFindingTypeResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureValidateFindingTypeResponse)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiApiResponseCommon":
-    let obj = newPostureApiApiResponseCommon()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiApiResponseCommon)) == openjson.toJson(obj)
+  test "round-trips PosturePaginatedFindingTypeList":
+    let obj = newPosturePaginatedFindingTypeList()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PosturePaginatedFindingTypeList)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiErrorResponse":
-    let obj = newPostureApiErrorResponse()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiErrorResponse)) == openjson.toJson(obj)
+  test "round-trips PostureCreateFindingTypeRequest":
+    let obj = newPostureCreateFindingTypeRequest()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureCreateFindingTypeRequest)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiPaginatedRemediationTypeList":
-    let obj = newPostureApiPaginatedRemediationTypeList()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiPaginatedRemediationTypeList)) == openjson.toJson(obj)
+  test "round-trips PostureCustomFindingTypeSingleResponse":
+    let obj = newPostureCustomFindingTypeSingleResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureCustomFindingTypeSingleResponse)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiUpdateFindingTypeRequest":
-    let obj = newPostureApiUpdateFindingTypeRequest()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiUpdateFindingTypeRequest)) == openjson.toJson(obj)
+  test "round-trips PosturePaginatedRemediationTypeList":
+    let obj = newPosturePaginatedRemediationTypeList()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PosturePaginatedRemediationTypeList)) == openjson.toJson(obj)
 
 suite "finding_types endpoints":
   test "GET /accounts/{account_id}/data-security/posture/finding_types":
@@ -56,12 +56,12 @@ suite "finding_types endpoints":
   test "POST /accounts/{account_id}/data-security/posture/finding_types":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.postAccountsAccountIdDataSecurityPostureFindingTypes("test", newPostureApiCreateFindingTypeRequest())
+    discard waitFor client.postAccountsAccountIdDataSecurityPostureFindingTypes("test", newPostureCreateFindingTypeRequest())
 
   test "POST /accounts/{account_id}/data-security/posture/finding_types/validate":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.postAccountsAccountIdDataSecurityPostureFindingTypesValidate("test", newPostureApiCreateFindingTypeRequest())
+    discard waitFor client.postAccountsAccountIdDataSecurityPostureFindingTypesValidate("test", newPostureCreateFindingTypeRequest())
 
   test "GET /accounts/{account_id}/data-security/posture/finding_types/{finding_type_id}":
     let client = initCloudflareClient("test-key")
@@ -71,7 +71,7 @@ suite "finding_types endpoints":
   test "PUT /accounts/{account_id}/data-security/posture/finding_types/{finding_type_id}":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.putAccountsAccountIdDataSecurityPostureFindingTypesFindingTypeId("test", "test", newPostureApiUpdateFindingTypeRequest())
+    discard waitFor client.putAccountsAccountIdDataSecurityPostureFindingTypesFindingTypeId("test", "test", newPostureUpdateFindingTypeRequest())
 
   test "DELETE /accounts/{account_id}/data-security/posture/finding_types/{finding_type_id}":
     let client = initCloudflareClient("test-key")

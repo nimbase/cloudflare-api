@@ -23,10 +23,6 @@ suite "accounts serialization":
     let obj = newIamApiResponseSingleId()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.IamApiResponseSingleId)) == openjson.toJson(obj)
 
-  test "round-trips OrganizationsV4Message":
-    let obj = newOrganizationsV4Message()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.OrganizationsV4Message)) == openjson.toJson(obj)
-
   test "round-trips IamAccountIdentifier":
     let obj = newIamAccountIdentifier()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.IamAccountIdentifier)) == openjson.toJson(obj)
@@ -47,6 +43,10 @@ suite "accounts serialization":
     let obj = newIamApiResponseCommonFailure()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.IamApiResponseCommonFailure)) == openjson.toJson(obj)
 
+  test "round-trips OrganizationsV4SuccessEnvelope":
+    let obj = newOrganizationsV4SuccessEnvelope()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.OrganizationsV4SuccessEnvelope)) == openjson.toJson(obj)
+
   test "round-trips IamComponentsSchemasAccount":
     let obj = newIamComponentsSchemasAccount()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.IamComponentsSchemasAccount)) == openjson.toJson(obj)
@@ -62,18 +62,6 @@ suite "accounts serialization":
   test "round-trips OrganizationsModifyProfileRequest":
     let obj = newOrganizationsModifyProfileRequest()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.OrganizationsModifyProfileRequest)) == openjson.toJson(obj)
-
-  test "round-trips PostAccountsAccountIdMoveResponse":
-    let obj = cloudflare.PostAccountsAccountIdMoveResponse()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostAccountsAccountIdMoveResponse)) == openjson.toJson(obj)
-
-  test "round-trips GetAccountsAccountIdOrganizationsResponse":
-    let obj = cloudflare.GetAccountsAccountIdOrganizationsResponse()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.GetAccountsAccountIdOrganizationsResponse)) == openjson.toJson(obj)
-
-  test "round-trips GetAccountsAccountIdProfileResponse":
-    let obj = cloudflare.GetAccountsAccountIdProfileResponse()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.GetAccountsAccountIdProfileResponse)) == openjson.toJson(obj)
 
 suite "accounts endpoints":
   test "GET /accounts":

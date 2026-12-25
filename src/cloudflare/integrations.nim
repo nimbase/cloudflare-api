@@ -105,6 +105,60 @@ proc patchAccountsAccountIdOneIntegrationsId*(client: CloudflareClient,
   else:
     raise newException(CloudflareClientError, body)
 
+proc getAccountsAccountIdOneIntegrationsIdOauthAppsAppId*(client: CloudflareClient,
+                                                          accountId: string,
+                                                          appId: string,
+                                                          id: string): Future[types.OneOAuthAppDetailResponse] {.async.} =
+  ## Returns one third-party OAuth app authorized in the integration, with its
+  ## permissions.
+
+  let res = await client.httpGET(fmt"/accounts/{accountId}/one/integrations/{id}/oauth-apps/{appId}")
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, types.OneOAuthAppDetailResponse)
+  else:
+    raise newException(CloudflareClientError, body)
+
+proc getAccountsAccountIdOneIntegrationsIdOauthAppsAppIdGlobalGrants*(client: CloudflareClient,
+                                                                      accountId: string,
+                                                                      appId: string,
+                                                                      id: string): Future[types.OnePaginatedOAuthUserGrantList] {.async.} =
+  ## Returns the app's grants to all users, one per vendor grant.
+
+  let res = await client.httpGET(fmt"/accounts/{accountId}/one/integrations/{id}/oauth-apps/{appId}/global-grants")
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, types.OnePaginatedOAuthUserGrantList)
+  else:
+    raise newException(CloudflareClientError, body)
+
+proc getAccountsAccountIdOneIntegrationsIdOauthAppsAppIdUsers*(client: CloudflareClient,
+                                                               accountId: string,
+                                                               appId: string,
+                                                               id: string,
+                                                               page: int64 = default(int64),
+                                                               pageSize: int64 = default(int64),
+                                                               permission: string = default(string),
+                                                               resource: string = default(string),
+                                                               search: string = default(string)): Future[types.OnePaginatedOAuthAppUserList] {.async.} =
+  ## Returns a paginated list of users who authorized the OAuth app.
+
+  var q = initOrderedTable[string, string]()
+  q["page"] = $page
+  q["page_size"] = $pageSize
+  q["permission"] = $permission
+  q["resource"] = $resource
+  q["search"] = $search
+  let res = await client.httpGET(fmt"/accounts/{accountId}/one/integrations/{id}/oauth-apps/{appId}/users", q)
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, types.OnePaginatedOAuthAppUserList)
+  else:
+    raise newException(CloudflareClientError, body)
+
 proc postAccountsAccountIdOneIntegrationsIdPause*(client: CloudflareClient,
                                                   accountId: string, id: string): Future[types.OneIntegrationPauseResponse] {.async.} =
   ## Pauses an integration, stopping all crawlers.
@@ -126,5 +180,27 @@ proc postAccountsAccountIdOneIntegrationsIdResume*(client: CloudflareClient,
   case res.code
   of Http200:
     result = fromJson(body, types.OneIntegrationResumeResponse)
+  else:
+    raise newException(CloudflareClientError, body)
+
+proc getAccountsAccountIdOneOauthApps*(client: CloudflareClient,
+                                       accountId: string,
+                                       integration: string = default(string),
+                                       page: int64 = default(int64),
+                                       pageSize: int64 = default(int64),
+                                       search: string = default(string)): Future[types.OnePaginatedOAuthAppListItemList] {.async.} =
+  ## Returns a paginated list of third-party OAuth apps authorized in the account's
+  ## integrations.
+
+  var q = initOrderedTable[string, string]()
+  q["integration"] = $integration
+  q["page"] = $page
+  q["page_size"] = $pageSize
+  q["search"] = $search
+  let res = await client.httpGET(fmt"/accounts/{accountId}/one/oauth-apps", q)
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, types.OnePaginatedOAuthAppListItemList)
   else:
     raise newException(CloudflareClientError, body)

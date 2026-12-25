@@ -10,10 +10,19 @@ import ./private/types
 
 
 proc getAccountsAccountIdLoadBalancersMonitorGroups*(client: CloudflareClient,
-                                                     accountId: types.LoadBalancingComponentsSchemasIdentifier): Future[types.LoadBalancingMonitorGroupResponseCollection] {.async.} =
+                                                     accountId: types.LoadBalancingComponentsSchemasIdentifier,
+                                                     page: int64 = default(int64),
+                                                     perPage: int64 = default(int64),
+                                                     limit: int64 = default(int64),
+                                                     offset: int64 = default(int64)): Future[types.LoadBalancingMonitorGroupResponseCollection] {.async.} =
   ## List configured monitor groups.
 
-  let res = await client.httpGET(fmt"/accounts/{accountId}/load_balancers/monitor_groups")
+  var q = initOrderedTable[string, string]()
+  q["page"] = $page
+  q["per_page"] = $perPage
+  q["limit"] = $limit
+  q["offset"] = $offset
+  let res = await client.httpGET(fmt"/accounts/{accountId}/load_balancers/monitor_groups", q)
   let body = await res.body
   case res.code
   of Http200:

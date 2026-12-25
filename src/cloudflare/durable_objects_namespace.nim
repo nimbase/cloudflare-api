@@ -37,16 +37,22 @@ proc getAccountsAccountIdWorkersDurableObjectsNamespacesIdExport*(client: Cloudf
                                                                   id: types.WorkersSchemasId,
                                                                   durableObjectId: string = default(string),
                                                                   durableObjectName: string = default(string),
-                                                                  jurisdiction: DurableObjectsNamespaceJurisdictionOption = jurisdictionFedramp): Future[AsyncResponse] {.async.} =
+                                                                  jurisdiction: DurableObjectsNamespaceJurisdictionOption = jurisdictionFedramp,
+                                                                  bookmark: string = default(string),
+                                                                  timestamp: string = default(string)): Future[AsyncResponse] {.async.} =
   ## Downloads a SQLite-backed Durable Object's database as a zip of main.sqlite and
-  ## main.sqlite-wal, as of its last write to durable storage. If the export could
-  ## not read all of the object's history, it holds the last state it could read and
-  ## an INCOMPLETE.txt. Select the object by ID, or by name and jurisdiction.
+  ## main.sqlite-wal, as of its last write to durable storage, or as of a bookmark or
+  ## a time. If the export could not read all of the object's history, it holds the
+  ## last state it could read and an INCOMPLETE.txt. Select the object by ID, or by
+  ## name and jurisdiction. Export requires edit access to the Worker that owns the
+  ## namespace.
 
   var q = initOrderedTable[string, string]()
   q["durable_object_id"] = $durableObjectId
   q["durable_object_name"] = $durableObjectName
   q["jurisdiction"] = $jurisdiction
+  q["bookmark"] = $bookmark
+  q["timestamp"] = $timestamp
   let res = await client.httpGET(fmt"/accounts/{accountId}/workers/durable_objects/namespaces/{id}/export", q)
   return res
 

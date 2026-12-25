@@ -15,9 +15,21 @@ suite "integrations serialization":
     let obj = newOnePatchedUpdateIntegrationV2Request()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.OnePatchedUpdateIntegrationV2Request)) == openjson.toJson(obj)
 
+  test "round-trips OnePaginatedOAuthAppListItemList":
+    let obj = newOnePaginatedOAuthAppListItemList()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.OnePaginatedOAuthAppListItemList)) == openjson.toJson(obj)
+
   test "round-trips OneIntegrationResumeResponse":
     let obj = newOneIntegrationResumeResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.OneIntegrationResumeResponse)) == openjson.toJson(obj)
+
+  test "round-trips OneOAuthAppDetailResponse":
+    let obj = newOneOAuthAppDetailResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.OneOAuthAppDetailResponse)) == openjson.toJson(obj)
+
+  test "round-trips OnePaginatedOAuthUserGrantList":
+    let obj = newOnePaginatedOAuthUserGrantList()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.OnePaginatedOAuthUserGrantList)) == openjson.toJson(obj)
 
   test "round-trips OneIntegrationPauseResponse":
     let obj = newOneIntegrationPauseResponse()
@@ -34,6 +46,10 @@ suite "integrations serialization":
   test "round-trips OneIntegrationDetailResponse":
     let obj = newOneIntegrationDetailResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.OneIntegrationDetailResponse)) == openjson.toJson(obj)
+
+  test "round-trips OnePaginatedOAuthAppUserList":
+    let obj = newOnePaginatedOAuthAppUserList()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.OnePaginatedOAuthAppUserList)) == openjson.toJson(obj)
 
   test "round-trips OneIntegrationCreateResponse":
     let obj = newOneIntegrationCreateResponse()
@@ -69,6 +85,21 @@ suite "integrations endpoints":
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
     discard waitFor client.patchAccountsAccountIdOneIntegrationsId("test", "test", newOnePatchedUpdateIntegrationV2Request())
 
+  test "GET /accounts/{account_id}/one/integrations/{id}/oauth-apps/{app_id}":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdOneIntegrationsIdOauthAppsAppId("test", "test", "test")
+
+  test "GET /accounts/{account_id}/one/integrations/{id}/oauth-apps/{app_id}/global-grants":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdOneIntegrationsIdOauthAppsAppIdGlobalGrants("test", "test", "test")
+
+  test "GET /accounts/{account_id}/one/integrations/{id}/oauth-apps/{app_id}/users":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdOneIntegrationsIdOauthAppsAppIdUsers("test", "test", "test", 1, 1, "test", "test", "test")
+
   test "POST /accounts/{account_id}/one/integrations/{id}/pause":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
@@ -78,4 +109,9 @@ suite "integrations endpoints":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
     discard waitFor client.postAccountsAccountIdOneIntegrationsIdResume("test", "test")
+
+  test "GET /accounts/{account_id}/one/oauth-apps":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdOneOauthApps("test", "test", 1, 1, "test")
 

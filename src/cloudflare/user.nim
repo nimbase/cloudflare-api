@@ -15,11 +15,6 @@ type
     last_name: Option[types.IamLastName]
     telephone: Option[types.IamTelephone]
     zipcode: Option[types.IamZipcode]
-  GetUserTenantsResponse* = object
-    errors: seq[JsonNode]
-    messages: seq[types.OrganizationsV4Message]
-    result: seq[types.OrganizationsLegacyTenant]
-    success: bool
 
 proc getUser*(client: CloudflareClient): Future[types.IamSingleUserResponse] {.async.} =
   ## Retrieves detailed information about the currently authenticated user, including
@@ -44,7 +39,7 @@ proc patchUser*(client: CloudflareClient, body: PatchUserRequest): Future[types.
   else:
     raise newException(CloudflareClientError, body)
 
-proc getUserTenants*(client: CloudflareClient): Future[GetUserTenantsResponse] {.async.} =
+proc getUserTenants*(client: CloudflareClient): Future[JsonNode] {.async.} =
   ## Lists the Cloudflare tenants in which the authenticated user has direct
   ## membership using the
   ## legacy Tenant response shape. Use `GET /organizations` to list Organizations the
@@ -56,6 +51,6 @@ proc getUserTenants*(client: CloudflareClient): Future[GetUserTenantsResponse] {
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, GetUserTenantsResponse)
+    result = fromJson(body, JsonNode)
   else:
     raise newException(CloudflareClientError, body)

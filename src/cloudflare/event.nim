@@ -31,6 +31,7 @@ type
     attacker: Option[string]
     attacker_country: Option[string]
     category: string
+    dataset_attributes: Option[JsonNode]
     dataset_id: Option[string]
     date: string
     event: string
@@ -184,7 +185,12 @@ type
       ## Account ID
     alert_enabled: bool
       ## Send an hourly notification when new events match this saved view. Receive it by
-      ## adding the view to a Threat Events saved query notification policy.
+      ## adding the view to a Threat Events saved query notification policy. Turning it
+      ## on, or changing query_json while it is on, returns 400 with a
+      ## `saved_view_alert_*` reason when the view cannot alert: the plan does not
+      ## include alerts, a filter is unsupported or invalid, or there are too many filter
+      ## conditions. Turning it on also fails when the account is at its limit of saved
+      ## views with alerts on. Only the first problem found is reported.
     alert_rollup_enabled: bool
       ## Deprecated: saved-query alerting and rules were removed. Always false.
     created_at: string
@@ -218,7 +224,12 @@ type
       ## Account ID
     alert_enabled: bool
       ## Send an hourly notification when new events match this saved view. Receive it by
-      ## adding the view to a Threat Events saved query notification policy.
+      ## adding the view to a Threat Events saved query notification policy. Turning it
+      ## on, or changing query_json while it is on, returns 400 with a
+      ## `saved_view_alert_*` reason when the view cannot alert: the plan does not
+      ## include alerts, a filter is unsupported or invalid, or there are too many filter
+      ## conditions. Turning it on also fails when the account is at its limit of saved
+      ## views with alerts on. Only the first problem found is reported.
     alert_rollup_enabled: bool
       ## Deprecated: saved-query alerting and rules were removed. Always false.
     created_at: string
@@ -260,7 +271,12 @@ type
       ## Account ID
     alert_enabled: bool
       ## Send an hourly notification when new events match this saved view. Receive it by
-      ## adding the view to a Threat Events saved query notification policy.
+      ## adding the view to a Threat Events saved query notification policy. Turning it
+      ## on, or changing query_json while it is on, returns 400 with a
+      ## `saved_view_alert_*` reason when the view cannot alert: the plan does not
+      ## include alerts, a filter is unsupported or invalid, or there are too many filter
+      ## conditions. Turning it on also fails when the account is at its limit of saved
+      ## views with alerts on. Only the first problem found is reported.
     alert_rollup_enabled: bool
       ## Deprecated: saved-query alerting and rules were removed. Always false.
     created_at: string
@@ -302,7 +318,12 @@ type
       ## Account ID
     alert_enabled: bool
       ## Send an hourly notification when new events match this saved view. Receive it by
-      ## adding the view to a Threat Events saved query notification policy.
+      ## adding the view to a Threat Events saved query notification policy. Turning it
+      ## on, or changing query_json while it is on, returns 400 with a
+      ## `saved_view_alert_*` reason when the view cannot alert: the plan does not
+      ## include alerts, a filter is unsupported or invalid, or there are too many filter
+      ## conditions. Turning it on also fails when the account is at its limit of saved
+      ## views with alerts on. Only the first problem found is reported.
     alert_rollup_enabled: bool
       ## Deprecated: saved-query alerting and rules were removed. Always false.
     created_at: string
@@ -831,11 +852,14 @@ proc getAccountsAccountIdCloudforceOneEventsQueries*(client: CloudflareClient,
 
 proc postAccountsAccountIdCloudforceOneEventsQueriesCreate*(client: CloudflareClient,
                                                             accountId: string,
+                                                            dryRun: bool = default(bool),
                                                             body: PostAccountsAccountIdCloudforceOneEventsQueriesCreateRequest): Future[PostAccountsAccountIdCloudforceOneEventsQueriesCreateResponse] {.async.} =
   ## Saves an event query under a unique `name`. `query_json` holds the query
   ## parameters as a JSON string.
 
-  let res = await client.httpPOST(fmt"/accounts/{accountId}/cloudforce-one/events/queries/create", body)
+  var q = initOrderedTable[string, string]()
+  q["dry_run"] = $dryRun
+  let res = await client.httpPOST(fmt"/accounts/{accountId}/cloudforce-one/events/queries/create", q)
   let body = await res.body
   case res.code
   of Http200:
@@ -859,10 +883,13 @@ proc getAccountsAccountIdCloudforceOneEventsQueriesQueryId*(client: CloudflareCl
 proc postAccountsAccountIdCloudforceOneEventsQueriesQueryId*(client: CloudflareClient,
                                                              accountId: string,
                                                              queryId: int64,
+                                                             dryRun: bool = default(bool),
                                                              body: PostAccountsAccountIdCloudforceOneEventsQueriesQueryIdRequest): Future[PostAccountsAccountIdCloudforceOneEventsQueriesQueryIdResponse] {.async.} =
   ## Updates the given fields of a saved event query.
 
-  let res = await client.httpPOST(fmt"/accounts/{accountId}/cloudforce-one/events/queries/{queryId}", body)
+  var q = initOrderedTable[string, string]()
+  q["dry_run"] = $dryRun
+  let res = await client.httpPOST(fmt"/accounts/{accountId}/cloudforce-one/events/queries/{queryId}", q)
   let body = await res.body
   case res.code
   of Http200:
@@ -881,10 +908,13 @@ proc deleteAccountsAccountIdCloudforceOneEventsQueriesQueryId*(client: Cloudflar
 proc patchAccountsAccountIdCloudforceOneEventsQueriesQueryId*(client: CloudflareClient,
                                                               accountId: string,
                                                               queryId: int64,
+                                                              dryRun: bool = default(bool),
                                                               body: PatchAccountsAccountIdCloudforceOneEventsQueriesQueryIdRequest): Future[PatchAccountsAccountIdCloudforceOneEventsQueriesQueryIdResponse] {.async.} =
   ## Updates the given fields of a saved event query.
 
-  let res = await client.httpPATCH(fmt"/accounts/{accountId}/cloudforce-one/events/queries/{queryId}", body)
+  var q = initOrderedTable[string, string]()
+  q["dry_run"] = $dryRun
+  let res = await client.httpPATCH(fmt"/accounts/{accountId}/cloudforce-one/events/queries/{queryId}", q)
   let body = await res.body
   case res.code
   of Http200:

@@ -10,7 +10,7 @@ import ./private/types
 
 
 proc getAccountsAccountIdDataSecurityPostureWebhooks*(client: CloudflareClient,
-                                                      accountId: string): Future[types.PostureApiWebhookListResponse] {.async.} =
+                                                      accountId: string): Future[types.PostureWebhookListResponse] {.async.} =
   ## Retrieves all webhook configurations for the authenticated account.
   ## Returns an array of webhook configurations that can be used to send finding
   ## notifications.
@@ -19,13 +19,13 @@ proc getAccountsAccountIdDataSecurityPostureWebhooks*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.PostureApiWebhookListResponse)
+    result = fromJson(body, types.PostureWebhookListResponse)
   else:
     raise newException(CloudflareClientError, body)
 
 proc postAccountsAccountIdDataSecurityPostureWebhooks*(client: CloudflareClient,
                                                        accountId: string,
-                                                       body: types.PostureApiCreateWebhookRequest): Future[JsonNode] {.async.} =
+                                                       body: types.PostureCreateWebhookRequest): Future[JsonNode] {.async.} =
   ## Creates a new webhook configuration for sending finding notifications to
   ## external endpoints.
 
@@ -39,7 +39,7 @@ proc postAccountsAccountIdDataSecurityPostureWebhooks*(client: CloudflareClient,
 
 proc postAccountsAccountIdDataSecurityPostureWebhooksEvaluate*(client: CloudflareClient,
                                                                accountId: string,
-                                                               body: types.PostureApiEvaluateNewWebhookRequest): Future[JsonNode] {.async.} =
+                                                               body: types.PostureEvaluateNewWebhookRequest): Future[JsonNode] {.async.} =
   ## Sends a test webhook event to the specified destination URL to verify the
   ## webhook endpoint
   ## is reachable and properly configured. This allows customers to validate their
@@ -62,7 +62,7 @@ proc postAccountsAccountIdDataSecurityPostureWebhooksEvaluate*(client: Cloudflar
 
 proc postAccountsAccountIdDataSecurityPostureWebhooksJobs*(client: CloudflareClient,
                                                            accountId: string,
-                                                           body: types.PostureApiCreateWebhookJobsRequest): Future[types.PostureApiCreateWebhookJobsResponse] {.async.} =
+                                                           body: types.PostureCreateWebhookJobsRequest): Future[types.PostureCreateWebhookJobsResponse] {.async.} =
   ## Creates webhook jobs to send a finding instance to one or more configured
   ## webhooks.
 
@@ -70,27 +70,27 @@ proc postAccountsAccountIdDataSecurityPostureWebhooksJobs*(client: CloudflareCli
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.PostureApiCreateWebhookJobsResponse)
+    result = fromJson(body, types.PostureCreateWebhookJobsResponse)
   else:
     raise newException(CloudflareClientError, body)
 
 proc getAccountsAccountIdDataSecurityPostureWebhooksWebhookId*(client: CloudflareClient,
                                                                accountId: string,
-                                                               webhookId: string): Future[types.PostureApiWebhookResponse] {.async.} =
+                                                               webhookId: string): Future[types.PostureWebhookResponse] {.async.} =
   ## Retrieves a specific webhook configuration by its unique identifier.
 
   let res = await client.httpGET(fmt"/accounts/{accountId}/data-security/posture/webhooks/{webhookId}")
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.PostureApiWebhookResponse)
+    result = fromJson(body, types.PostureWebhookResponse)
   else:
     raise newException(CloudflareClientError, body)
 
 proc putAccountsAccountIdDataSecurityPostureWebhooksWebhookId*(client: CloudflareClient,
                                                                accountId: string,
                                                                webhookId: string,
-                                                               body: types.PostureApiUpdateWebhookRequest): Future[JsonNode] {.async.} =
+                                                               body: types.PostureUpdateWebhookRequest): Future[JsonNode] {.async.} =
   ## Updates an existing webhook configuration with new settings.
 
   let res = await client.httpPUT(fmt"/accounts/{accountId}/data-security/posture/webhooks/{webhookId}", body)
@@ -103,7 +103,7 @@ proc putAccountsAccountIdDataSecurityPostureWebhooksWebhookId*(client: Cloudflar
 
 proc deleteAccountsAccountIdDataSecurityPostureWebhooksWebhookId*(client: CloudflareClient,
                                                                   accountId: string,
-                                                                  webhookId: string): Future[types.PostureApiApiResponseCommon] {.async.} =
+                                                                  webhookId: string): Future[types.PostureApiResponseCommon] {.async.} =
   ## Soft deletes a webhook configuration by its unique identifier.
   ## The webhook will be marked as deleted and will no longer be available for use.
 
@@ -111,7 +111,7 @@ proc deleteAccountsAccountIdDataSecurityPostureWebhooksWebhookId*(client: Cloudf
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.PostureApiApiResponseCommon)
+    result = fromJson(body, types.PostureApiResponseCommon)
   else:
     raise newException(CloudflareClientError, body)
 

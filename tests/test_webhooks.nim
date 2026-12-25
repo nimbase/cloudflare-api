@@ -11,37 +11,33 @@ import cloudflare
 import ./common
 
 suite "webhooks serialization":
-  test "round-trips PostureApiWebhook":
-    let obj = newPostureApiWebhook()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiWebhook)) == openjson.toJson(obj)
+  test "round-trips PostureWebhookListResponse":
+    let obj = newPostureWebhookListResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureWebhookListResponse)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiEvaluateNewWebhookResponse":
-    let obj = newPostureApiEvaluateNewWebhookResponse()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiEvaluateNewWebhookResponse)) == openjson.toJson(obj)
+  test "round-trips PostureCreateWebhookJobsRequest":
+    let obj = newPostureCreateWebhookJobsRequest()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureCreateWebhookJobsRequest)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiUpdateWebhookRequest":
-    let obj = newPostureApiUpdateWebhookRequest()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiUpdateWebhookRequest)) == openjson.toJson(obj)
+  test "round-trips PostureApiResponseCommon":
+    let obj = newPostureApiResponseCommon()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiResponseCommon)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiCreateWebhookJobsResponse":
-    let obj = newPostureApiCreateWebhookJobsResponse()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiCreateWebhookJobsResponse)) == openjson.toJson(obj)
+  test "round-trips PostureErrorResponse":
+    let obj = newPostureErrorResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureErrorResponse)) == openjson.toJson(obj)
 
   test "round-trips RealtimekitGenericErrorResponse":
     let obj = newRealtimekitGenericErrorResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.RealtimekitGenericErrorResponse)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiWebhookListResponse":
-    let obj = newPostureApiWebhookListResponse()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiWebhookListResponse)) == openjson.toJson(obj)
+  test "round-trips PostureCreateWebhookRequest":
+    let obj = newPostureCreateWebhookRequest()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureCreateWebhookRequest)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiWebhookResponse":
-    let obj = newPostureApiWebhookResponse()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiWebhookResponse)) == openjson.toJson(obj)
-
-  test "round-trips PostureApiCreateWebhookRequest":
-    let obj = newPostureApiCreateWebhookRequest()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiCreateWebhookRequest)) == openjson.toJson(obj)
+  test "round-trips PostureCreateWebhookJobsResponse":
+    let obj = newPostureCreateWebhookJobsResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureCreateWebhookJobsResponse)) == openjson.toJson(obj)
 
   test "round-trips RealtimekitWebhookRequest":
     let obj = newRealtimekitWebhookRequest()
@@ -59,29 +55,33 @@ suite "webhooks serialization":
     let obj = newRealtimekitPatchWebhookRequest()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.RealtimekitPatchWebhookRequest)) == openjson.toJson(obj)
 
+  test "round-trips PostureWebhook":
+    let obj = newPostureWebhook()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureWebhook)) == openjson.toJson(obj)
+
   test "round-trips RealtimekitWebhookSuccessResponse":
     let obj = newRealtimekitWebhookSuccessResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.RealtimekitWebhookSuccessResponse)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiCreateWebhookJobsRequest":
-    let obj = newPostureApiCreateWebhookJobsRequest()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiCreateWebhookJobsRequest)) == openjson.toJson(obj)
+  test "round-trips PostureEvaluateNewWebhookRequest":
+    let obj = newPostureEvaluateNewWebhookRequest()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureEvaluateNewWebhookRequest)) == openjson.toJson(obj)
+
+  test "round-trips PostureWebhookResponse":
+    let obj = newPostureWebhookResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureWebhookResponse)) == openjson.toJson(obj)
 
   test "round-trips RealtimekitWebhooksListSuccessResponse":
     let obj = newRealtimekitWebhooksListSuccessResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.RealtimekitWebhooksListSuccessResponse)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiApiResponseCommon":
-    let obj = newPostureApiApiResponseCommon()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiApiResponseCommon)) == openjson.toJson(obj)
+  test "round-trips PostureEvaluateNewWebhookResponse":
+    let obj = newPostureEvaluateNewWebhookResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureEvaluateNewWebhookResponse)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiErrorResponse":
-    let obj = newPostureApiErrorResponse()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiErrorResponse)) == openjson.toJson(obj)
-
-  test "round-trips PostureApiEvaluateNewWebhookRequest":
-    let obj = newPostureApiEvaluateNewWebhookRequest()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiEvaluateNewWebhookRequest)) == openjson.toJson(obj)
+  test "round-trips PostureUpdateWebhookRequest":
+    let obj = newPostureUpdateWebhookRequest()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureUpdateWebhookRequest)) == openjson.toJson(obj)
 
 suite "webhooks endpoints":
   test "GET /accounts/{account_id}/data-security/posture/webhooks":
@@ -92,17 +92,17 @@ suite "webhooks endpoints":
   test "POST /accounts/{account_id}/data-security/posture/webhooks":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.postAccountsAccountIdDataSecurityPostureWebhooks("test", newPostureApiCreateWebhookRequest())
+    discard waitFor client.postAccountsAccountIdDataSecurityPostureWebhooks("test", newPostureCreateWebhookRequest())
 
   test "POST /accounts/{account_id}/data-security/posture/webhooks/evaluate":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.postAccountsAccountIdDataSecurityPostureWebhooksEvaluate("test", newPostureApiEvaluateNewWebhookRequest())
+    discard waitFor client.postAccountsAccountIdDataSecurityPostureWebhooksEvaluate("test", newPostureEvaluateNewWebhookRequest())
 
   test "POST /accounts/{account_id}/data-security/posture/webhooks/jobs":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.postAccountsAccountIdDataSecurityPostureWebhooksJobs("test", newPostureApiCreateWebhookJobsRequest())
+    discard waitFor client.postAccountsAccountIdDataSecurityPostureWebhooksJobs("test", newPostureCreateWebhookJobsRequest())
 
   test "GET /accounts/{account_id}/data-security/posture/webhooks/{webhook_id}":
     let client = initCloudflareClient("test-key")
@@ -112,7 +112,7 @@ suite "webhooks endpoints":
   test "PUT /accounts/{account_id}/data-security/posture/webhooks/{webhook_id}":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.putAccountsAccountIdDataSecurityPostureWebhooksWebhookId("test", "test", newPostureApiUpdateWebhookRequest())
+    discard waitFor client.putAccountsAccountIdDataSecurityPostureWebhooksWebhookId("test", "test", newPostureUpdateWebhookRequest())
 
   test "DELETE /accounts/{account_id}/data-security/posture/webhooks/{webhook_id}":
     let client = initCloudflareClient("test-key")

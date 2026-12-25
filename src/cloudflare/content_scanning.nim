@@ -15,7 +15,7 @@ type
     value: string
 
 proc postZonesZoneIdContentUploadScanDisable*(client: CloudflareClient,
-                                              zoneId: types.WadPublicIdentifier): Future[types.WadPublicApiResponseCommon2] {.async.} =
+                                              zoneId: types.WadPublicIdentifier): Future[types.WadPublicResponseToggle] {.async.} =
   ## Disable Content Scanning for a zone. The `cf.waf.content_scan.*` fields are no
   ## longer populated, so rules that reference them stop matching.
 
@@ -23,12 +23,12 @@ proc postZonesZoneIdContentUploadScanDisable*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.WadPublicApiResponseCommon2)
+    result = fromJson(body, types.WadPublicResponseToggle)
   else:
     raise newException(CloudflareClientError, body)
 
 proc postZonesZoneIdContentUploadScanEnable*(client: CloudflareClient,
-                                             zoneId: types.WadPublicIdentifier): Future[types.WadPublicApiResponseCommon2] {.async.} =
+                                             zoneId: types.WadPublicIdentifier): Future[types.WadPublicResponseToggle] {.async.} =
   ## Enable Content Scanning for a zone, so that Cloudflare inspects content objects
   ## uploaded to the zone and checks them for malware. Scan results populate the
   ## `cf.waf.content_scan.*` fields, which you can reference in custom rules and rate
@@ -38,7 +38,7 @@ proc postZonesZoneIdContentUploadScanEnable*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.WadPublicApiResponseCommon2)
+    result = fromJson(body, types.WadPublicResponseToggle)
   else:
     raise newException(CloudflareClientError, body)
 

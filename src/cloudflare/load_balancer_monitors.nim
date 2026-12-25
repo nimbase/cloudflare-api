@@ -9,10 +9,19 @@ import ./private/metaclient
 import ./private/types
 
 
-proc getUserLoadBalancersMonitors*(client: CloudflareClient): Future[types.LoadBalancingMonitorResponseCollection] {.async.} =
+proc getUserLoadBalancersMonitors*(client: CloudflareClient,
+                                   page: int64 = default(int64),
+                                   perPage: int64 = default(int64),
+                                   limit: int64 = default(int64),
+                                   offset: int64 = default(int64)): Future[types.LoadBalancingMonitorResponseCollection] {.async.} =
   ## List configured monitors for a user.
 
-  let res = await client.httpGET("/user/load_balancers/monitors")
+  var q = initOrderedTable[string, string]()
+  q["page"] = $page
+  q["per_page"] = $perPage
+  q["limit"] = $limit
+  q["offset"] = $offset
+  let res = await client.httpGET("/user/load_balancers/monitors", q)
   let body = await res.body
   case res.code
   of Http200:

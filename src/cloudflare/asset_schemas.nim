@@ -31,7 +31,7 @@ type
 
 proc getAccountsAccountIdDataSecurityPostureAssetSchemas*(client: CloudflareClient,
                                                           accountId: string,
-                                                          vendor: AssetSchemaVendorOption = vendorANTHROPIC): Future[types.PostureApiAssetSchemaListResponse] {.async.} =
+                                                          vendor: AssetSchemaVendorOption = vendorANTHROPIC): Future[types.PostureAssetSchemaListResponse] {.async.} =
   ## Returns the catalog of asset classes available when authoring custom
   ## findings, grouped by vendor. Optionally filter to a single vendor with
   ## the `vendor` query parameter.
@@ -42,13 +42,13 @@ proc getAccountsAccountIdDataSecurityPostureAssetSchemas*(client: CloudflareClie
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.PostureApiAssetSchemaListResponse)
+    result = fromJson(body, types.PostureAssetSchemaListResponse)
   else:
     raise newException(CloudflareClientError, body)
 
 proc getAccountsAccountIdDataSecurityPostureAssetSchemasAssetClass*(client: CloudflareClient,
                                                                     accountId: string,
-                                                                    assetClass: string): Future[types.PostureApiAssetSchemaResponse] {.async.} =
+                                                                    assetClass: string): Future[types.PostureAssetSchemaResponse] {.async.} =
   ## Returns the fields and related attributes a custom finding type may reference
   ## for the given asset class (JSON Schema). Used by the custom finding types
   ## builder.
@@ -57,6 +57,6 @@ proc getAccountsAccountIdDataSecurityPostureAssetSchemasAssetClass*(client: Clou
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.PostureApiAssetSchemaResponse)
+    result = fromJson(body, types.PostureAssetSchemaResponse)
   else:
     raise newException(CloudflareClientError, body)

@@ -73,6 +73,11 @@ suite "zone endpoints":
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
     discard waitFor client.postZonesZoneIdEnvironmentsEnvironmentIdPurgeCache("test", "test")
 
+  test "DELETE /zones/{zone_id}/environments/{environment_id}/purge_cache":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.deleteZonesZoneIdEnvironmentsEnvironmentIdPurgeCache("test", "test")
+
   test "POST /zones/{zone_id}/invalidate_cache":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
@@ -82,4 +87,9 @@ suite "zone endpoints":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
     discard waitFor client.postZonesZoneIdPurgeCache("test")
+
+  test "DELETE /zones/{zone_id}/purge_cache":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.deleteZonesZoneIdPurgeCache("test")
 

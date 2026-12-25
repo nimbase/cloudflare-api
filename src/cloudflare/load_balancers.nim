@@ -74,10 +74,19 @@ type
     ttl: Option[types.LoadBalancingTtl]
 
 proc getZonesZoneIdLoadBalancers*(client: CloudflareClient,
-                                  zoneId: types.LoadBalancingLoadBalancerComponentsSchemasIdentifier): Future[types.LoadBalancingLoadBalancerComponentsSchemasResponseCollection] {.async.} =
+                                  zoneId: types.LoadBalancingLoadBalancerComponentsSchemasIdentifier,
+                                  page: int64 = default(int64),
+                                  perPage: int64 = default(int64),
+                                  limit: int64 = default(int64),
+                                  offset: int64 = default(int64)): Future[types.LoadBalancingLoadBalancerComponentsSchemasResponseCollection] {.async.} =
   ## List configured load balancers.
 
-  let res = await client.httpGET(fmt"/zones/{zoneId}/load_balancers")
+  var q = initOrderedTable[string, string]()
+  q["page"] = $page
+  q["per_page"] = $perPage
+  q["limit"] = $limit
+  q["offset"] = $offset
+  let res = await client.httpGET(fmt"/zones/{zoneId}/load_balancers", q)
   let body = await res.body
   case res.code
   of Http200:

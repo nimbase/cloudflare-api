@@ -28,5 +28,5 @@ suite "access_key_configuration endpoints":
   test "POST /accounts/{account_id}/access/keys/rotate":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.postAccountsAccountIdAccessKeysRotate("test")
+    discard waitFor client.postAccountsAccountIdAccessKeysRotate("test", algorithmRS256)
 

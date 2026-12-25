@@ -37,7 +37,7 @@ proc getAccountsAccountIdDataSecurityPostureFindingTypes*(client: CloudflareClie
                                                           minUpdatedAt: string = default(string),
                                                           maxUpdatedAt: string = default(string),
                                                           order: FindingTypeOrderOption = orderCreated,
-                                                          direction: FindingTypeDirectionOption = directionAsc): Future[types.PostureApiPaginatedFindingTypeList] {.async.} =
+                                                          direction: FindingTypeDirectionOption = directionAsc): Future[types.PosturePaginatedFindingTypeList] {.async.} =
   ## List all available finding types with pagination support.
 
   var q = initOrderedTable[string, string]()
@@ -57,26 +57,26 @@ proc getAccountsAccountIdDataSecurityPostureFindingTypes*(client: CloudflareClie
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.PostureApiPaginatedFindingTypeList)
+    result = fromJson(body, types.PosturePaginatedFindingTypeList)
   else:
     raise newException(CloudflareClientError, body)
 
 proc postAccountsAccountIdDataSecurityPostureFindingTypes*(client: CloudflareClient,
                                                            accountId: string,
-                                                           body: types.PostureApiCreateFindingTypeRequest): Future[types.PostureApiCustomFindingTypeSingleResponse] {.async.} =
+                                                           body: types.PostureCreateFindingTypeRequest): Future[types.PostureCustomFindingTypeSingleResponse] {.async.} =
   ## Create a new custom finding type with policy definition.
 
   let res = await client.httpPOST(fmt"/accounts/{accountId}/data-security/posture/finding_types", body)
   let body = await res.body
   case res.code
   of Http201:
-    result = fromJson(body, types.PostureApiCustomFindingTypeSingleResponse)
+    result = fromJson(body, types.PostureCustomFindingTypeSingleResponse)
   else:
     raise newException(CloudflareClientError, body)
 
 proc postAccountsAccountIdDataSecurityPostureFindingTypesValidate*(client: CloudflareClient,
                                                                    accountId: string,
-                                                                   body: types.PostureApiCreateFindingTypeRequest): Future[types.PostureApiValidateFindingTypeResponse] {.async.} =
+                                                                   body: types.PostureCreateFindingTypeRequest): Future[types.PostureValidateFindingTypeResponse] {.async.} =
   ## Check a candidate custom finding type without creating it, so problems can
   ## be corrected before publishing. The request body is the same shape as
   ## `CreateFindingType`, and the candidate is checked against the same rules, so
@@ -94,27 +94,27 @@ proc postAccountsAccountIdDataSecurityPostureFindingTypesValidate*(client: Cloud
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.PostureApiValidateFindingTypeResponse)
+    result = fromJson(body, types.PostureValidateFindingTypeResponse)
   else:
     raise newException(CloudflareClientError, body)
 
 proc getAccountsAccountIdDataSecurityPostureFindingTypesFindingTypeId*(client: CloudflareClient,
                                                                        accountId: string,
-                                                                       findingTypeId: string): Future[types.PostureApiFindingTypeResponse] {.async.} =
+                                                                       findingTypeId: string): Future[types.PostureFindingTypeResponse] {.async.} =
   ## Retrieve a specific finding type by its unique identifier.
 
   let res = await client.httpGET(fmt"/accounts/{accountId}/data-security/posture/finding_types/{findingTypeId}")
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.PostureApiFindingTypeResponse)
+    result = fromJson(body, types.PostureFindingTypeResponse)
   else:
     raise newException(CloudflareClientError, body)
 
 proc putAccountsAccountIdDataSecurityPostureFindingTypesFindingTypeId*(client: CloudflareClient,
                                                                        accountId: string,
                                                                        findingTypeId: string,
-                                                                       body: types.PostureApiUpdateFindingTypeRequest): Future[types.PostureApiCustomFindingTypeSingleResponse] {.async.} =
+                                                                       body: types.PostureUpdateFindingTypeRequest): Future[types.PostureCustomFindingTypeSingleResponse] {.async.} =
   ## Update an existing custom finding type.
   ##
   ## **Immutable fields**: asset_vendor, asset_class, expression, and category cannot
@@ -126,7 +126,7 @@ proc putAccountsAccountIdDataSecurityPostureFindingTypesFindingTypeId*(client: C
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.PostureApiCustomFindingTypeSingleResponse)
+    result = fromJson(body, types.PostureCustomFindingTypeSingleResponse)
   else:
     raise newException(CloudflareClientError, body)
 
@@ -146,7 +146,7 @@ proc getAccountsAccountIdDataSecurityPostureFindingTypesFindingTypeIdRemediation
                                                                                        integrationId: string = default(string),
                                                                                        cursor: string = default(string),
                                                                                        page: int64 = default(int64),
-                                                                                       perPage: int64 = default(int64)): Future[types.PostureApiPaginatedRemediationTypeList] {.async.} =
+                                                                                       perPage: int64 = default(int64)): Future[types.PosturePaginatedRemediationTypeList] {.async.} =
   ## List all remediation types for a given finding type.
   ## This endpoint supports both cursor and offset pagination.
   ## Note that `cursor` and `page` are mutually exclusive.
@@ -160,6 +160,6 @@ proc getAccountsAccountIdDataSecurityPostureFindingTypesFindingTypeIdRemediation
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.PostureApiPaginatedRemediationTypeList)
+    result = fromJson(body, types.PosturePaginatedRemediationTypeList)
   else:
     raise newException(CloudflareClientError, body)

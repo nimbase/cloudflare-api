@@ -9,6 +9,7 @@ import ./private/types
 
 
 proc getUserLoadBalancingAnalyticsEvents*(client: CloudflareClient,
+                                          page: int64 = 1, perPage: int64 = 50,
                                           until: types.LoadBalancingUntil = default(types.LoadBalancingUntil),
                                           poolName: types.LoadBalancingPoolName = default(types.LoadBalancingPoolName),
                                           originHealthy: types.LoadBalancingOriginHealthy = default(types.LoadBalancingOriginHealthy),
@@ -19,6 +20,8 @@ proc getUserLoadBalancingAnalyticsEvents*(client: CloudflareClient,
   ## List origin health changes.
 
   var q = initOrderedTable[string, string]()
+  q["page"] = $page
+  q["per_page"] = $perPage
   q["until"] = $until
   q["pool_name"] = $poolName
   q["origin_healthy"] = $originHealthy

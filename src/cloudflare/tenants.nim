@@ -6,15 +6,8 @@
 # License: MIT
 import std/[strformat, json]
 import ./private/metaclient
-import ./private/types
 
 type
-  GetTenantsTenantIdAccountsResponse* = object
-    errors: seq[JsonNode]
-    messages: seq[types.OrganizationsV4Message]
-    result: seq[types.OrganizationsLegacyAccount]
-    result_info: types.OrganizationsAccountListResultInfo
-    success: bool
   TenantStatusOption* = enum
     statusActive = "active"
     statusDeleted = "deleted"
@@ -41,7 +34,7 @@ proc getTenantsTenantIdAccounts*(client: CloudflareClient, tenantId: string,
                                  direction: TenantDirectionOption = directionAsc,
                                  includeTotal: bool = true,
                                  pageToken: string = default(string),
-                                 pageSize: int64 = default(int64)): Future[GetTenantsTenantIdAccountsResponse] {.async.} =
+                                 pageSize: int64 = default(int64)): Future[JsonNode] {.async.} =
   ## Lists all Cloudflare accounts across this tenant's hierarchy using the legacy
   ## Account
   ## response shape. Use `GET /organizations/{organization_id}/accounts` to list
@@ -71,6 +64,6 @@ proc getTenantsTenantIdAccounts*(client: CloudflareClient, tenantId: string,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, GetTenantsTenantIdAccountsResponse)
+    result = fromJson(body, JsonNode)
   else:
     raise newException(CloudflareClientError, body)

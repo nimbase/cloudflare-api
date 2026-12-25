@@ -53,16 +53,21 @@ proc postAccountsAccountIdFlagshipAppsAppIdEvaluate*(client: CloudflareClient,
 proc postAccountsAccountIdFlagshipAppsAppIdOfrepV1EvaluateFlags*(client: CloudflareClient,
                                                                  accountId: string,
                                                                  appId: string,
+                                                                 flagConfigEtag: string = default(string),
                                                                  body: types.FlagshipOfrepEvaluationRequest): Future[types.FlagshipOfrepBulkEvaluationResponse] {.async.} =
   ## Evaluates every flag in the app following the [OpenFeature Remote Evaluation
   ## Protocol](https://github.com/open-feature/protocol) (OFREP) bulk contract. A
   ## flag with an invalid config appears as a failure entry rather than failing the
   ## request. Send the returned `ETag` in `If-None-Match` to receive `304` when the
-  ## evaluated results are unchanged; a rollout whose targeting attribute is missing
-  ## re-buckets randomly on each request, so it does not stay cached. Request-level
-  ## failures omit `key` from the OFREP error body.
+  ## evaluated results and `metadata.version` are unchanged; pass an SSE event
+  ## version as `flagConfigEtag` to refetch with `200` even if the HTTP validator
+  ## matches. A rollout whose targeting attribute is missing re-buckets randomly on
+  ## each request, so it does not stay cached. Request-level failures omit `key` from
+  ## the OFREP error body.
 
-  let res = await client.httpPOST(fmt"/accounts/{accountId}/flagship/apps/{appId}/ofrep/v1/evaluate/flags", body)
+  var q = initOrderedTable[string, string]()
+  q["flagConfigEtag"] = $flagConfigEtag
+  let res = await client.httpPOST(fmt"/accounts/{accountId}/flagship/apps/{appId}/ofrep/v1/evaluate/flags", q)
   let body = await res.body
   case res.code
   of Http200:

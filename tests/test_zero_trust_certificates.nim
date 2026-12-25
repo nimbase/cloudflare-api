@@ -28,11 +28,6 @@ suite "zero_trust_certificates serialization":
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.ZeroTrustGatewayGenerateCertRequest)) == openjson.toJson(obj)
 
 suite "zero_trust_certificates endpoints":
-  test "GET /accounts/{account_id}/gateway/certificates":
-    let client = initCloudflareClient("test-key")
-    client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.getAccountsAccountIdGatewayCertificates("test")
-
   test "POST /accounts/{account_id}/gateway/certificates":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())

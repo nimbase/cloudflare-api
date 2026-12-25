@@ -11,6 +11,10 @@ import cloudflare
 import ./common
 
 suite "resource_tagging serialization":
+  test "round-trips ResourceTaggingTagSuggestionsResponseCollection":
+    let obj = newResourceTaggingTagSuggestionsResponseCollection()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.ResourceTaggingTagSuggestionsResponseCollection)) == openjson.toJson(obj)
+
   test "round-trips ResourceTaggingAccountId":
     let obj = newResourceTaggingAccountId()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.ResourceTaggingAccountId)) == openjson.toJson(obj)
@@ -62,6 +66,11 @@ suite "resource_tagging endpoints":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
     discard waitFor client.getAccountsAccountIdTagsResources(true, newResourceTaggingAccountId(), @["test"], "test", @["test"], true, @["test"], "test")
+
+  test "GET /accounts/{account_id}/tags/suggestions":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdTagsSuggestions(newResourceTaggingAccountId(), kindKey, "test", "test", 1, "test")
 
   test "GET /accounts/{account_id}/tags/summary":
     let client = initCloudflareClient("test-key")

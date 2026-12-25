@@ -55,9 +55,21 @@ suite "artifacts serialization":
     let obj = cloudflare.GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameLogResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameLogResponse)) == openjson.toJson(obj)
 
+  test "round-trips GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameRefsResponse":
+    let obj = cloudflare.GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameRefsResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameRefsResponse)) == openjson.toJson(obj)
+
+  test "round-trips PostAccountsAccountIdArtifactsNamespacesNamespaceReposNameShallowForkResponse":
+    let obj = cloudflare.PostAccountsAccountIdArtifactsNamespacesNamespaceReposNameShallowForkResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostAccountsAccountIdArtifactsNamespacesNamespaceReposNameShallowForkResponse)) == openjson.toJson(obj)
+
   test "round-trips GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameTokensResponse":
     let obj = cloudflare.GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameTokensResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameTokensResponse)) == openjson.toJson(obj)
+
+  test "round-trips GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameTreeResponse":
+    let obj = cloudflare.GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameTreeResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameTreeResponse)) == openjson.toJson(obj)
 
   test "round-trips GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameTreeHashResponse":
     let obj = cloudflare.GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameTreeHashResponse()
@@ -127,10 +139,20 @@ suite "artifacts endpoints":
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
     discard waitFor client.getAccountsAccountIdArtifactsNamespacesNamespaceReposNameRawRefPath("test", "test", "test", "test")
 
+  test "GET /accounts/{account_id}/artifacts/namespaces/{namespace}/repos/{name}/refs":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdArtifactsNamespacesNamespaceReposNameRefs("test", "test", "test", 1, "test")
+
   test "GET /accounts/{account_id}/artifacts/namespaces/{namespace}/repos/{name}/tokens":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
     discard waitFor client.getAccountsAccountIdArtifactsNamespacesNamespaceReposNameTokens("test", "test", stateActive, 1, 1)
+
+  test "GET /accounts/{account_id}/artifacts/namespaces/{namespace}/repos/{name}/tree":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdArtifactsNamespacesNamespaceReposNameTree("test", "test", "test", "test", recursiveTrue, 1, 1, "test")
 
   test "GET /accounts/{account_id}/artifacts/namespaces/{namespace}/repos/{name}/tree/{hash}":
     let client = initCloudflareClient("test-key")

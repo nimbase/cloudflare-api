@@ -11,8 +11,9 @@ import ./private/types
 type
   PostAccountsAccountIdInfrastructureTargetsRequest = object
     hostname: string
-    ip: types.InfraIPInfo
+    ip: Option[types.InfraIPInfo]
     tags: Option[JsonNode]
+    target_type: Option[string]
   DeleteAccountsAccountIdInfrastructureTargetsBatchRequest = object
     target_ids: seq[types.InfraTargetId]
   PostAccountsAccountIdInfrastructureTargetsBatchDeleteRequest = object
@@ -21,8 +22,9 @@ type
     items: seq[types.InfraBatchReplaceTargetTagsItem]
   PutAccountsAccountIdInfrastructureTargetsTargetIdRequest = object
     hostname: string
-    ip: types.InfraIPInfo
+    ip: Option[types.InfraIPInfo]
     tags: Option[JsonNode]
+    target_type: Option[string]
   InfrastructureAccessTargetOrderOption* = enum
     orderHostname = "hostname"
     orderCreatedAt = "created_at"
@@ -47,6 +49,8 @@ proc getAccountsAccountIdInfrastructureTargets*(client: CloudflareClient,
                                                 ipv6Start: string = default(string),
                                                 ipv6End: string = default(string),
                                                 tag: seq[string] = @[],
+                                                targetType: JsonNode = default(JsonNode),
+                                                hostnameSuffix: string = default(string),
                                                 page: int32 = 1,
                                                 perPage: int32 = 1000,
                                                 order: InfrastructureAccessTargetOrderOption = orderHostname,
@@ -72,6 +76,8 @@ proc getAccountsAccountIdInfrastructureTargets*(client: CloudflareClient,
   q["ipv6_start"] = $ipv6Start
   q["ipv6_end"] = $ipv6End
   for v in tag: q["tag"] = $v
+  q["target_type"] = $targetType
+  q["hostname_suffix"] = $hostnameSuffix
   q["page"] = $page
   q["per_page"] = $perPage
   q["order"] = $order

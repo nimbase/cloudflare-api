@@ -749,8 +749,39 @@ type
 
   AaaWebhookId* = string
 
+  AaaWebhookHeaderCreateRequest* = ref object of RootObj
+    name*: AaaWebhookHeaderName
+    secret*: Option[AaaWebhookHeaderSecret]
+    value*: AaaWebhookHeaderValue
+
+  AaaWebhookHeaderName* = string
+
+  AaaWebhookHeaderResponse* = ref object of RootObj
+    name*: AaaWebhookHeaderName
+    secret*: AaaWebhookHeaderSecret
+    value*: Option[string]
+      ## Header value. Omitted for secret headers.
+
+  AaaWebhookHeaderSecret* = bool
+
+  AaaWebhookHeaderUpdateRequest* = ref object of RootObj
+    name*: AaaWebhookHeaderName
+    secret*: Option[AaaWebhookHeaderSecret]
+    value*: Option[JsonNode]
+      ## Header value. Required unless the header is secret, where omitting it keeps the
+      ## stored value for the header with the same name.
+
+  AaaWebhookHeaderValue* = string
+
+  AaaWebhookHeadersCreateRequest* = seq[AaaWebhookHeaderCreateRequest]
+
+  AaaWebhookHeadersResponse* = seq[AaaWebhookHeaderResponse]
+
+  AaaWebhookHeadersUpdateRequest* = seq[AaaWebhookHeaderUpdateRequest]
+
   AaaWebhooks* = ref object of RootObj
     created_at*: Option[AaaCreatedAt]
+    headers*: Option[AaaWebhookHeadersResponse]
     id*: Option[AaaWebhookId]
     last_failure*: Option[AaaLastFailure]
     last_success*: Option[AaaLastSuccess]
@@ -1181,6 +1212,8 @@ type
     domain = "domain"
     workersScript = "workers_script"
     customExpression = "custom_expression"
+    r2Bucket2 = "r2_bucket"
+    r2Object = "r2_object"
 
   AbuseReportsMitigationAppeal* = ref object of RootObj
     id*: string
@@ -1832,6 +1865,7 @@ type
 
   AccessAppLauncherProps* = ref object of RootObj
     allowed_idps*: Option[AccessAllowedIdps]
+    assertion_alg*: Option[AccessAssertionAlg]
     auto_redirect_to_identity*: Option[AccessAutoRedirectToIdentity2]
     custom_deny_url*: Option[AccessCustomDenyUrl]
     custom_non_identity_deny_url*: Option[AccessCustomNonIdentityDenyUrl]
@@ -1849,6 +1883,7 @@ type
 
   AccessAppLauncherProps2* = ref object of RootObj
     allowed_idps*: Option[AccessAllowedIdps]
+    assertion_alg*: Option[AccessAssertionAlg]
     auto_redirect_to_identity*: Option[AccessAutoRedirectToIdentity2]
     domain*: Option[string]
     name*: Option[string]
@@ -1963,6 +1998,13 @@ type
 
   AccessApps* = ref object of RootObj
 
+  AccessAssertionAlg* = enum
+    ## The algorithm Access uses to sign the JWT sent to the origin. Uses `RS256` when
+    ## omitted. Setting a value requires post-quantum signing keys to be provisioned
+    ## for the account.
+    RS256 = "RS256"
+    MLDSA44 = "ML-DSA-44"
+
   AccessAssociatedHostnames* = seq[string]
 
   AccessAud* = string
@@ -2076,6 +2118,7 @@ type
 
   AccessBisoProps* = ref object of RootObj
     allowed_idps*: Option[AccessAllowedIdps]
+    assertion_alg*: Option[AccessAssertionAlg]
     auto_redirect_to_identity*: Option[AccessAutoRedirectToIdentity2]
     custom_deny_url*: Option[AccessCustomDenyUrl]
     custom_non_identity_deny_url*: Option[AccessCustomNonIdentityDenyUrl]
@@ -2087,6 +2130,7 @@ type
 
   AccessBisoProps2* = ref object of RootObj
     allowed_idps*: Option[AccessAllowedIdps]
+    assertion_alg*: Option[AccessAssertionAlg]
     auto_redirect_to_identity*: Option[AccessAutoRedirectToIdentity2]
     domain*: Option[string]
     name*: Option[string]
@@ -2096,6 +2140,7 @@ type
 
   AccessBookmarkProps* = ref object of RootObj
     app_launcher_visible*: Option[AccessAppLauncherVisible]
+    assertion_alg*: Option[AccessAssertionAlg]
     domain*: Option[string]
       ## The URL or domain of the bookmark.
     logo_url*: Option[AccessLogoUrl]
@@ -2105,6 +2150,7 @@ type
 
   AccessBookmarkProps2* = ref object of RootObj
     app_launcher_visible*: Option[bool]
+    assertion_alg*: Option[AccessAssertionAlg]
     domain*: string
       ## The URL or domain of the bookmark.
     logo_url*: Option[AccessLogoUrl]
@@ -2297,6 +2343,7 @@ type
     ## The SSH-specific rules that define how users may connect to the targets secured
     ## by your application.
     allow_email_alias*: Option[AccessAllowEmailAlias]
+    capabilities*: Option[AccessSshCapabilities]
     usernames*: AccessUsernames
 
   AccessContractVersion* = int64
@@ -2527,6 +2574,8 @@ type
 
   AccessEnableBindingCookie* = bool
 
+  AccessEnablePostQuantumKeys* = bool
+
   AccessEnabled* = bool
 
   AccessEndUserAllPreviewWorkersDestination* = ref object of RootObj
@@ -2588,6 +2637,11 @@ type
     `type`*: string
     worker_id*: string
       ## The ID of the Cloudflare Worker to secure.
+
+  AccessEnvironment* = enum
+    ## Whether the authentication attempt occurred in test or production.
+    test = "test"
+    prod = "prod"
 
   AccessEveryoneRule* = ref object of RootObj
     ## Matches everyone.
@@ -2656,6 +2710,7 @@ type
 
   AccessFeatureAppProps* = ref object of RootObj
     allowed_idps*: Option[AccessAllowedIdps]
+    assertion_alg*: Option[AccessAssertionAlg]
     auto_redirect_to_identity*: Option[AccessAutoRedirectToIdentity2]
     custom_deny_url*: Option[AccessCustomDenyUrl]
     custom_non_identity_deny_url*: Option[AccessCustomNonIdentityDenyUrl]
@@ -2667,6 +2722,7 @@ type
 
   AccessFeatureAppProps2* = ref object of RootObj
     allowed_idps*: Option[AccessAllowedIdps]
+    assertion_alg*: Option[AccessAssertionAlg]
     auto_redirect_to_identity*: Option[AccessAutoRedirectToIdentity2]
     domain*: Option[AccessDomain3]
     name*: Option[AccessName8]
@@ -3089,6 +3145,7 @@ type
     updated_at*: Option[AccessTimestamp]
 
   AccessInfraProps* = ref object of RootObj
+    assertion_alg*: Option[AccessAssertionAlg]
     mfa_config*: Option[AccessInfraMfaConfig]
     name*: Option[AccessName8]
     session_duration*: Option[string]
@@ -3180,6 +3237,7 @@ type
 
   AccessKeyConfig* = ref object of RootObj
     days_until_next_rotation*: Option[AccessDaysUntilNextRotation]
+    enable_post_quantum_keys*: Option[AccessEnablePostQuantumKeys]
     key_rotation_interval_days*: Option[AccessKeyRotationIntervalDays]
     last_key_rotation_at*: Option[AccessLastKeyRotationAt]
 
@@ -3280,6 +3338,7 @@ type
   AccessMcpPortalProps* = ref object of RootObj
     allow_authenticate_via_warp*: Option[AccessAllowAuthenticateViaWarp2]
     allowed_idps*: Option[AccessAllowedIdps]
+    assertion_alg*: Option[AccessAssertionAlg]
     auto_redirect_to_identity*: Option[AccessAutoRedirectToIdentity2]
     custom_deny_message*: Option[AccessCustomDenyMessage]
     custom_deny_url*: Option[AccessCustomDenyUrl]
@@ -3301,6 +3360,7 @@ type
   AccessMcpProps* = ref object of RootObj
     allow_authenticate_via_warp*: Option[AccessAllowAuthenticateViaWarp2]
     allowed_idps*: Option[AccessAllowedIdps]
+    assertion_alg*: Option[AccessAssertionAlg]
     auto_redirect_to_identity*: Option[AccessAutoRedirectToIdentity2]
     custom_deny_message*: Option[AccessCustomDenyMessage]
     custom_deny_url*: Option[AccessCustomDenyUrl]
@@ -3463,6 +3523,14 @@ type
       ## The type of identity provider. To determine the value for a specific provider,
       ## refer to our [developer documentation](https://developers.cloudflare.com/cloudfl
       ## are-one/identity/idp-integration/).
+
+  AccessOidcScopesSupport* = ref object of RootObj
+    scopes*: Option[seq[string]]
+      ## OAuth scopes to request. If omitted or empty, Cloudflare requests the default
+      ## scopes for this identity provider. If set, the list must include openid and is
+      ## used exactly as sent, so email and profile may be removed. Removing email
+      ## requires the identity provider to still return an email claim in the id_token,
+      ## or email_claim_name to be set.
 
   AccessOidcClaimRule* = ref object of RootObj
     ## Matches an OIDC claim.
@@ -3713,6 +3781,12 @@ type
     updated_at*: Option[AccessTimestamp]
     user_seat_expiration_inactive_time*: Option[AccessUserSeatExpirationInactiveTime2]
 
+  AccessOutcome* = enum
+    ## Result of the authentication attempt.
+    success = "success"
+    failed = "failed"
+    degraded = "degraded"
+
   AccessPasskeys* = ref object of RootObj
     config*: JsonNode
     id*: Option[AccessUuid]
@@ -3906,6 +3980,7 @@ type
 
   AccessProxyEndpointProps* = ref object of RootObj
     allowed_idps*: Option[AccessAllowedIdps]
+    assertion_alg*: Option[AccessAssertionAlg]
     auto_redirect_to_identity*: Option[AccessAutoRedirectToIdentity2]
     custom_deny_url*: Option[AccessCustomDenyUrl]
     custom_non_identity_deny_url*: Option[AccessCustomNonIdentityDenyUrl]
@@ -3938,6 +4013,7 @@ type
     allow_iframe*: Option[AccessAllowIframe]
     allowed_idps*: Option[AccessAllowedIdps]
     app_launcher_visible*: Option[AccessAppLauncherVisible]
+    assertion_alg*: Option[AccessAssertionAlg]
     auto_redirect_to_identity*: Option[AccessAutoRedirectToIdentity2]
     cors_headers*: Option[AccessCorsHeaders]
     custom_deny_message*: Option[AccessCustomDenyMessage]
@@ -4247,6 +4323,7 @@ type
   AccessSaasProps* = ref object of RootObj
     allowed_idps*: Option[AccessAllowedIdps]
     app_launcher_visible*: Option[AccessAppLauncherVisible]
+    assertion_alg*: Option[AccessAssertionAlg]
     auto_redirect_to_identity*: Option[AccessAutoRedirectToIdentity2]
     custom_pages*: Option[AccessCustomPages2]
     logo_url*: Option[AccessLogoUrl]
@@ -4259,6 +4336,7 @@ type
   AccessSaasProps2* = ref object of RootObj
     allowed_idps*: Option[AccessAllowedIdps]
     app_launcher_visible*: Option[AccessAppLauncherVisible]
+    assertion_alg*: Option[AccessAssertionAlg]
     auto_redirect_to_identity*: Option[AccessAutoRedirectToIdentity2]
     logo_url*: Option[AccessLogoUrl]
     name*: Option[AccessName8]
@@ -4683,6 +4761,7 @@ type
     allow_iframe*: Option[AccessAllowIframe]
     allowed_idps*: Option[AccessAllowedIdps]
     app_launcher_visible*: Option[AccessAppLauncherVisible]
+    assertion_alg*: Option[AccessAssertionAlg]
     auto_redirect_to_identity*: Option[AccessAutoRedirectToIdentity2]
     cors_headers*: Option[AccessCorsHeaders]
     custom_deny_message*: Option[AccessCustomDenyMessage]
@@ -4715,6 +4794,7 @@ type
     allow_iframe*: Option[AccessAllowIframe]
     allowed_idps*: Option[AccessAllowedIdps]
     app_launcher_visible*: Option[AccessAppLauncherVisible]
+    assertion_alg*: Option[AccessAssertionAlg]
     auto_redirect_to_identity*: Option[AccessAutoRedirectToIdentity2]
     cors_headers*: Option[AccessCorsHeaders]
     custom_deny_message*: Option[AccessCustomDenyMessage]
@@ -4788,6 +4868,33 @@ type
     ## Matches an Access service token with the specified tag key and value. Only
     ## compatible with non_identity decisions.
     service_token_tag*: JsonNode
+
+  AccessSession* = ref object of RootObj
+    ## Diagnostic information for one identity provider authentication attempt.
+    attempt_id*: string
+      ## Identifier for the authentication attempt. Matches the session `id`.
+    environment*: AccessEnvironment
+    id*: string
+      ## Unique identifier of the diagnostic session within the account.
+    idp_id*: string
+      ## UUID of the identity provider used for the attempt.
+    idp_name*: string
+      ## Name of the identity provider.
+    logged_at*: string
+      ## Time the authentication attempt was logged.
+    outcome*: AccessOutcome
+    payload*: JsonNode
+      ## Diagnostic details vary by provider. At every nesting depth, values of
+      ## fields matching client_secret, access_token, id_token, raw_token,
+      ## refresh_token, ssn, password, secret, credential or private_key after
+      ## name normalization are replaced with `[REDACTED]`.
+      ##
+    ray_id*: Option[string]
+      ## Cloudflare Ray ID associated with the authentication attempt.
+    user_email*: Option[string]
+      ## Email address of the user attempting to sign in, when available.
+    user_name*: Option[string]
+      ## Name of the user attempting to sign in, when available.
 
   AccessSessionDuration* = string
 
@@ -5005,11 +5112,26 @@ type
 
   AccessSkipInterstitial* = bool
 
+  AccessSshCapabilities* = ref object of RootObj
+    ## Sets the SSH actions the policy allows. Omit this field to allow shell, exec and
+    ## SFTP. Actions you leave out of the object default to false. Set at least one to
+    ## true. An update that omits this field resets the policy to shell, exec and SFTP.
+    exec*: Option[bool]
+      ## Allows remote command execution, including rsync and legacy scp.
+    local_port_forwarding*: Option[bool]
+      ## Allows local and dynamic port forwarding (`ssh -L` and `ssh -D`). The target
+      ## opens the forwarded connections, subject to its sshd settings.
+    sftp*: Option[bool]
+      ## Allows SFTP. On OpenSSH 9.0 and later, scp uses SFTP unless you pass `-O`.
+    shell*: Option[bool]
+      ## Allows an interactive shell.
+
   AccessSshProps* = ref object of RootObj
     allow_authenticate_via_warp*: Option[AccessAllowAuthenticateViaWarp2]
     allow_iframe*: Option[AccessAllowIframe]
     allowed_idps*: Option[AccessAllowedIdps]
     app_launcher_visible*: Option[AccessAppLauncherVisible]
+    assertion_alg*: Option[AccessAssertionAlg]
     auto_redirect_to_identity*: Option[AccessAutoRedirectToIdentity2]
     cors_headers*: Option[AccessCorsHeaders]
     custom_deny_message*: Option[AccessCustomDenyMessage]
@@ -5042,6 +5164,7 @@ type
     allow_iframe*: Option[AccessAllowIframe]
     allowed_idps*: Option[AccessAllowedIdps]
     app_launcher_visible*: Option[AccessAppLauncherVisible]
+    assertion_alg*: Option[AccessAssertionAlg]
     auto_redirect_to_identity*: Option[AccessAutoRedirectToIdentity2]
     cors_headers*: Option[AccessCorsHeaders]
     custom_deny_message*: Option[AccessCustomDenyMessage]
@@ -5218,6 +5341,17 @@ type
 
   AccessUpdatedAt* = ref object of RootObj
 
+  AccessUsageResponse* = ref object of RootObj
+    ## Reusable policy usage and pagination details.
+    errors*: AccessMessages
+    messages*: AccessMessages
+    success*: bool
+      ## Whether the API call was successful.
+    result*: Option[JsonNode]
+      ## Local applications and application counts for other accounts using the policy.
+    result_info*: Option[JsonNode]
+      ## Pagination details for applications in the policy owner's account.
+
   AccessUseClientlessIsolationAppLauncherUrl* = bool
 
   AccessUserId* = string
@@ -5309,6 +5443,7 @@ type
     allow_iframe*: Option[AccessAllowIframe]
     allowed_idps*: Option[AccessAllowedIdps]
     app_launcher_visible*: Option[AccessAppLauncherVisible]
+    assertion_alg*: Option[AccessAssertionAlg]
     auto_redirect_to_identity*: Option[AccessAutoRedirectToIdentity2]
     cors_headers*: Option[AccessCorsHeaders]
     custom_deny_message*: Option[AccessCustomDenyMessage]
@@ -5341,6 +5476,7 @@ type
     allow_iframe*: Option[AccessAllowIframe]
     allowed_idps*: Option[AccessAllowedIdps]
     app_launcher_visible*: Option[AccessAppLauncherVisible]
+    assertion_alg*: Option[AccessAssertionAlg]
     auto_redirect_to_identity*: Option[AccessAutoRedirectToIdentity2]
     cors_headers*: Option[AccessCorsHeaders]
     custom_deny_message*: Option[AccessCustomDenyMessage]
@@ -5366,6 +5502,7 @@ type
 
   AccessWarpProps* = ref object of RootObj
     allowed_idps*: Option[AccessAllowedIdps]
+    assertion_alg*: Option[AccessAssertionAlg]
     auto_redirect_to_identity*: Option[AccessAutoRedirectToIdentity2]
     custom_deny_url*: Option[AccessCustomDenyUrl]
     custom_non_identity_deny_url*: Option[AccessCustomNonIdentityDenyUrl]
@@ -5377,6 +5514,7 @@ type
 
   AccessWarpProps2* = ref object of RootObj
     allowed_idps*: Option[AccessAllowedIdps]
+    assertion_alg*: Option[AccessAssertionAlg]
     auto_redirect_to_identity*: Option[AccessAutoRedirectToIdentity2]
     domain*: Option[string]
     name*: Option[string]
@@ -6245,6 +6383,250 @@ type
     disallow*: seq[string]
       ## List of disallowed path patterns.
 
+  AiModelCatalogCatalogModelDetail* = ref object of RootObj
+    ## Detail responses always include examples and a schema object or null.
+    author*: Option[string]
+      ## Author of the model, such as google. For a @cf/author/name ID, this is the
+      ## middle part, such as aisingapore.
+      ##
+    banner*: Option[JsonNode]
+      ## Announcement to show with the model, such as a deprecation notice.
+    catalog_only*: Option[bool]
+      ## Present only on imported, catalog-only Workers AI listings.
+    code_snippets*: seq[AiModelCatalogCodeSnippet]
+      ## Always empty. Code snippets are on each example. Kept for compatibility.
+    context_length*: Option[int64]
+      ## Maximum number of tokens in the context window. Null when unknown.
+    cover_image_url*: Option[string]
+      ## URL of the model's cover image.
+    created_at*: string
+      ## When the model was added to the catalog, in UTC. The value is usually in the
+      ## form YYYY-MM-DD HH:MM:SS, which is not an RFC 3339 date-time, so parse it
+      ## leniently.
+      ##
+    default_example*: Option[JsonNode]
+      ## Always null. Kept for compatibility.
+    description*: string
+      ## Description of the model.
+    examples*: seq[AiModelCatalogExample]
+      ## Example requests, with recorded responses when available.
+    external_info*: Option[string]
+      ## Link to more information about the model.
+    max_output_tokens*: Option[int64]
+      ## Maximum number of tokens in one response. Null when unknown.
+    metadata*: JsonNode
+      ## Other model attributes, as key-value pairs.
+    modality*: string
+      ## What the model does, such as text-generation.
+    model_id*: string
+      ## Canonical model ID, in the form author/name, such as google/gemini-2.5-flash, or
+      ## @cf/author/name for Workers AI models.
+      ##
+    model_providers*: Option[seq[AiModelCatalogModelProvider]]
+      ## Providers that serve the model, in routing order, highest priority first.
+    name*: string
+      ## Display name.
+    pinned*: bool
+      ## True when the model is pinned. Clients show pinned models first.
+    pricing*: JsonNode
+      ## Display prices for the model, keyed by rate name.
+    provider_details*: Option[seq[JsonNode]]
+      ## Legacy list of providers with their prices. Use model_providers instead.
+    provider_id*: Option[string]
+      ## ID of the catalog provider for the model.
+    providers*: Option[seq[string]]
+      ## IDs of the providers that serve the model.
+    request_formats*: Option[seq[string]]
+      ## Request formats that the model accepts, such as openai.
+    schema*: JsonNode
+      ## Input and output JSON Schemas. Null when the model has no published schema.
+    schema_version*: Option[string]
+      ## Version of the schema format, 1.0.0. Null when the model has no published
+      ## schema. On list results this is a hint: the schema route can still return 404 if
+      ## the schema cannot be read.
+      ##
+    supports_async*: bool
+      ## True when the model accepts asynchronous requests.
+    tags*: seq[string]
+      ## Tags that describe the model.
+    task*: string
+      ## Legacy title-case name of the modality, such as Text Generation.
+    terms*: Option[string]
+      ## Link to the model's terms of use.
+    zdr*: bool
+      ## True when the model is available with zero data retention.
+    zdr_comment*: Option[string]
+      ## Notes about zero data retention for this model.
+
+  AiModelCatalogCodeSnippet* = ref object of RootObj
+    ## Code that sends a request.
+    code*: string
+      ## The code.
+    label*: string
+      ## Display name, such as cURL.
+    language*: Option[string]
+      ## Programming language, for syntax highlighting.
+
+  AiModelCatalogExample* = ref object of RootObj
+    ## An example request, with its recorded response or error.
+    code_snippets*: Option[seq[AiModelCatalogCodeSnippet]]
+      ## Code that sends this example request.
+    description*: Option[string]
+      ## What the example shows.
+    error*: Option[JsonNode]
+      ## The error from the last attempt to record a response, when it failed.
+    input*: Option[JsonNode]
+      ## Request body.
+    name*: Option[string]
+      ## Example name.
+    output*: Option[JsonNode]
+      ## Provider response, when recorded.
+    raw_response*: Option[JsonNode]
+      ## Raw provider response, when recorded.
+
+  AiModelCatalogFailure* = ref object of RootObj
+    ## Cloudflare API envelope for a failed request.
+    errors*: seq[JsonNode]
+      ## The errors that caused the request to fail.
+    messages*: seq[JsonNode]
+      ## Always empty.
+    result*: Option[JsonNode]
+      ## Always null for a failed request.
+    success*: bool
+      ## Always false for a failed request.
+
+  AiModelCatalogInputOutputSchema* = ref object of RootObj
+    ## JSON Schemas for the model's request and response bodies.
+    input*: JsonNode
+      ## JSON Schema for the request body.
+    output*: JsonNode
+      ## JSON Schema for the response body.
+
+  AiModelCatalogModel* = ref object of RootObj
+    ## List responses omit schema and omit examples unless requested. Detail responses
+    ## always include examples and include schema as an object or null.
+    ##
+    author*: Option[string]
+      ## Author of the model, such as google. For a @cf/author/name ID, this is the
+      ## middle part, such as aisingapore.
+      ##
+    banner*: Option[JsonNode]
+      ## Announcement to show with the model, such as a deprecation notice.
+    catalog_only*: Option[bool]
+      ## Present only on imported, catalog-only Workers AI listings.
+    code_snippets*: seq[AiModelCatalogCodeSnippet]
+      ## Always empty. Code snippets are on each example. Kept for compatibility.
+    context_length*: Option[int64]
+      ## Maximum number of tokens in the context window. Null when unknown.
+    cover_image_url*: Option[string]
+      ## URL of the model's cover image.
+    created_at*: string
+      ## When the model was added to the catalog, in UTC. The value is usually in the
+      ## form YYYY-MM-DD HH:MM:SS, which is not an RFC 3339 date-time, so parse it
+      ## leniently.
+      ##
+    default_example*: Option[JsonNode]
+      ## Always null. Kept for compatibility.
+    description*: string
+      ## Description of the model.
+    examples*: Option[seq[AiModelCatalogExample]]
+      ## Example requests, with recorded responses when available.
+    external_info*: Option[string]
+      ## Link to more information about the model.
+    max_output_tokens*: Option[int64]
+      ## Maximum number of tokens in one response. Null when unknown.
+    metadata*: JsonNode
+      ## Other model attributes, as key-value pairs.
+    modality*: string
+      ## What the model does, such as text-generation.
+    model_id*: string
+      ## Canonical model ID, in the form author/name, such as google/gemini-2.5-flash, or
+      ## @cf/author/name for Workers AI models.
+      ##
+    model_providers*: Option[seq[AiModelCatalogModelProvider]]
+      ## Providers that serve the model, in routing order, highest priority first.
+    name*: string
+      ## Display name.
+    pinned*: bool
+      ## True when the model is pinned. Clients show pinned models first.
+    pricing*: JsonNode
+      ## Display prices for the model, keyed by rate name.
+    provider_details*: Option[seq[JsonNode]]
+      ## Legacy list of providers with their prices. Use model_providers instead.
+    provider_id*: Option[string]
+      ## ID of the catalog provider for the model.
+    providers*: Option[seq[string]]
+      ## IDs of the providers that serve the model.
+    request_formats*: Option[seq[string]]
+      ## Request formats that the model accepts, such as openai.
+    schema*: Option[JsonNode]
+      ## Input and output JSON Schemas. Null when the model has no published schema.
+    schema_version*: Option[string]
+      ## Version of the schema format, 1.0.0. Null when the model has no published
+      ## schema. On list results this is a hint: the schema route can still return 404 if
+      ## the schema cannot be read.
+      ##
+    supports_async*: bool
+      ## True when the model accepts asynchronous requests.
+    tags*: seq[string]
+      ## Tags that describe the model.
+    task*: string
+      ## Legacy title-case name of the modality, such as Text Generation.
+    terms*: Option[string]
+      ## Link to the model's terms of use.
+    zdr*: bool
+      ## True when the model is available with zero data retention.
+    zdr_comment*: Option[string]
+      ## Notes about zero data retention for this model.
+
+  AiModelCatalogModelProvider* = ref object of RootObj
+    ## A provider that serves the model, with its prices.
+    byok_only*: bool
+      ## True when the provider runs only with your own provider key. Cloudflare does not
+      ## bill for these requests.
+      ##
+    discounted_pricing*: Option[JsonNode]
+      ## Present only for verified account-scoped prices.
+    pricing*: Option[JsonNode]
+      ## Prices for this provider, keyed by rate name. Null when unknown.
+    provider*: string
+      ## Provider ID, such as workers-ai.
+    rates*: Option[seq[AiModelCatalogRateGroup]]
+      ## The prices in pricing, grouped and labelled. Null when they cannot be labelled.
+
+  AiModelCatalogRateGroup* = ref object of RootObj
+    ## Rates that share a condition, such as a context-length tier. Rates without a
+    ## condition form one group with null key, label, and description.
+    ##
+    description*: Option[string]
+      ## Description of the condition for the group.
+    key*: Option[string]
+      ## Path of the group in pricing, such as under_512k.
+    label*: Option[string]
+      ## Display name of the group.
+    rates*: seq[JsonNode]
+      ## The rates in this group.
+
+  AiModelCatalogResultInfo* = ref object of RootObj
+    ## Pagination details for a list.
+    count*: int64
+      ## Number of models on this page.
+    page*: int64
+      ## Page number of this page, starting at 1.
+    per_page*: int64
+      ## Maximum number of models on each page.
+    total_count*: int64
+      ## Number of models that match the filters, on all pages.
+
+  AiModelCatalogSuccess* = ref object of RootObj
+    ## Cloudflare API envelope for a successful request.
+    errors*: seq[JsonNode]
+      ## Always empty for a successful request.
+    messages*: seq[JsonNode]
+      ## Always empty.
+    success*: bool
+      ## Always true for a successful request.
+
   AigBillingCreateTopupResponse* = ref object of RootObj
     errors*: seq[JsonNode]
     messages*: seq[JsonNode]
@@ -6605,16 +6987,6 @@ type
 
   AlexandriaApplicationSupported* = seq[string]
 
-  AlexandriaApplicationTags* = ref object of RootObj
-    ## Tags as key-value pairs. An empty value makes a key-only tag.
-
-  AlexandriaApplicationTagsResponse* = ref object of RootObj
-    errors*: AlexandriaMessages
-    messages*: AlexandriaMessages
-    success*: bool
-      ## Indicates whether the API call was successful.
-    result*: JsonNode
-
   AlexandriaApplicationType* = string
 
   AlexandriaApplicationTypeDescription* = string
@@ -6705,9 +7077,6 @@ type
       ##
 
   AlexandriaMessages* = seq[JsonNode]
-
-  AlexandriaSetApplicationTagsRequest* = ref object of RootObj
-    tags*: AlexandriaApplicationTags
 
   AlexandriaUpdateApplicationRequest* = ref object of RootObj
     ## Update the network matchers for the application. The service preserves omitted
@@ -6801,8 +7170,8 @@ type
       ## Present when `include_columns` is true, which also defaults to true when
       ## `dataset_name` is supplied.
     custom_attributes*: Option[seq[AnalyticsSqlCustomAttribute]]
-      ## Present when `include_custom_attributes` is true and the dataset supports custom
-      ## attributes. Deprecated in favor of `attributes`.
+      ## Deprecated. Use `attributes` instead. Present when `include_custom_attributes`
+      ## is true and the dataset supports custom attributes.
     description*: string
       ## Human-readable description of the dataset.
     hidden*: bool
@@ -6859,8 +7228,10 @@ type
 
   AnalyticsSqlSqlQueryAccountScope* = ref object of RootObj
     account_tag*: string
-      ## Account tag used to authorize and scope the query. Must be a 32-character
-      ## lowercase hex string.
+      ## Deprecated. Use the account-scoped SQL endpoint, which takes the account from
+      ## the URL path, and omit this field. During the migration period it remains
+      ## accepted and must be a 32-character lowercase hex string; on an account-scoped
+      ## request it must match the path account.
       ##
 
   AnalyticsSqlSqlQueryRequest* = ref object of RootObj
@@ -7790,6 +8161,70 @@ type
     excluded = "excluded"
     ignored = "ignored"
 
+  ApiShieldSessionIdentifier* = ref object of RootObj
+    ## The fields whose values together identify a session, in order.
+    fields*: seq[ApiShieldSessionIdentifierField]
+      ## The fields, in order. Empty when the zone has no session identifier.
+
+  ApiShieldSessionIdentifierClaimField* = ref object of RootObj
+    ## A claim in a JWT whose value identifies the session. Cloudflare reads the token
+    ## from each
+    ## source in order, removing a prefix such as `Bearer `, and uses the claim from
+    ## the first
+    ## token that has it.
+    ##
+    claim*: string
+      ## The claim's path as an RFC 9535 JSONPath, up to 128 bytes. It must point to one
+      ## value,
+      ## using only names of up to 32 characters and array indexes. `$.exp`, `$.iat`,
+      ## `$.jti`
+      ## and `$.nbf` aren't allowed, since they change with every token. The path is
+      ## returned
+      ## in dot notation where possible, so `$['user']['id']` comes back as `$.user.id`.
+      ##
+    sources*: seq[ApiShieldSessionIdentifierSource]
+      ## The headers and cookies the token can come in, in the order they're tried. You
+      ## can
+      ## send up to 4. A claim set up with Token Configurations shows all of their
+      ## sources,
+      ## which can be more than 4.
+      ##
+    `type`*: string
+      ## The value comes from a claim of a JWT.
+
+  ApiShieldSessionIdentifierField* = ref object of RootObj
+
+  ApiShieldSessionIdentifierNamedField* = ref object of RootObj
+    ## A header or cookie whose value identifies the session.
+    name*: string
+      ## The header or cookie name, up to 128 bytes. Header names are case-insensitive
+      ## and
+      ## are returned in lowercase. Cookie names must follow RFC 6265.
+      ##
+    `type`*: string
+      ## Whether the value comes from a header or a cookie.
+
+  ApiShieldSessionIdentifierResponse* = ref object of RootObj
+    errors*: ApiShieldMessages
+    messages*: ApiShieldMessages
+    success*: bool
+      ## Whether the API call was successful.
+    result*: ApiShieldSessionIdentifier
+
+  ApiShieldSessionIdentifierSource* = ref object of RootObj
+    ## A header or cookie that a JWT can come in.
+    name*: string
+      ## The header or cookie name, up to 128 bytes. Header names are case-insensitive
+      ## and
+      ## are returned in lowercase. Cookie names must follow RFC 6265.
+      ##
+    `type`*: string
+      ## Whether the token comes in a header or a cookie.
+
+  ApiShieldSessionIdentifierUpdate* = ref object of RootObj
+    fields*: seq[ApiShieldSessionIdentifierField]
+      ## The fields to use, in order. Each header, cookie or claim can appear only once.
+
   ApiShieldSingleOperationResponse* = ref object of RootObj
     errors*: ApiShieldMessages
     messages*: ApiShieldMessages
@@ -7825,6 +8260,39 @@ type
   ApiShieldUuid* = string
 
   ApiShieldUuid2* = ref object of RootObj
+
+  ApiVersioningApiResponseCommon* = ref object of RootObj
+    errors*: JsonNode
+      ## Errors encountered while processing the request. Empty on success.
+    messages*: JsonNode
+      ## Informational messages about the request.
+    success*: bool
+      ## Whether the API call was successful.
+
+  ApiVersioningApiResponseCommonFailure* = ref object of RootObj
+    errors*: JsonNode
+      ## Errors that caused the request to fail. Contains at least one entry.
+    messages*: JsonNode
+      ## Informational messages about the request.
+    result*: Option[JsonNode]
+      ## Always `null` on failure.
+    success*: bool
+      ## Whether the API call was successful.
+
+  ApiVersioningMessages* = seq[JsonNode]
+
+  ApiVersioningReleaseCalendarEntry* = ref object of RootObj
+    ## A single release in the API versioning calendar.
+    train*: string
+      ## The train name for this release. New trains occur roughly every six months but
+      ## may happen more frequently when a specific need arises. Unversioned requests
+      ## fall back to the earliest release on the calendar.
+    version*: string
+      ## The composite version tag (`YYYY-MM-DD.train`) used in the `api-version` request
+      ## header.
+    version_date*: string
+      ## The release date in `YYYY-MM-DD` format. All releases land on the first day of
+      ## the month.
 
   ArgoAnalyticsApiResponseCommon* = ref object of RootObj
     errors*: ArgoAnalyticsMessages
@@ -8951,6 +9419,15 @@ type
     result*: seq[BillableUsageApiV2AccountBillableMetric]
     success*: bool
 
+  BillableUsageApiV2DimensionFilter* = ref object of RootObj
+    ## Values accepted for one usage dimension key.
+    key*: string
+      ## Case-sensitive usage dimension key. `account_id` and `zone_id` are not
+      ## supported, nor are keys starting with `tag#`; use `Tags` to filter by resource
+      ## tags.
+    values*: seq[string]
+      ## Dimension values to match. Values are combined with OR and must be unique.
+
   BillableUsageApiV2FilterBy* = ref object of RootObj
     ## Usage filters. Filters of different kinds are combined with AND, so a record
     ## must match every filter present to be returned.
@@ -8960,6 +9437,10 @@ type
       ## Cost billed under an archived billable metric carries that metric's catalog
       ## public id as `x_BillableMetricId` and is never matched by this filter; omit the
       ## filter to include it.
+    dimensions*: Option[seq[BillableUsageApiV2DimensionFilter]]
+      ## Restrict results by usage dimensions (e.g. `region`). Filters for different keys
+      ## are combined with AND, while values within one filter are combined with OR. Keys
+      ## must be unique and are case-sensitive. Not supported with `Metric` `cost`.
     product_family_ids*: Option[seq[string]]
       ## Restrict results to billable metrics belonging to these product families. Values
       ## must be unique UUIDs.
@@ -9254,8 +9735,10 @@ type
     muse*: Option[BotManagementAiAgentAction]
     openai_agent*: Option[BotManagementAiAgentAction]
 
+  BotManagementAiBotsMigrationOptOut* = bool
+
   BotManagementAiBotsProtection* = enum
-    ## Enable rule to block AI Scrapers and Crawlers.
+    ## Deprecated. Use ai_training, ai_search, and ai_user instead.
     Block = "block"
     disabled = "disabled"
     onlyOnAdPages = "only_on_ad_pages"
@@ -9302,6 +9785,7 @@ type
 
   BotManagementBaseConfig* = ref object of RootObj
     ai_agents*: Option[BotManagementAiAgents]
+    ai_bots_migration_opt_out*: Option[BotManagementAiBotsMigrationOptOut]
     ai_bots_protection*: Option[BotManagementAiBotsProtection]
     ai_search*: Option[BotManagementAiSearch]
     ai_training*: Option[BotManagementAiTraining]
@@ -9319,6 +9803,7 @@ type
 
   BotManagementBmSubscriptionConfig* = ref object of RootObj
     ai_agents*: Option[BotManagementAiAgents]
+    ai_bots_migration_opt_out*: Option[BotManagementAiBotsMigrationOptOut]
     ai_bots_protection*: Option[BotManagementAiBotsProtection]
     ai_search*: Option[BotManagementAiSearch]
     ai_training*: Option[BotManagementAiTraining]
@@ -9340,6 +9825,7 @@ type
 
   BotManagementBotFightModeConfig* = ref object of RootObj
     ai_agents*: Option[BotManagementAiAgents]
+    ai_bots_migration_opt_out*: Option[BotManagementAiBotsMigrationOptOut]
     ai_bots_protection*: Option[BotManagementAiBotsProtection]
     ai_search*: Option[BotManagementAiSearch]
     ai_training*: Option[BotManagementAiTraining]
@@ -9367,7 +9853,8 @@ type
   BotManagementBotPreferenceSyncEnabled* = bool
 
   BotManagementCfRobotsVariant* = enum
-    ## Specifies the Robots Access Control License variant to use.
+    ## Deprecated Robots Access Control License variant used for managed robots.txt
+    ## content.
     off = "off"
     policyOnly = "policy_only"
 
@@ -9446,6 +9933,7 @@ type
 
   BotManagementSbfmDefinitelyConfig* = ref object of RootObj
     ai_agents*: Option[BotManagementAiAgents]
+    ai_bots_migration_opt_out*: Option[BotManagementAiBotsMigrationOptOut]
     ai_bots_protection*: Option[BotManagementAiBotsProtection]
     ai_search*: Option[BotManagementAiSearch]
     ai_training*: Option[BotManagementAiTraining]
@@ -9476,6 +9964,7 @@ type
 
   BotManagementSbfmLikelyConfig* = ref object of RootObj
     ai_agents*: Option[BotManagementAiAgents]
+    ai_bots_migration_opt_out*: Option[BotManagementAiBotsMigrationOptOut]
     ai_bots_protection*: Option[BotManagementAiBotsProtection]
     ai_search*: Option[BotManagementAiSearch]
     ai_training*: Option[BotManagementAiTraining]
@@ -10942,6 +11431,13 @@ type
       ## Whether the API call was successful.
     result*: Option[CallsAppWithSecret]
 
+  CallsAppSecretRotationResponse* = ref object of RootObj
+    errors*: CallsMessages
+    messages*: CallsMessages
+    success*: bool
+      ## Whether the API call was successful.
+    result*: JsonNode
+
   CallsAppWithSecret* = ref object of RootObj
     created*: CallsCreated
     modified*: CallsModified
@@ -11707,9 +12203,9 @@ type
 
   CcImageRegistryCredentialsConfiguration* = ref object of RootObj
     ## Specifies the configuration for the image registry credential to create.
-    ## Cloudflare requires both fields for managed registries. For external registries,
-    ## Cloudflare ignores both fields, and the registry provider determines the
-    ## returned credentials' permissions and lifetime.
+    ## Cloudflare requires `permissions` and `expiration_minutes` for managed
+    ## registries. For external registries, Cloudflare ignores all fields, and the
+    ## registry provider determines the returned credentials' permissions and lifetime.
     expiration_minutes*: Option[int64]
       ## The number of minutes Cloudflare managed registry credentials stay valid.
       ## Required for managed registries and must remain positive. Cloudflare ignores
@@ -11717,6 +12213,11 @@ type
     permissions*: Option[seq[CcImageRegistryPermissions]]
       ## The permissions for Cloudflare managed registry credentials. Required for
       ## managed registries. Cloudflare ignores this value for external registries.
+    service*: Option[string]
+      ## A name for the workload that uses Cloudflare managed registry credentials, so
+      ## that its credentials can be revoked together. Must be a single DNS label of at
+      ## most 63 lowercase letters, digits, and hyphens. The `cf-` prefix is reserved.
+      ## For external registries, Cloudflare validates the value and then ignores it.
 
   CcImageRegistryPermissions* = enum
     ## Specifies what permissions the credentials carry.
@@ -12735,6 +13236,10 @@ type
       ## to its event rules. Every PIR inherits every fact.
     question_template*: string
       ## English question; only `{targets}` and `{regions}` are substituted.
+    recommended_event_source*: string
+      ## The `definition.event_source` to pre-select when setting up a PIR on this topic,
+      ## such as `analytics` for a topic built on telemetry. A hint only: a definition
+      ## without `event_source` is still `operational`.
     recommended_sectors*: seq[string]
     relevance_criteria*: seq[JsonNode]
     suggested_actors*: seq[JsonNode]
@@ -14041,47 +14546,11 @@ type
     updates*: seq[CwsTenantNodeBatchUpdate]
       ## Nodes whose mutable fields should be fully replaced
 
-  CwsBundleCategory* = ref object of RootObj
-    children*: Option[seq[CwsBundleCategory]]
-    definitions*: seq[CwsBundleDefinition]
-    description*: Option[string]
-    id*: string
-    key*: string
-    kind*: string
-    legacy_id*: Option[int64]
-    metadata*: Option[JsonNode]
-    name*: string
-
-  CwsBundleDefinition* = ref object of RootObj
-    id*: string
-    metadata*: Option[JsonNode]
-    name*: Option[string]
-    spec*: JsonNode
-
-  CwsBundleGroup* = ref object of RootObj
-    description*: Option[string]
-    id*: string
-    kind*: string
-    legacy_id*: Option[int64]
-    member_ids*: seq[string]
-    metadata*: Option[JsonNode]
-    name*: string
-    scope*: CwsBundleScope
-
-  CwsBundleScope* = ref object of RootObj
-    id*: string
-    kind*: string
-
   CwsCategoryApplication* = ref object of RootObj
     key*: string
       ## Stable application key used by version routes
     name*: string
       ## Application name
-
-  CwsCategoryBundle* = ref object of RootObj
-    format*: string
-    groups*: Option[seq[CwsBundleGroup]]
-    root*: CwsBundleCategory
 
   CwsCategoryName* = ref object of RootObj
     ancestors*: seq[CwsCategoryNameAncestor]
@@ -14101,7 +14570,8 @@ type
     parent_id*: Option[string]
 
   CwsCategoryVersion* = ref object of RootObj
-    bundle*: CwsCategoryBundle
+    bundle*: JsonNode
+      ## Immutable category bundle.
     bundle_format*: string
     bundle_hash*: string
     category_count*: int64
@@ -18440,26 +18910,8 @@ type
     pendingDisabled = "pending-disabled"
     error = "error"
 
-  DomainConnectPostData* = ref object of RootObj
-    domain*: Option[string]
-    hash*: Option[string]
-    sig*: Option[string]
-
   DomainConnectHttpError* = ref object of RootObj
     error*: Option[string]
-
-  DomainConnectHttpStatus* = ref object of RootObj
-    status*: Option[string]
-
-  DomainConnectNeededByStratus* = ref object of RootObj
-    logo*: Option[string]
-    `template`*: Option[JsonNode]
-    template_spec*: Option[DomainConnectTemplateSpec]
-
-  DomainConnectTemplateSpec* = ref object of RootObj
-    account_tags*: Option[seq[string]]
-    proxied*: Option[bool]
-    status*: Option[int64]
 
   EmailAuthApprovedSourceResponse* = ref object of RootObj
     ## A single approved sending source
@@ -18493,14 +18945,10 @@ type
     ## Response for GET/PATCH /dmarc-reports
     approved_sources*: Option[seq[EmailAuthApprovedSourceResponse]]
       ## List of approved sending sources (omitted when empty)
-    created*: Option[string]
-      ## Deprecated, use created_at
     created_at*: Option[string]
       ## Creation timestamp
     enabled*: Option[bool]
       ## Whether DMARC reports are enabled
-    modified*: Option[string]
-      ## Deprecated, use modified_at
     modified_at*: Option[string]
       ## Last modification timestamp
     records*: Option[EmailAuthZoneDnsRecords]
@@ -18509,8 +18957,6 @@ type
     skip_wizard*: Option[bool]
       ## Whether to skip the setup wizard
     status*: Option[EmailAuthDmarcStatus]
-    tag*: Option[string]
-      ## Use `zone_id` instead
     zone_id*: Option[string]
       ## Zone identifier
 
@@ -20730,7 +21176,8 @@ type
 
   FeedbackFeedbackError* = ref object of RootObj
     error*: string
-      ## A short error code, such as `rate_limited` or `invalid_json`.
+      ## A short error code, such as `missing_client_header`, `rate_limited`, or
+      ## `invalid_json`.
 
   FeedbackFeedbackReceipt* = ref object of RootObj
     ignored*: Option[seq[JsonNode]]
@@ -21444,6 +21891,15 @@ type
 
   FlagshipBaseCondition* = ref object of RootObj
     attribute*: string
+    case_sensitive*: Option[bool]
+      ## Whether this condition compares strings case-sensitively. Defaults to true; flag
+      ## responses always include it. When false, `equals`, `not_equals`, `contains`,
+      ## `starts_with`, `ends_with`, `in`, `not_in`, `has`, and `not_has` lowercase both
+      ## sides before comparing, but only when both the context value and the compared
+      ## condition value are strings; numbers and booleans still compare exactly.
+      ## Lowercasing uses locale-independent `toLowerCase()`, not full Unicode case
+      ## folding (for example, `ß` does not match `SS`). Cannot be false for the ordering
+      ## operators.
     operator*: string
     value*: FlagshipJsonValue
 
@@ -21515,6 +21971,8 @@ type
     metadata*: Option[JsonNode]
       ## Key-value metadata associated with the flag. Returned only when the flag has
       ## metadata.
+    public*: bool
+      ## Whether the flag can be evaluated without credentials.
     rules*: seq[FlagshipRule]
       ## Targeting rules evaluated in ascending `priority`; the first matching rule wins.
       ## An empty array means the flag always serves `default_variation`.
@@ -21527,7 +21985,11 @@ type
       ## number, or JSON object/array), and each serialized value stays within 10KB.
 
   FlagshipFlagDefinitions* = ref object of RootObj
+    event_streams*: Option[seq[JsonNode]]
+      ## Stream advertised when `Flagship-Event-Stream: sse` is requested and a ticket is
+      ## available.
     flags*: JsonNode
+    metadata*: JsonNode
 
   FlagshipFlagsPage* = seq[FlagshipFlag]
 
@@ -21554,9 +22016,13 @@ type
     logical_operator*: string
 
   FlagshipOfrepBulkEvaluationResponse* = ref object of RootObj
+    event_streams*: Option[seq[JsonNode]]
+      ## Stream advertised when `Flagship-Event-Stream: sse` is requested and a ticket is
+      ## available.
     flags*: seq[JsonNode]
       ## One entry per flag in the app. A flag with an invalid config is reported as a
       ## failure entry.
+    metadata*: JsonNode
 
   FlagshipOfrepEvaluationFailure* = ref object of RootObj
     error_code*: string
@@ -24209,13 +24675,17 @@ type
     created_at*: string
       ## Date and time at which the target was created
     hostname*: string
-      ## A non-unique field that refers to a target
+      ## For an IP target, a non-unique label for the target. For a hostname
+      ## target, the canonical fully qualified domain name that identifies the
+      ## target.
     id*: InfraTargetId
-    ip*: InfraIPInfo
+    ip*: Option[InfraIPInfo]
     modified_at*: string
       ## Date and time at which the target was modified
     tags*: Option[JsonNode]
       ## Tags assigned to the target. Empty when no tags are assigned.
+    target_type*: string
+      ## The type of target: `ip` or `hostname`. Only IP targets have `ip`.
 
   InfraTargetArray* = seq[InfraTarget]
 
@@ -24830,9 +25300,9 @@ type
   ListsAccountId* = string
 
   ListsApiResponseCollection* = ref object of RootObj
-    result*: JsonNode
     errors*: ListsMessages
     messages*: ListsMessages
+    result*: JsonNode
     success*: bool
       ## Defines whether the API call was successful.
 
@@ -26094,6 +26564,7 @@ type
     workersTraceEvents = "workers_trace_events"
     zarazEvents = "zaraz_events"
     zeroTrustNetworkSessions = "zero_trust_network_sessions"
+    zeroTrustRiskEvents = "zero_trust_risk_events"
 
   LogpushDestinationConf* = string
 
@@ -30174,6 +30645,9 @@ type
   MqEventSource* = ref object of RootObj
     ## Source configuration for the subscription
 
+  MqEventSourceBrowserRun* = ref object of RootObj
+    `type`*: string
+
   MqEventSourceImages* = ref object of RootObj
     `type`*: Option[string]
       ## Type of source
@@ -31198,6 +31672,9 @@ type
       ## The integration's authentication method.
     authorization_link*: Option[JsonNode]
       ## Authorization link for the integration.
+    can_remediate*: bool
+      ## Whether the integration has auto remediation enabled, so a user can remediate
+      ## findings.
     config*: JsonNode
       ## Vendor-specific integration configuration.
     created*: string
@@ -31228,6 +31705,9 @@ type
     application*: JsonNode
     auth_method*: Option[JsonNode]
       ## The integration's authentication method.
+    can_remediate*: bool
+      ## Whether the integration has auto remediation enabled, so a user can remediate
+      ## findings.
     config*: JsonNode
       ## Vendor-specific integration configuration.
     created*: string
@@ -31244,6 +31724,144 @@ type
       ## When the integration was last updated.
     use_cases*: seq[string]
       ## Use cases enabled for the integration.
+
+  OneOAuthAppDetail* = ref object of RootObj
+    applies_to_all_users*: bool
+      ## Whether any permission was granted to all users by an admin.
+    client_id*: Option[string]
+      ## OAuth client ID, when the vendor provides it.
+    created_at*: Option[string]
+      ## When the app was created, when available.
+    enabled*: Option[bool]
+      ## Whether the app is enabled, when available.
+    id*: string
+      ## Vendor identifier of the app.
+    name*: string
+      ## App display name.
+    permission_count*: int64
+      ## Number of distinct permissions granted to the app.
+    permissions*: seq[OneOAuthPermission]
+      ## Permissions granted to the app.
+    publisher*: Option[string]
+      ## Verified publisher name, when available.
+    user_count*: int64
+      ## Number of users who authorized the app themselves.
+
+  OneOAuthAppDetailResponse* = ref object of RootObj
+    errors*: Option[seq[JsonNode]]
+      ## List of errors.
+    messages*: Option[seq[string]]
+      ## List of messages.
+    result*: JsonNode
+      ## The requested item.
+    success*: bool
+      ## Whether the request succeeded.
+
+  OneOAuthAppIntegration* = ref object of RootObj
+    application*: string
+      ## Application of the integration.
+    can_remediate*: bool
+      ## Whether the integration has auto remediation enabled, so a user can remediate
+      ## the app manually.
+    id*: string
+      ## Integration ID.
+    name*: string
+      ## Name of the integration.
+
+  OneOAuthAppListItem* = ref object of RootObj
+    ## Expects ``integrations`` in the context: the app integrations by ID.
+    applies_to_all_users*: bool
+      ## Whether any permission was granted to all users by an admin.
+    client_id*: Option[string]
+      ## OAuth client ID, when the vendor provides it.
+    created_at*: Option[string]
+      ## When the app was created, when available.
+    enabled*: Option[bool]
+      ## Whether the app is enabled, when available.
+    id*: string
+      ## Vendor identifier of the app.
+    integration*: JsonNode
+      ## Integration the app is authorized in.
+    name*: string
+      ## App display name.
+    permission_count*: int64
+      ## Number of distinct permissions granted to the app.
+    permission_types*: seq[OneOAuthPermissionType]
+      ## Distinct permissions granted to the app, sorted by name.
+    publisher*: Option[string]
+      ## Verified publisher name, when available.
+    user_count*: int64
+      ## Number of users who authorized the app themselves.
+
+  OneOAuthAppUser* = ref object of RootObj
+    ## Expects ``asset_types`` in the context: the asset types of the integration's
+    ## vendor.
+    consent_type*: string
+      ## How the user's grant was given. Currently always user.
+    granted_at*: Option[string]
+      ## When the user first granted access.
+    grants*: seq[OneOAuthUserGrant]
+      ## The user's grants of the app. A Microsoft user has one grant per resource.
+    last_used_at*: Option[string]
+      ## When the user's grant was last used.
+    use_count*: Option[int64]
+      ## Number of times the user's grant was used.
+    user*: JsonNode
+      ## The user who authorized the app.
+
+  OneOAuthPermission* = ref object of RootObj
+    applies_to_all_users*: bool
+      ## Whether an admin granted the permission to all users.
+    description*: Option[string]
+      ## Readable description of the permission.
+    id*: string
+      ## Original vendor scope or permission identifier.
+    name*: string
+      ## Short permission name.
+    resource*: Option[JsonNode]
+      ## API the permission applies to. Null when the vendor has no resource concept.
+    `type`*: string
+      ## Permission type. Currently always delegated.
+    user_count*: Option[int64]
+      ## Number of users holding the permission. Null when it is granted to all users.
+
+  OneOAuthPermissionType* = ref object of RootObj
+    id*: string
+      ## Original vendor scope or permission identifier.
+    name*: string
+      ## Short permission name.
+
+  OneOAuthUser* = ref object of RootObj
+    asset_id*: Option[string]
+      ## Asset identifier of the user, if known.
+    asset_type*: Option[string]
+      ## Asset type of the user, such as GoogleWorkspaceUser. Null when asset_id is null.
+    email*: Option[string]
+      ## User email address.
+    id*: string
+      ## Vendor identifier of the user.
+    name*: Option[string]
+      ## User display name.
+
+  OneOAuthUserGrant* = ref object of RootObj
+    asset_id*: Option[string]
+      ## Asset identifier of the grant, if known.
+    asset_type*: Option[string]
+      ## Asset type of the grant, such as GoogleWorkspaceThirdPartyApp. Null when
+      ## asset_id is null.
+    id*: Option[string]
+      ## Vendor identifier of the grant. Null when the vendor has no grant object, as
+      ## with Google Workspace.
+    permissions*: seq[OneOAuthUserPermission]
+      ## Permissions the grant gives the app.
+
+  OneOAuthUserPermission* = ref object of RootObj
+    id*: string
+      ## Original vendor scope or permission identifier.
+    name*: string
+      ## Short permission name.
+    resource*: Option[JsonNode]
+      ## API the permission applies to. Null when the vendor has no resource concept.
 
   OnePaginatedApplicationListList* = ref object of RootObj
     errors*: seq[JsonNode]
@@ -31275,6 +31893,42 @@ type
     messages*: seq[string]
       ## List of messages.
     result*: seq[OneIntegrationV2ListItem]
+      ## List of items.
+    result_info*: JsonNode
+      ## Pagination metadata.
+    success*: bool
+      ## Whether the request succeeded.
+
+  OnePaginatedOAuthAppListItemList* = ref object of RootObj
+    errors*: seq[JsonNode]
+      ## List of errors.
+    messages*: seq[string]
+      ## List of messages.
+    result*: seq[OneOAuthAppListItem]
+      ## List of items.
+    result_info*: JsonNode
+      ## Pagination metadata.
+    success*: bool
+      ## Whether the request succeeded.
+
+  OnePaginatedOAuthAppUserList* = ref object of RootObj
+    errors*: seq[JsonNode]
+      ## List of errors.
+    messages*: seq[string]
+      ## List of messages.
+    result*: seq[OneOAuthAppUser]
+      ## List of items.
+    result_info*: JsonNode
+      ## Pagination metadata.
+    success*: bool
+      ## Whether the request succeeded.
+
+  OnePaginatedOAuthUserGrantList* = ref object of RootObj
+    errors*: seq[JsonNode]
+      ## List of errors.
+    messages*: seq[string]
+      ## List of messages.
+    result*: seq[OneOAuthUserGrant]
       ## List of items.
     result_info*: JsonNode
       ## Pagination metadata.
@@ -31419,6 +32073,257 @@ type
     id*: string
       ## Use case identifier (e.g. casb, ces).
 
+  OrganizationPoliciesAccount* = ref object of RootObj
+    applied_revision*: Option[int64]
+      ## Revision paired with the last confirmed apply, when known.
+    id*: JsonNode
+      ## Account tag within or historically affected by this policy.
+    in_scope*: bool
+      ## Whether the Account is in the selected Org's current scope.
+    last_confirmed_at*: Option[string]
+      ## Time of the last confirmed policy apply, when available.
+    name*: string
+      ## Last known Account name from completed scope snapshots.
+    name_scope_sync*: Option[string]
+      ## Completion time of the snapshot containing this name.
+    status*: string
+      ## Recorded application state; failed status is unavailable.
+
+  OrganizationPoliciesAccountsPageResponse* = ref object of RootObj
+    errors*: seq[OrganizationPoliciesError]
+      ## Empty on success.
+    result*: JsonNode
+      ## Account states scoped to the selected owning Org.
+    result_info*: JsonNode
+      ## Count, page size and continuation cursor for this page.
+    success*: bool
+      ## True when Account monitoring succeeded.
+
+  OrganizationPoliciesCursorResultInfo* = ref object of RootObj
+    count*: int64
+      ## Number of Accounts returned in this page.
+    cursor*: string
+      ## Opaque continuation cursor; empty when no more pages remain.
+    per_page*: int64
+      ## Maximum requested page size.
+
+  OrganizationPoliciesDisablePolicyRequest* = ref object of RootObj
+    enabled*: bool
+      ## Must be false to request lock-only policy disablement.
+
+  OrganizationPoliciesEffectivePolicy* = ref object of RootObj
+    enabled*: bool
+      ## Whether effective desired policy intent is On.
+    manager*: JsonNode
+      ## Effective policy manager, with permission-gated identity.
+    read_only*: bool
+      ## Whether this caller can edit the policy at the selected Org.
+    state*: JsonNode
+      ## Effective policy lifecycle state for this Org.
+
+  OrganizationPoliciesEnableDefaultDenyRequest* = ref object of RootObj
+    enabled*: bool
+      ## Must be true to request default-deny On intent.
+    initial_excluded_account_ids*: Option[seq[OrganizationPoliciesIdentifier]]
+      ## Whole-Account exclusions committed atomically on first enable.
+    risk_acknowledged*: bool
+      ## Required acknowledgement of the default-deny traffic risk.
+
+  OrganizationPoliciesEnableEnforceTwoFactorRequest* = ref object of RootObj
+    enabled*: bool
+      ## Must be true to request enforce-twofactor On intent at a root organization.
+    initial_excluded_account_ids*: Option[seq[OrganizationPoliciesIdentifier]]
+      ## Whole-Account exclusions committed atomically on first enable.
+
+  OrganizationPoliciesError* = ref object of RootObj
+    code*: int64
+      ## Existing read/auth codes include 444, 777 and 2004-2012. Proposed enable Gate
+      ## and conflict codes are 2013 and 2014; 2015 rejects a root-only policy enable on
+      ## a Sub-Org.
+      ##
+    documentation_url*: Option[string]
+      ## Absolute documentation link when supplied by the error path; shared
+      ## authentication and collection errors can omit it.
+      ##
+    message*: string
+      ## Safe human-readable explanation of the error.
+
+  OrganizationPoliciesExclusion* = ref object of RootObj
+    account_id*: JsonNode
+      ## Excluded Account tag.
+    in_scope*: bool
+      ## Whether the excluded Account is still in the selected subtree.
+
+  OrganizationPoliciesExclusionWriteResponse* = ref object of RootObj
+    errors*: seq[OrganizationPoliciesError]
+      ## Empty on success.
+    result*: JsonNode
+      ## Accepted exclusion revision and pending status.
+    success*: bool
+      ## True when the exclusion intent write was accepted.
+
+  OrganizationPoliciesExclusionWriteResult* = ref object of RootObj
+    id*: JsonNode
+      ## Key of the policy whose exclusion intent was accepted.
+    revision*: int64
+      ## Local edit revision after this exclusion write.
+    status*: string
+      ## Pending asynchronous apply or lock release.
+
+  OrganizationPoliciesExclusionsPageResponse* = ref object of RootObj
+    errors*: seq[OrganizationPoliciesError]
+      ## Empty on success.
+    result*: JsonNode
+      ## Stored exclusions owned by the selected Org.
+    result_info*: JsonNode
+      ## Count, page size and continuation cursor for this page.
+    success*: bool
+      ## True when exclusion listing succeeded.
+
+  OrganizationPoliciesFailureResponse* = ref object of RootObj
+    errors*: seq[OrganizationPoliciesError]
+      ## At least one error on a failed request.
+    result*: Option[JsonNode]
+      ## Null on failure.
+    success*: bool
+      ## False when the request failed.
+
+  OrganizationPoliciesIdentifier* = string
+
+  OrganizationPoliciesLocalPolicy* = ref object of RootObj
+    enabled*: bool
+      ## Whether local desired policy intent is On.
+    id*: string
+      ## Local policy record identifier, not the stable policy key.
+    state*: JsonNode
+      ## Current locally retained policy lifecycle state.
+
+  OrganizationPoliciesManager* = ref object of RootObj
+    organization*: Option[JsonNode]
+      ## Managing organization, when the viewer may see its identity.
+    source*: string
+      ## Whether the policy is managed locally, inherited, or absent.
+
+  OrganizationPoliciesNullablePolicyState* = enum
+    ## Local or inherited policy state, or null when absent.
+    enabled = "enabled"
+    disabling = "disabling"
+    disabled = "disabled"
+    null = "null"
+
+  OrganizationPoliciesPolicyCollection* = ref object of RootObj
+    policies*: seq[OrganizationPoliciesPolicySummary]
+      ## Policy types with complete handlers mounted on this API.
+
+  OrganizationPoliciesPolicyCollectionResponse* = ref object of RootObj
+    errors*: seq[OrganizationPoliciesError]
+      ## Empty on success.
+    result*: JsonNode
+      ## Supported policy types and safe local/inherited summaries.
+    success*: bool
+      ## True when the collection read succeeded.
+
+  OrganizationPoliciesPolicyCoverage* = ref object of RootObj
+    applying_accounts*: int64
+      ## Accounts with current unconfirmed apply operations.
+    configured_accounts*: int64
+      ## Accounts with a confirmed matching policy setting and lock.
+    excluded_accounts*: int64
+      ## Known Accounts excluded from this policy.
+    included_accounts*: int64
+      ## Known Accounts not excluded from this policy.
+    pending_releases*: int64
+      ## Historical policy locks not yet confirmed released.
+    total_accounts*: int64
+      ## Known Accounts in the last completed selected-Org scope.
+    unknown_accounts*: int64
+      ## Accounts whose current policy outcome cannot be confirmed.
+
+  OrganizationPoliciesPolicyDetail* = ref object of RootObj
+    blocked_reason*: Option[string]
+      ## Advisory reason local enablement is currently unavailable.
+      ## organization_path_changed with a local_policy marks a moved owner's read-only
+      ## cleanup view; the revision belongs to that local policy and its manager source
+      ## self names that retained row, not an active manager.
+      ##
+    calculated_at*: string
+      ## Time this business progress snapshot was calculated.
+    can_enable*: bool
+      ## Advisory only; the write repeats overlap, scope and Gate checks.
+    coverage*: Option[JsonNode]
+      ## Selected-Org Account counts when a completed scope exists.
+    effective_policy*: JsonNode
+      ## Effective desired policy state at the selected Org.
+    id*: JsonNode
+      ## Stable policy key, not a persisted record identifier.
+    last_completed_scope_sync*: Option[string]
+      ## Completion time of the last usable Account scope scan.
+    local_policy*: JsonNode
+      ## Local retained policy record, or null if absent.
+    progress_status*: Option[JsonNode]
+      ## Current DB-backed progress for the selected owning Org.
+    revision*: int64
+      ## Local edit revision; zero when no local policy exists.
+
+  OrganizationPoliciesPolicyDetailResponse* = ref object of RootObj
+    errors*: seq[OrganizationPoliciesError]
+      ## Empty on success.
+    result*: JsonNode
+      ## Policy detail or an inherited read-only summary.
+    success*: bool
+      ## True when the detail read succeeded.
+
+  OrganizationPoliciesPolicyKey* = enum
+    defaultDeny = "default-deny"
+    enforceTwofactor = "enforce-twofactor"
+
+  OrganizationPoliciesPolicyProgress* = enum
+    pending = "pending"
+    unknown = "unknown"
+    applying = "applying"
+    removing = "removing"
+    upToDate = "up_to_date"
+    off = "off"
+
+  OrganizationPoliciesPolicyState* = enum
+    enabled = "enabled"
+    disabling = "disabling"
+    disabled = "disabled"
+
+  OrganizationPoliciesPolicySummary* = ref object of RootObj
+    editable*: bool
+      ## Whether the selected Org is eligible for local edits by this caller.
+    effective_manager*: JsonNode
+      ## Effective owner without exposing private Account coverage.
+    id*: JsonNode
+      ## Supported policy key.
+    inherited_state*: JsonNode
+      ## Active ancestor state, or null when not inherited.
+    local_state*: JsonNode
+      ## Local retained state, or null if no local policy exists.
+
+  OrganizationPoliciesPolicyUpdateResponse* = ref object of RootObj
+    errors*: seq[OrganizationPoliciesError]
+      ## Empty on success.
+    result*: JsonNode
+      ## Accepted desired state, revision and intent acknowledgement.
+    success*: bool
+      ## True when the intent write was accepted.
+
+  OrganizationPoliciesPolicyUpdateResult* = ref object of RootObj
+    enabled*: bool
+      ## Requested local desired On or Off intent.
+    id*: JsonNode
+      ## Stable key of the accepted policy intent.
+    progress_status*: JsonNode
+      ## Intent acknowledgement, not a current progress snapshot. An accepted On
+      ## reassertion can report pending even if GET detail shows up_to_date.
+      ##
+    revision*: int64
+      ## Edit revision after accepting the write.
+    state*: JsonNode
+      ## Locally retained policy lifecycle state after the write.
+
   OrganizationsAccount* = ref object of RootObj
     created_on*: string
     enterprise_provisioning_status*: Option[string]
@@ -31458,6 +32363,13 @@ type
     profile*: Option[OrganizationsCreateOrganizationProfileRequest]
 
   OrganizationsCreateSingleMember* = ref object of RootObj
+    policies*: Option[seq[OrganizationsMemberPolicy]]
+      ## Custom policies can be supplied only for eligible users. Omitted or null
+      ## policies use the default organization-scoped policy.
+      ## Policies supplied for an already-active membership do not replace its existing
+      ## policies.
+      ## Use `PUT /organizations/{organization_id}/members/{member_id}` to update an
+      ## existing member's policies.
     user*: JsonNode
 
   OrganizationsDeleteOrganizationMemberResult* = ref object of RootObj
@@ -31515,9 +32427,13 @@ type
 
   OrganizationsMemberCreateErrorResponse* = ref object of RootObj
     errors*: seq[OrganizationsMemberCreateError]
+      ## Errors returned by the API call.
     messages*: seq[OrganizationsV4Message]
+      ## Informational messages returned by the API call.
     result*: Option[JsonNode]
+      ## Response payload, null when the request fails.
     success*: bool
+      ## Whether the API call was successful.
 
   OrganizationsMemberCreateErrorSource* = ref object of RootObj
     pointer*: string
@@ -31627,9 +32543,13 @@ type
 
   OrganizationsProfileResponse* = ref object of RootObj
     errors*: seq[JsonNode]
+      ## Errors returned by the API call. Always empty on success.
     messages*: seq[OrganizationsV4Message]
-    result*: OrganizationsProfile
+      ## Informational messages returned by the API call.
     success*: bool
+      ## Whether the API call was successful.
+    result*: JsonNode
+      ## Business profile associated with the organization.
 
   OrganizationsTenantUnit* = ref object of RootObj
     unit_memberships*: Option[seq[OrganizationsTenantUnitMembership]]
@@ -31643,6 +32563,10 @@ type
     member_status*: string
     member_tag*: string
 
+  OrganizationsUpdateMemberRequest* = ref object of RootObj
+    policies*: seq[OrganizationsMemberPolicy]
+      ## The complete desired policy assignment. An empty array removes every policy.
+
   OrganizationsUserTenantAllocation* = ref object of RootObj
     `type`*: string
     value*: OrganizationsUserTenantAllocationValue
@@ -31655,13 +32579,25 @@ type
 
   OrganizationsV4ErrorResponse* = ref object of RootObj
     errors*: seq[OrganizationsV4Message]
+      ## Errors returned by the API call.
     messages*: seq[OrganizationsV4Message]
+      ## Informational messages returned by the API call.
     result*: Option[JsonNode]
+      ## Response payload, null when the request fails.
     success*: bool
+      ## Whether the API call was successful.
 
   OrganizationsV4Message* = ref object of RootObj
     code*: int64
     message*: string
+
+  OrganizationsV4SuccessEnvelope* = ref object of RootObj
+    errors*: seq[JsonNode]
+      ## Errors returned by the API call. Always empty on success.
+    messages*: seq[OrganizationsV4Message]
+      ## Informational messages returned by the API call.
+    success*: bool
+      ## Whether the API call was successful.
 
   PagesApiResponseCollection* = ref object of RootObj
     errors*: PagesMessages
@@ -31856,24 +32792,25 @@ type
 
   PagesMessages* = seq[JsonNode]
 
+  PagesPagesAssetId* = string
+
   PagesPagesAssetsCheckMissingRequest* = ref object of RootObj
-    hashes*: seq[string]
-      ## List of file content hashes to check for existence in the asset store.
+    hashes*: seq[PagesPagesAssetId]
+      ## List of asset IDs to check before uploading.
 
   PagesPagesAssetsCheckMissingResponse* = ref object of RootObj
     errors*: PagesMessages
     messages*: PagesMessages
     success*: bool
       ## Whether the API call was successful.
-    result*: seq[string]
-      ## List of file content hashes that are missing from the asset store and need to be
-      ## uploaded.
+    result*: seq[PagesPagesAssetId]
+      ## List of asset IDs that need to be uploaded.
 
   PagesPagesAssetsUploadRequest* = seq[JsonNode]
 
   PagesPagesAssetsUpsertHashesRequest* = ref object of RootObj
-    hashes*: seq[string]
-      ## List of file content hashes to register in the asset store.
+    hashes*: seq[PagesPagesAssetId]
+      ## List of asset IDs to register as uploaded.
 
   PagesPagesDeployHookResponse* = ref object of RootObj
     id*: string
@@ -32047,30 +32984,6 @@ type
   PayPerCrawlDaricZoneCanBeEnabledUpdate* = ref object of RootObj
     can_be_enabled*: Option[bool]
     id*: string
-
-  PayPerCrawlEnabledDomain* = ref object of RootObj
-    domain*: string
-    license_expires_at*: Option[string]
-      ## Earlier non-null exclusive expiration from the accepted price agreement and
-      ## publisher zone lifecycles, or null when neither expires
-    license_status*: string
-      ## Whether the selected accepted price agreement is currently active or retained
-      ## after expiration
-    price_usd_microcents*: int64
-      ## Price of one use under the selected accepted agreement, in microcents. For an
-      ## active license this is the price currently in effect; for an expired license it
-      ## is the last accepted price.
-
-  PayPerCrawlEnabledDomainsResponse* = ref object of RootObj
-    result*: PayPerCrawlEnabledDomainsResult
-    result_info*: Option[PayPerCrawlResultInfo]
-    success*: bool
-
-  PayPerCrawlEnabledDomainsResult* = ref object of RootObj
-    cursor*: Option[string]
-      ## Opaque, account-bound cursor for the next page. It expires after one hour and is
-      ## null on the final page.
-    domains*: seq[PayPerCrawlEnabledDomain]
 
   PayPerCrawlEnabledPublisher* = ref object of RootObj
     deal_id*: string
@@ -32303,12 +33216,6 @@ type
       ## against it only while it and its deal are both accepted.
 
   PayPerCrawlPPUOperatorConfiguration* = ref object of RootObj
-    default_price_usd_microcents*: Option[int64]
-      ## Default price of one use in microcents. 1 USD = 100,000,000 microcents. Must be
-      ## a multiple of 100 ($0.000001) between $0.001 and $9,999.999. Optional: when
-      ## omitted or null the operator has no default price, and one it had is cleared.
-    enabled*: Option[bool]
-      ## Optional: when omitted or null the operator is disabled.
     name*: string
 
   PayPerCrawlPPUOperatorConfigurationResponse* = ref object of RootObj
@@ -32324,10 +33231,8 @@ type
       ## onboarding is OK, then stripe, which it stays. Derived by DARIC and read-only.
     cf_verified*: bool
       ## Whether Cloudflare has verified the operator. Set by Cloudflare only.
-    default_price_usd_microcents*: Option[int64]
-      ## Default price of one use in microcents. 1 USD = 100,000,000 microcents. Null
-      ## until the buyer sets one.
     enabled*: bool
+      ## Whether Cloudflare has enabled the operator. Set by Cloudflare only.
     id*: string
       ## Stable pay-per-use buyer identifier, which deals and the publisher's usage stats
       ## name.
@@ -32341,50 +33246,16 @@ type
     success*: Option[bool]
 
   PayPerCrawlPPUOperatorConfigurationStatus* = ref object of RootObj
-    ## The operator configuration as write responses return it. Requests cannot set
-    ## cf_verified.
+    ## The operator configuration as write responses return it. Only Cloudflare sets
+    ## enabled and cf_verified.
     cf_verified*: bool
       ## Whether Cloudflare has verified the operator. Set by Cloudflare only.
-    default_price_usd_microcents*: Option[int64]
-      ## Default price of one use in microcents. 1 USD = 100,000,000 microcents. Null
-      ## until the buyer sets one.
     enabled*: bool
+      ## Whether Cloudflare has enabled the operator. Set by Cloudflare only.
     name*: string
 
   PayPerCrawlPPUOperatorConfigurationUpdate* = ref object of RootObj
-    default_price_usd_microcents*: Option[int64]
-      ## Default price of one use in microcents. 1 USD = 100,000,000 microcents. Must be
-      ## a multiple of 100 ($0.000001) between $0.001 and $9,999.999.
-    enabled*: Option[bool]
-    name*: Option[string]
-
-  PayPerCrawlPPUOperatorPrice* = ref object of RootObj
-    current_price*: Option[JsonNode]
-      ## Accepted price active at the current time.
-    default_price_usd_microcents*: int64
-      ## The operator's default price of one use in microcents.
     name*: string
-    operator_id*: string
-      ## Stable pay-per-use operator identifier.
-    proposed_price*: Option[JsonNode]
-      ## Price proposal awaiting operator acceptance.
-    scheduled_price*: Option[JsonNode]
-      ## Accepted replacement with a future effective_at.
-
-  PayPerCrawlPPUOperatorPrices* = ref object of RootObj
-    operators*: seq[PayPerCrawlPPUOperatorPrice]
-
-  PayPerCrawlPPUOperatorPricesResponse* = ref object of RootObj
-    errors*: Option[seq[PayPerCrawlMsg]]
-    messages*: Option[seq[PayPerCrawlMsg]]
-    result*: Option[PayPerCrawlPPUOperatorPrices]
-    result_info*: Option[PayPerCrawlResultInfo]
-    success*: Option[bool]
-
-  PayPerCrawlPPUOperatorProposalActionRequest* = ref object of RootObj
-    action*: string
-    price_id*: int64
-      ## Pending pay-per-use price id returned in the operator proposal queue.
 
   PayPerCrawlPPUOperatorUsageStats* = ref object of RootObj
     data*: seq[PayPerCrawlPPUOperatorUsageStatsDataPoint]
@@ -32477,46 +33348,6 @@ type
       ## Number of reported usage events in the resolved range, across every publisher.
       ## An event counts once, however many units it reports.
 
-  PayPerCrawlPPUPrice* = ref object of RootObj
-    created_at*: string
-    effective_at*: Option[string]
-      ## The first accepted price is effective from the start of the current UTC day. A
-      ## replacement becomes effective at the start of the next UTC day.
-    expires_at*: Option[string]
-      ## The exclusive per-agreement expiration timestamp. Publisher opt-out schedules it
-      ## for the start of the next UTC month. When an active price is replaced, the
-      ## previous price expires at the start of the next UTC day as the replacement
-      ## becomes effective. Zone-wide grace is represented by the zone configuration
-      ## expires_at instead.
-    price_usd_microcents*: int64
-      ## Price of one use in microcents. 1 USD = 100,000,000 microcents.
-    status*: string
-
-  PayPerCrawlPPUPriceResponse* = ref object of RootObj
-    errors*: Option[seq[PayPerCrawlMsg]]
-    messages*: Option[seq[PayPerCrawlMsg]]
-    result*: Option[JsonNode]
-    result_info*: Option[PayPerCrawlResultInfo]
-    success*: Option[bool]
-
-  PayPerCrawlPPUProposal* = ref object of RootObj
-    created_at*: string
-    price_id*: int64
-      ## Use this value to accept or reject this specific pending proposal.
-    price_usd_microcents*: int64
-      ## Proposed price of one use in microcents.
-    zone_name*: Option[string]
-
-  PayPerCrawlPPUProposals* = ref object of RootObj
-    proposals*: seq[PayPerCrawlPPUProposal]
-
-  PayPerCrawlPPUProposalsResponse* = ref object of RootObj
-    errors*: Option[seq[PayPerCrawlMsg]]
-    messages*: Option[seq[PayPerCrawlMsg]]
-    result*: Option[PayPerCrawlPPUProposals]
-    result_info*: Option[PayPerCrawlResultInfo]
-    success*: Option[bool]
-
   PayPerCrawlPPUPublisherBalance* = ref object of RootObj
     accumulated*: JsonNode
       ## Closed-month earnings not yet assigned to a payout. These carry into the next
@@ -32574,8 +33405,7 @@ type
       ## Complete UTC month in YYYY-MM form.
     net_usd_microcents*: int64
       ## Publisher's share for the month, after the Cloudflare take rate that applied to
-      ## the usage. A deal with no rate gives the publisher the full gross; zone usage
-      ## keeps the 30% cut.
+      ## the usage. A deal with no rate gives the publisher the full gross.
     payout_id*: Option[string]
       ## Identifier of the active payout containing this statement, or null when it has
       ## not entered a payout.
@@ -32586,35 +33416,27 @@ type
       ## Whether the request succeeded.
 
   PayPerCrawlPPUPublisherConfiguration* = ref object of RootObj
+    description*: Option[string]
+      ## Plain-text description shown in the buyer catalog, or null when it is not set.
     display_name*: string
       ## The publisher's display name.
+    domains*: seq[string]
+      ## The domains the publisher covers, sorted. Cloudflare manages this coverage for
+      ## the publisher.
     enabled*: bool
       ## Whether Pay Per Use is enabled for the publisher.
     id*: string
       ## Stable pay-per-use publisher identifier, which deals and usage reports name.
+    labels*: seq[PayPerCrawlPPUDealLabel]
+      ## Sorted labels that classify the publisher, such as its category and topics.
+    suggested_prices*: seq[PayPerCrawlPPUPublisherSuggestedPrice]
+      ## Ordered non-binding prices shown to buyers.
 
   PayPerCrawlPPUPublisherConfigurationResponse* = ref object of RootObj
     result*: JsonNode
       ## The publisher's own configuration.
     success*: bool
       ## Whether the request succeeded. Always true for this response.
-
-  PayPerCrawlPPUPublisherPriceAcceptDefaultRequest* = ref object of RootObj
-    action*: string
-
-  PayPerCrawlPPUPublisherPriceActionRequest* = ref object of RootObj
-
-  PayPerCrawlPPUPublisherPriceProposeRequest* = ref object of RootObj
-    action*: string
-    price_usd_microcents*: int64
-      ## Price of one use in microcents. Must be a multiple of 100 ($0.000001) between
-      ## $0.001 and $9,999.999.
-
-  PayPerCrawlPPUPublisherPriceResumeRequest* = ref object of RootObj
-    action*: string
-
-  PayPerCrawlPPUPublisherPriceWithdrawRequest* = ref object of RootObj
-    action*: string
 
   PayPerCrawlPPUPublisherSuggestedPrice* = ref object of RootObj
     ## A publisher's non-binding price for one content type and unit. A dimension
@@ -32721,139 +33543,6 @@ type
       ## Pagination information for the buyer list.
     success*: bool
       ## Whether the request succeeded. Always true for this response.
-
-  PayPerCrawlPPUUsageStats* = ref object of RootObj
-    buyers*: seq[PayPerCrawlPPUUsageStatsBuyer]
-      ## Range-wide usage and gross value totals for the current buyer page, ordered by
-      ## buyer name and operator ID.
-    data*: seq[PayPerCrawlPPUUsageStatsDataPoint]
-      ## Sparse time-series data for buyers on the current page.
-    interval*: string
-      ## UTC aggregation interval selected from the requested range duration.
-    last_updated_at*: Option[string]
-      ## Time the latest included usage-report rollup run finished, or null before the
-      ## first run completes.
-    since*: string
-      ## Inclusive beginning of the resolved range after UTC interval alignment.
-    totals*: PayPerCrawlPPUUsageStatsTotals
-    until*: string
-      ## Exclusive end of the resolved range after UTC interval alignment.
-
-  PayPerCrawlPPUUsageStatsBuyer* = ref object of RootObj
-    operator_id*: string
-      ## Stable identifier for the buyer.
-    operator_name*: string
-    total_price_usd_microcents*: int64
-      ## Full gross value attributed to this buyer over the resolved range before the
-      ## publisher revenue share.
-    unit_count*: int64
-      ## Number of units attributed to this buyer over the resolved range.
-    usage_count*: int64
-      ## Number of reported usage events attributed to this buyer over the resolved
-      ## range. An event counts once, however many units it reports.
-
-  PayPerCrawlPPUUsageStatsDataPoint* = ref object of RootObj
-    operator_id*: string
-      ## Stable identifier for the buyer represented by this data point.
-    operator_name*: string
-    period_start*: string
-      ## Inclusive start of the UTC hour or day represented by this data point.
-    total_price_usd_microcents*: int64
-      ## Full gross value of this data point in USD microcents before the publisher
-      ## revenue share.
-    unit_count*: int64
-      ## Number of units represented by this data point.
-    usage_count*: int64
-
-  PayPerCrawlPPUUsageStatsResponse* = ref object of RootObj
-    result*: PayPerCrawlPPUUsageStats
-    result_info*: Option[PayPerCrawlResultInfo]
-    success*: bool
-
-  PayPerCrawlPPUUsageStatsTotals* = ref object of RootObj
-    total_price_usd_microcents*: int64
-      ## Full gross value of reported usage in USD microcents before the publisher
-      ## revenue share. 1 USD = 100,000,000 microcents.
-    unit_count*: int64
-      ## Number of units reported by those usage events. A zone usage event contributes
-      ## one unit.
-    usage_count*: int64
-      ## Number of reported usage events in the selected window. An event counts once,
-      ## however many units it reports.
-
-  PayPerCrawlPPUZoneCanBeEnabled* = ref object of RootObj
-    can_be_enabled*: bool
-    disabled_at*: Option[string]
-      ## The start of the current disabled period after an enabled zone is disabled
-      ## directly or by eligibility revocation. Null before the first disabled period and
-      ## while enabled. Restoring eligibility alone does not clear it.
-    enabled*: bool
-    expires_at*: Option[string]
-      ## The exclusive end of the zone-level grace period. Existing agreements remain
-      ## usable until this time while the zone is disabled. Null while enabled or when a
-      ## disabled zone has no grace period.
-    id*: string
-    non_billable_since*: Option[string]
-      ## When this zone was classified for local-only, non-billable settlement. Null for
-      ## billable or unconfigured zones. Immutable.
-
-  PayPerCrawlPPUZoneCanBeEnabledResponse* = ref object of RootObj
-    errors*: Option[seq[PayPerCrawlMsg]]
-    messages*: Option[seq[PayPerCrawlMsg]]
-    result*: Option[PayPerCrawlPPUZoneCanBeEnabled]
-    result_info*: Option[PayPerCrawlResultInfo]
-    success*: Option[bool]
-
-  PayPerCrawlPPUZoneCanBeEnabledUpdate* = ref object of RootObj
-    can_be_enabled*: Option[bool]
-    id*: string
-
-  PayPerCrawlPPUZoneConfiguration* = ref object of RootObj
-    can_be_enabled*: bool
-    disabled_at*: Option[string]
-      ## The start of the current disabled period after an enabled zone is disabled
-      ## directly or by eligibility revocation. Null before the first disabled period and
-      ## while enabled. Restoring eligibility alone does not clear it.
-    enabled*: bool
-    expires_at*: Option[string]
-      ## The exclusive end of the zone-level grace period. Existing agreements remain
-      ## usable until this time while the zone is disabled. Null while enabled or when a
-      ## disabled zone has no grace period.
-
-  PayPerCrawlPPUZoneConfigurationResponse* = ref object of RootObj
-    errors*: Option[seq[PayPerCrawlMsg]]
-    messages*: Option[seq[PayPerCrawlMsg]]
-    result*: Option[PayPerCrawlPPUZoneConfiguration]
-    result_info*: Option[PayPerCrawlResultInfo]
-    success*: Option[bool]
-
-  PayPerCrawlPPUZoneConfigurationResult* = ref object of RootObj
-    can_be_enabled*: bool
-    disabled_at*: Option[string]
-      ## The start of the current disabled period after an enabled zone is disabled
-      ## directly or by eligibility revocation. Null before the first disabled period and
-      ## while enabled. Restoring eligibility alone does not clear it.
-    enabled*: bool
-    expires_at*: Option[string]
-      ## The exclusive end of the zone-level grace period. Existing agreements remain
-      ## usable until this time while the zone is disabled. Null while enabled or when a
-      ## disabled zone has no grace period.
-    non_billable_since*: Option[string]
-      ## When this zone was classified for local-only, non-billable settlement. Null for
-      ## billable or unconfigured zones. Immutable.
-
-  PayPerCrawlPPUZoneConfigurationResultResponse* = ref object of RootObj
-    errors*: Option[seq[PayPerCrawlMsg]]
-    messages*: Option[seq[PayPerCrawlMsg]]
-    result*: Option[PayPerCrawlPPUZoneConfigurationResult]
-    result_info*: Option[PayPerCrawlResultInfo]
-    success*: Option[bool]
-
-  PayPerCrawlPPUZoneConfigurationUpdate* = ref object of RootObj
-    enabled*: Option[bool]
-
-  PayPerCrawlPPUZonesCanBeEnabledPayload* = ref object of RootObj
-    zones*: seq[PayPerCrawlPPUZoneCanBeEnabledUpdate]
 
   PayPerCrawlRESTError* = ref object of RootObj
     code*: Option[int64]
@@ -33003,12 +33692,12 @@ type
     result_info*: Option[PayPerCrawlResultInfo]
     success*: Option[bool]
 
-  PostureApiAsset* = ref object of RootObj
+  PostureAsset* = ref object of RootObj
     ## Asset information including metadata and categorization.
-    category*: PostureApiAssetCategory
+    category*: PostureAssetCategory
     external_id*: string
       ## External identifier from the source system.
-    fields*: seq[PostureApiAssetField]
+    fields*: seq[PostureAssetField]
       ## The fields associated with the asset.
     id*: Option[string]
       ## Unique identifier for the asset.
@@ -33019,7 +33708,30 @@ type
     updated*: Option[string]
       ## Timestamp of the asset row version represented by this data.
 
-  PostureApiAssetCategory* = ref object of RootObj
+  PostureAssetActionType* = ref object of RootObj
+    ## An action that can be run on assets of one asset class.
+    action_type*: string
+      ## The machine name of the action type.
+    asset_class*: string
+      ## The asset class (PascalCase) the action runs on.
+    description*: string
+      ## What the action does.
+    display_name*: string
+      ## The name shown to users.
+    id*: string
+      ## The action type identifier.
+
+  PostureAssetActionTypePaginatedListResponse* = ref object of RootObj
+    errors*: PostureMessages
+    messages*: PostureMessages
+    success*: bool
+      ## Whether the API call was successful.
+    result*: seq[PostureAssetActionType]
+      ## Action types available for the asset class.
+    result_info*: JsonNode
+      ## Pagination and result information.
+
+  PostureAssetCategory* = ref object of RootObj
     ## Category information for an asset.
     id*: Option[string]
       ## Unique identifier for the asset category.
@@ -33031,7 +33743,7 @@ type
     vendor*: string
       ## The vendor the asset is part of.
 
-  PostureApiAssetField* = ref object of RootObj
+  PostureAssetField* = ref object of RootObj
     ## Additional field information for an asset.
     link*: Option[string]
       ## Optional link associated with the field.
@@ -33040,10 +33752,61 @@ type
     value*: string
       ## The value of the field.
 
-  PostureApiAssetSchemaDetail* = ref object of RootObj
+  PostureAssetRemediationJob* = ref object of RootObj
+    ## A remediation job that acts directly on an asset.
+    action_completed_at*: Option[string]
+      ## When the vendor-side action succeeded. Absent until the action completes.
+    asset*: PostureRemediationJobAsset
+    asset_class*: string
+      ## The asset class (PascalCase) of the asset.
+    asset_id*: string
+      ## The identifier of the asset the job acts on.
+    created_at*: string
+      ## When the job was created.
+    failure_reason*: Option[string]
+      ## Why the job failed. Only present on failed jobs.
+    id*: string
+      ## The job identifier. Also the workflow instance identifier suffix.
+    integration_id*: string
+      ## The integration that owns the asset.
+    integration_name*: string
+      ## The name of the integration that owns the asset.
+    last_updated_at*: string
+      ## When the job last changed.
+    parameters*: JsonNode
+      ## Parameters supplied when the job was created.
+    remediation_type*: string
+      ## The machine name of the asset remediation type.
+    remediation_type_id*: string
+      ## The asset remediation type the job runs.
+    status*: PostureRemediationJobStatusEnum
+    triggered_by_actor*: string
+      ## The kind of principal that created the job.
+    triggered_by_id*: string
+      ## The user tag or account tag of the principal that created the job.
+
+  PostureAssetRemediationJobFailure* = ref object of RootObj
+    ## An asset no job could be created or enqueued for.
+    asset_id*: string
+      ## The asset the failure refers to.
+    error*: string
+      ## Why no job was created for the asset.
+
+  PostureAssetRemediationJobsCreateRequest* = ref object of RootObj
+    ## Request body for creating asset remediation jobs.
+    action_id*: string
+      ## The action to run against the provided asset(s).
+    asset_ids*: seq[string]
+      ## The assets to act on. At most 500 per request. Duplicates are ignored.
+    integration_id*: string
+      ## The integration that owns every asset in `asset_ids`.
+    parameters*: Option[JsonNode]
+      ## Parameters passed to the remediation action. Defaults to an empty object.
+
+  PostureAssetSchemaDetail* = ref object of RootObj
     asset_class*: string
       ## Asset class identifier (PascalCase), e.g. AnthropicApiKey.
-    content_schema*: Option[PostureApiAssetTypeContentSchema]
+    content_schema*: Option[PostureAssetTypeContentSchema]
     display_name*: Option[string]
       ## Human-readable name. Present for `cloudflare` and `custom` asset types.
     id*: Option[string]
@@ -33059,22 +33822,22 @@ type
     version*: Option[int64]
       ## Current version. Present for `cloudflare` and `custom` asset types.
 
-  PostureApiAssetSchemaListResponse* = ref object of RootObj
-    errors*: PostureApiMessages
-    messages*: PostureApiMessages
+  PostureAssetSchemaListResponse* = ref object of RootObj
+    errors*: PostureMessages
+    messages*: PostureMessages
     success*: bool
       ## Whether the API call was successful.
-    result*: Option[seq[PostureApiAssetSchemaVendorGroup]]
+    result*: Option[seq[PostureAssetSchemaVendorGroup]]
       ## Asset classes grouped by vendor, sorted by vendor enum.
 
-  PostureApiAssetSchemaResponse* = ref object of RootObj
-    errors*: PostureApiMessages
-    messages*: PostureApiMessages
+  PostureAssetSchemaResponse* = ref object of RootObj
+    errors*: PostureMessages
+    messages*: PostureMessages
     success*: bool
       ## Whether the API call was successful.
-    result*: Option[PostureApiAssetSchemaDetail]
+    result*: Option[PostureAssetSchemaDetail]
 
-  PostureApiAssetSchemaSummary* = ref object of RootObj
+  PostureAssetSchemaSummary* = ref object of RootObj
     asset_class*: string
       ## Asset class identifier (PascalCase), e.g. AnthropicUser.
     display_name*: Option[string]
@@ -33088,19 +33851,19 @@ type
     version*: Option[int64]
       ## Current version. Present for `cloudflare` and `custom` asset types.
 
-  PostureApiAssetSchemaVendorGroup* = ref object of RootObj
-    asset_classes*: seq[PostureApiAssetSchemaSummary]
+  PostureAssetSchemaVendorGroup* = ref object of RootObj
+    asset_classes*: seq[PostureAssetSchemaSummary]
       ## Asset classes belonging to this vendor, sorted by asset_class.
     vendor*: string
       ## Canonical vendor enum value, e.g. GOOGLE_WORKSPACE.
 
-  PostureApiAssetTypeContentSchema* = ref object of RootObj
+  PostureAssetTypeContentSchema* = ref object of RootObj
     ## JSON Schema subset describing the content of each asset of this type. The top
     ## level is an `object` with `properties` and an optional `required` list. Property
     ## names must be 1 to 32 letters, digits or underscores. A property may be nullable
     ## by listing `null` alongside its type.
 
-  PostureApiBaseFindingType* = ref object of RootObj
+  PostureBaseFindingType* = ref object of RootObj
     ## Basic finding type information.
     applies_to_all_integrations*: Option[bool]
       ## Whether this finding type applies to every current and future integration of the
@@ -33140,27 +33903,27 @@ type
     version*: Option[int64]
       ## Current version of the finding type. Incremented on each update.
 
-  PostureApiContentAsset* = ref object of RootObj
+  PostureContentAsset* = ref object of RootObj
     ## Content asset with DLP information.
     asset_id*: string
       ## Unique identifier for the asset.
     asset_name*: string
       ## Name of the asset.
-    dlp_contexts*: seq[PostureApiDlpContext]
+    dlp_contexts*: seq[PostureDlpContext]
       ## DLP context information for this asset.
     dlp_profile_count*: int64
       ## Number of DLP profiles that flagged this asset.
     dlp_profile_ids*: seq[string]
       ## IDs of DLP profiles that flagged this asset.
-    integration*: PostureApiIntegrationSummary
+    integration*: PostureIntegrationSummary
     latest_affliction_date*: string
       ## Most recent date this asset was flagged.
 
-  PostureApiContentExportRequest* = ref object of RootObj
+  PostureContentExportRequest* = ref object of RootObj
     ## Request body for creating content exports.
     dlp_profile_id*: Option[seq[string]]
       ## Filter by DLP profile IDs.
-    dlp_profile_information*: seq[PostureApiDLPProfile]
+    dlp_profile_information*: seq[PostureDLPProfile]
       ## DLP profile metadata for the export.
     integration_id*: Option[seq[string]]
       ## Filter by integration IDs.
@@ -33168,21 +33931,29 @@ type
       ## Filter to view content flagged on or before this date.
     min_affliction_date*: Option[string]
       ## Filter to view content flagged on or after this date.
-    orders*: Option[seq[PostureApiContentOrder]]
+    orders*: Option[seq[PostureContentOrder]]
       ## Ordering specifications for the export.
     search*: Option[string]
       ## Search term to filter content.
-    vendors*: Option[seq[PostureApiVendorsEnum]]
+    vendors*: Option[seq[PostureVendorsEnum]]
       ## Filter by vendor types.
 
-  PostureApiContentOrder* = ref object of RootObj
-    direction*: PostureApiDirectionEnum
+  PostureContentOrder* = ref object of RootObj
+    direction*: PostureDirectionEnum
     name*: string
       ## Content-specific field names for ordering.
 
-  PostureApiCreatePolicyRequest* = ref object of RootObj
+  PostureCreateAssetRemediationJobsResponse* = ref object of RootObj
+    errors*: PostureMessages
+    messages*: PostureMessages
+    success*: bool
+      ## Whether the API call was successful.
+    result*: JsonNode
+      ## Created, existing, and failed asset remediation jobs for the request.
+
+  PostureCreatePolicyRequest* = ref object of RootObj
     ## Request body for creating a new policy configuration.
-    actions*: PostureApiPolicyActionsInput
+    actions*: PosturePolicyActionsInput
     applies_to_all_integrations*: bool
       ## When true, the policy applies to all integrations for the account. When false,
       ## integration_ids must be provided.
@@ -33199,7 +33970,7 @@ type
       ## The integrations this policy applies to. Required when
       ## applies_to_all_integrations is false.
 
-  PostureApiCreateRemediationJobResponse* = ref object of RootObj
+  PostureCreateRemediationJobResponse* = ref object of RootObj
     ## Response for remediation job creation requests.
     errors*: seq[JsonNode]
       ## Array of error messages.
@@ -33209,7 +33980,7 @@ type
     success*: bool
       ## Whether the API call was successful.
 
-  PostureApiCreateWebhookJobsRequest* = ref object of RootObj
+  PostureCreateWebhookJobsRequest* = ref object of RootObj
     ## Request body for creating up to 100 webhook jobs. The number of jobs is the
     ## product of webhook_ids and finding_instance_ids.
     finding_instance_ids*: seq[string]
@@ -33217,21 +33988,21 @@ type
     webhook_ids*: seq[string]
       ## Array of webhook IDs to trigger jobs for.
 
-  PostureApiCreateWebhookJobsResponse* = ref object of RootObj
+  PostureCreateWebhookJobsResponse* = ref object of RootObj
     ## Response for webhook job creation requests.
-    errors*: PostureApiMessages
-    messages*: PostureApiMessages
+    errors*: PostureMessages
+    messages*: PostureMessages
     success*: bool
       ## Whether the API call was successful.
     result*: JsonNode
 
-  PostureApiCreateWebhookRequest* = ref object of RootObj
+  PostureCreateWebhookRequest* = ref object of RootObj
     ## Request body for creating a new webhook configuration.
     authentication_type*: string
       ## Type of authentication used for the webhook.
     destination_url*: string
       ## Target URL for the webhook configuration. Where resulting data will be sent.
-    headers*: Option[seq[PostureApiWebhookHeaderInput]]
+    headers*: Option[seq[PostureWebhookHeaderInput]]
       ## List of custom headers to include in webhook requests.
     label*: string
       ## Account-specified display label for the webhook configuration.
@@ -33240,22 +34011,22 @@ type
     status*: Option[string]
       ## Status of the webhook configuration. Defaults to enabled when omitted.
 
-  PostureApiCredentialHealthStatusEnum* = enum
+  PostureCredentialHealthStatusEnum* = enum
     ## Health status of integration credentials.
     Initializing = "Initializing"
     Healthy = "Healthy"
     Unhealthy = "Unhealthy"
 
-  PostureApiDLPProfile* = ref object of RootObj
+  PostureDLPProfile* = ref object of RootObj
     ## DLP profile configuration.
-    entries*: seq[PostureApiDLPProfileEntry]
+    entries*: seq[PostureDLPProfileEntry]
       ## Entries contained within this DLP profile.
     id*: string
       ## Unique identifier for the DLP profile.
     name*: string
       ## Name of the DLP profile.
 
-  PostureApiDLPProfileEntry* = ref object of RootObj
+  PostureDLPProfileEntry* = ref object of RootObj
     ## Entry within a DLP profile.
     id*: string
       ## Unique identifier for the DLP profile entry.
@@ -33264,17 +34035,17 @@ type
     profile_id*: string
       ## ID of the parent DLP profile.
 
-  PostureApiDeletePolicyResponse* = ref object of RootObj
+  PostureDeletePolicyResponse* = ref object of RootObj
     ## Response from DeletePolicy operation.
     id*: string
       ## ID of the policy deleted.
 
-  PostureApiDirectionEnum* = enum
+  PostureDirectionEnum* = enum
     ## Sort direction.
     asc = "asc"
     desc = "desc"
 
-  PostureApiDlpContext* = ref object of RootObj
+  PostureDlpContext* = ref object of RootObj
     ## DLP context information for a finding.
     created*: string
       ## When the DLP context was created.
@@ -33295,18 +34066,18 @@ type
     updated*: string
       ## When the DLP context was last updated.
 
-  PostureApiEvaluateNewWebhookRequest* = ref object of RootObj
+  PostureEvaluateNewWebhookRequest* = ref object of RootObj
     ## Request body for testing a webhook configuration before creating it.
     authentication_type*: string
       ## Type of authentication to use for the test webhook request.
     destination_url*: string
       ## Target URL to send the test webhook event to.
-    headers*: Option[seq[PostureApiWebhookHeaderInput]]
+    headers*: Option[seq[PostureWebhookHeaderInput]]
       ## List of custom headers to include in the test webhook request.
     signing_secret*: Option[string]
       ## Secret key used for HMAC signing when authentication_type is "HMAC-Signing".
 
-  PostureApiEvaluateNewWebhookResponse* = ref object of RootObj
+  PostureEvaluateNewWebhookResponse* = ref object of RootObj
     ## Response body for webhook evaluation test results.
     message*: string
       ## Human-readable message describing the test result.
@@ -33315,7 +34086,7 @@ type
     success*: bool
       ## Whether the webhook test was successful (received 2xx response).
 
-  PostureApiExportJob* = ref object of RootObj
+  PostureExportJob* = ref object of RootObj
     ## Information about an export job.
     download_url*: Option[string]
       ## The URL by which the successfully created export can be downloaded by the end
@@ -33328,26 +34099,26 @@ type
       ## The full path of the file that is stored within external storage (currently R2).
     id*: string
       ## Unique identifier for the export job.
-    status*: PostureApiStatusEnum
-    `type`*: PostureApiExportJobTypeEnum
+    status*: PostureStatusEnum
+    `type`*: PostureExportJobTypeEnum
     user_id*: string
       ## ID of the export-requesting user.
 
-  PostureApiExportJobTypeEnum* = enum
+  PostureExportJobTypeEnum* = enum
     ## Type of export job.
     finding = "finding"
     findingInstance = "findingInstance"
     content = "content"
     remediationJob = "remediationJob"
 
-  PostureApiFinding* = ref object of RootObj
+  PostureFinding* = ref object of RootObj
     ## Aggregated finding information with counts and metadata. This is optimized for
     ## list API queries and represents a finding along with its instance statistics.
     active_count*: int64
       ## Number of active problematic instances identified in the security finding.
     archived_count*: int64
       ## Number of archived instances identified in the security finding.
-    finding*: PostureApiFindingType
+    finding*: PostureFindingType
     id*: string
       ## Base64 encoded identifier of the security finding.
     ignored*: bool
@@ -33355,28 +34126,28 @@ type
     instance_count*: int64
       ## Number of total (Active or archived) problematic instances identified in the
       ## security finding.
-    integration*: PostureApiIntegrationSummary
+    integration*: PostureIntegrationSummary
     latest_affliction_date*: string
       ## Timestamp of the latest affliction date of an active finding.
-    severity_override*: Option[PostureApiFindingSeverityOverride]
+    severity_override*: Option[PostureFindingSeverityOverride]
 
-  PostureApiFindingBulkActionRequest* = ref object of RootObj
+  PostureFindingBulkActionRequest* = ref object of RootObj
     ## Request body for bulk actions on findings.
     checks*: seq[string]
       ## A list of finding IDs to pass along.
 
-  PostureApiFindingCategory* = ref object of RootObj
+  PostureFindingCategory* = ref object of RootObj
     ## Category information for a finding.
-    observation*: PostureApiObservationEnum
-    product*: PostureApiProductEnum
-    `type`*: PostureApiFindingCategoryTypeEnum
+    observation*: PostureObservationEnum
+    product*: PostureProductEnum
+    `type`*: PostureFindingCategoryTypeEnum
 
-  PostureApiFindingCategoryTypeEnum* = enum
+  PostureFindingCategoryTypeEnum* = enum
     ## The type of the finding category.
     Content = "Content"
     Posture = "Posture"
 
-  PostureApiFindingExportFilterRequest* = ref object of RootObj
+  PostureFindingExportFilterRequest* = ref object of RootObj
     ## Filter specification for findings export jobs.
     ignored*: Option[bool]
       ## Filter for only the ignored findings. Set to false to only see active items.
@@ -33388,54 +34159,54 @@ type
     min_affliction_date*: Option[string]
       ## Filter to view findings that occurred on or after the affliction date. Can be a
       ## date-time in ISO 8601 format or an epoch timestamp.
-    orders*: Option[seq[PostureApiFindingExportOrderFilterRequest]]
+    orders*: Option[seq[PostureFindingExportOrderFilterRequest]]
       ## Which fields to use when ordering the findings.
     product*: Option[string]
       ## Filter by finding's category product.
     search*: Option[string]
       ## A search term.
-    severities*: Option[seq[PostureApiSeveritiesEnum]]
+    severities*: Option[seq[PostureSeveritiesEnum]]
       ## Filter by severity levels.
-    vendors*: Option[seq[PostureApiVendorsEnum]]
+    vendors*: Option[seq[PostureVendorsEnum]]
       ## Filter by vendor types.
 
-  PostureApiFindingExportOrderFilterRequest* = ref object of RootObj
+  PostureFindingExportOrderFilterRequest* = ref object of RootObj
     ## Order specification for finding exports.
-    direction*: PostureApiDirectionEnum
+    direction*: PostureDirectionEnum
     name*: string
       ## Which field to use when ordering the findings.
 
-  PostureApiFindingInstance* = ref object of RootObj
+  PostureFindingInstance* = ref object of RootObj
     ## A specific instance of a security finding. In the API interface, we refer to the
     ## 'finding' table in our DB as finding instances, optimized for the p99 use case.
     affliction_date*: string
       ## When this specific instance was identified.
-    asset*: PostureApiAsset
-    dlp_contexts*: seq[PostureApiDlpContext]
+    asset*: PostureAsset
+    dlp_contexts*: seq[PostureDlpContext]
       ## DLP context information if this is a content finding.
     id*: Option[string]
       ## Unique identifier for the finding instance.
     is_archived*: Option[bool]
       ## Whether this finding instance has been archived.
-    remediations*: seq[PostureApiRemediationJobSummary]
+    remediations*: seq[PostureRemediationJobSummary]
       ## A list of the 10 most recent remediation jobs for this finding instance, ordered
       ## by creation time (most recent first). The 'stale' field indicates whether the
       ## remediation job was created before the finding instance's affliction_date (true)
       ## or after it (false). If there has never been a remediation job for this finding
       ## instance, this field will be an empty array.
-    webhooks*: seq[PostureApiWebhookInvocationSummary]
+    webhooks*: seq[PostureWebhookInvocationSummary]
       ## The most recent webhook job invocation for each webhook configuration associated
       ## with this finding instance. Each entry represents the latest job (any status)
       ## per webhook config. The 'stale' field indicates whether the job was invoked
       ## before the finding instance's current affliction_date. If no webhook jobs have
       ## been created, this field will be an empty array.
 
-  PostureApiFindingInstanceBulkActionRequest* = ref object of RootObj
+  PostureFindingInstanceBulkActionRequest* = ref object of RootObj
     ## Request body for bulk actions on finding instances.
     check_instances*: seq[string]
       ## A list of finding instance IDs to pass along.
 
-  PostureApiFindingInstanceExportFilterRequest* = ref object of RootObj
+  PostureFindingInstanceExportFilterRequest* = ref object of RootObj
     ## Filter specification for finding instance exports.
     archived*: Option[bool]
       ## Filter for archived status.
@@ -33445,18 +34216,18 @@ type
     min_affliction_date*: Option[string]
       ## Filter to view findings that occurred on or after the affliction date. Can be a
       ## date-time in ISO 8601 format or an epoch timestamp.
-    orders*: Option[seq[PostureApiFindingInstanceExportOrderFilterRequest]]
+    orders*: Option[seq[PostureFindingInstanceExportOrderFilterRequest]]
       ## Ordering specifications for the export.
     search*: Option[string]
       ## A search term.
 
-  PostureApiFindingInstanceExportOrderFilterRequest* = ref object of RootObj
+  PostureFindingInstanceExportOrderFilterRequest* = ref object of RootObj
     ## Order specification for finding instance exports.
-    direction*: PostureApiDirectionEnum
+    direction*: PostureDirectionEnum
     name*: string
       ## Which field to use when ordering the finding instances.
 
-  PostureApiFindingRemediation* = ref object of RootObj
+  PostureFindingRemediation* = ref object of RootObj
     ## Remediation guide information for a finding.
     frameworks*: seq[string]
       ## Relevant Compliance Frameworks.
@@ -33471,13 +34242,13 @@ type
     threat*: string
       ## Description of the threat.
 
-  PostureApiFindingSeverityOverride* = ref object of RootObj
+  PostureFindingSeverityOverride* = ref object of RootObj
     ## Override information for finding severity.
     created_by*: string
       ## User ID who created the override.
-    severity*: PostureApiSeverityEnum
+    severity*: PostureSeverityEnum
 
-  PostureApiFindingType* = ref object of RootObj
+  PostureFindingType* = ref object of RootObj
     applies_to_all_integrations*: Option[bool]
       ## Whether this finding type applies to every current and future integration of the
       ## vendor.
@@ -33515,21 +34286,21 @@ type
       ## The SaaS/Cloud vendor of the platform with which the finding is associated.
     version*: Option[int64]
       ## Current version of the finding type. Incremented on each update.
-    remediation*: Option[PostureApiFindingRemediation]
+    remediation*: Option[PostureFindingRemediation]
 
-  PostureApiFindingTypeOriginEnum* = enum
+  PostureFindingTypeOriginEnum* = enum
     ## Finding type origins for list filters.
     custom = "custom"
     system = "system"
 
-  PostureApiFindingTypeSeverityEnum* = enum
+  PostureFindingTypeSeverityEnum* = enum
     ## Finding type severities for list filters.
     critical = "critical"
     high = "high"
     medium = "medium"
     low = "low"
 
-  PostureApiFindingTypeValidationError* = ref object of RootObj
+  PostureFindingTypeValidationError* = ref object of RootObj
     code*: Option[string]
       ## Machine-readable identifier for the class of problem, when one is
       ## available. Omitted otherwise.
@@ -33549,7 +34320,7 @@ type
     message*: string
       ## Deprecated: use `detail`.
 
-  PostureApiFindingTypeVendorsEnum* = enum
+  PostureFindingTypeVendorsEnum* = enum
     ## Vendors whose assets a finding type can evaluate.
     ANTHROPIC = "ANTHROPIC"
     AWS = "AWS"
@@ -33568,7 +34339,7 @@ type
     SLACK = "SLACK"
     ZOOM = "ZOOM"
 
-  PostureApiIntegrationPolicy* = ref object of RootObj
+  PostureIntegrationPolicy* = ref object of RootObj
     ## Policy configuration for an integration.
     client_id*: Option[string]
       ## OAuth client ID for the policy.
@@ -33585,11 +34356,11 @@ type
     permissions*: Option[seq[string]]
       ## List of permissions included in the policy.
 
-  PostureApiIntegrationSummary* = ref object of RootObj
+  PostureIntegrationSummary* = ref object of RootObj
     ## Summary information about an integration.
     created*: string
       ## When entity was created.
-    credential_health_status*: Option[PostureApiCredentialHealthStatusEnum]
+    credential_health_status*: Option[PostureCredentialHealthStatusEnum]
     credentials_expiry*: Option[string]
       ## The date and time when the integration credentials will expire.
     id*: Option[string]
@@ -33602,7 +34373,7 @@ type
       ## Name of the integration.
     permissions*: seq[string]
       ## The vendor-specific permissions associated with the integration.
-    policy*: PostureApiIntegrationPolicy
+    policy*: PostureIntegrationPolicy
     status*: string
       ## Current status of the integration.
     updated*: string
@@ -33611,86 +34382,86 @@ type
       ## Whether the integrations permissions can be updated.
     upgrade_dismissed*: Option[bool]
       ## UI State as to whether a potential permissions upgrade has been dismissed.
-    vendor*: PostureApiVendor
-    zt_enrollments*: seq[PostureApiZeroTrustProduct]
+    vendor*: PostureVendor
+    zt_enrollments*: seq[PostureZeroTrustProduct]
       ## Zero Trust products associated with this integration.
 
-  PostureApiObservationEnum* = enum
+  PostureObservationEnum* = enum
     ## The type of the observation.
     Issue = "Issue"
     Insight = "Insight"
     Activity = "Activity"
 
-  PostureApiOrder* = ref object of RootObj
+  PostureOrder* = ref object of RootObj
     ## Generic ordering specification.
-    direction*: PostureApiDirectionEnum
+    direction*: PostureDirectionEnum
     name*: string
       ## Field name to order by.
 
-  PostureApiPaginatedContentAssetList* = ref object of RootObj
-    errors*: PostureApiMessages
-    messages*: PostureApiMessages
-    result_info*: PostureApiResultInfo
+  PosturePaginatedContentAssetList* = ref object of RootObj
+    errors*: PostureMessages
+    messages*: PostureMessages
+    result_info*: PostureResultInfo
     success*: bool
       ## Whether the API call was successful.
-    result*: Option[seq[PostureApiContentAsset]]
+    result*: Option[seq[PostureContentAsset]]
       ## Array of content asset objects.
 
-  PostureApiPaginatedExportJobList* = ref object of RootObj
-    errors*: PostureApiMessages
-    messages*: PostureApiMessages
-    result_info*: PostureApiResultInfo
+  PosturePaginatedExportJobList* = ref object of RootObj
+    errors*: PostureMessages
+    messages*: PostureMessages
+    result_info*: PostureResultInfo
     success*: bool
       ## Whether the API call was successful.
-    result*: Option[seq[PostureApiExportJob]]
+    result*: Option[seq[PostureExportJob]]
       ## Array of export job objects.
 
-  PostureApiPaginatedRemediationJobList* = ref object of RootObj
+  PosturePaginatedRemediationJobList* = ref object of RootObj
     ## Paginated list of remediation jobs.
     errors*: seq[JsonNode]
       ## Array of error messages.
     messages*: seq[JsonNode]
       ## Array of informational messages.
-    result*: seq[PostureApiRemediationJob]
+    result*: seq[PostureRemediationJob]
       ## Array of remediation job objects.
     result_info*: JsonNode
     success*: bool
       ## Whether the API call was successful.
 
-  PostureApiPaginatedRemediationTypeList* = ref object of RootObj
-    errors*: PostureApiMessages
-    messages*: PostureApiMessages
-    result_info*: PostureApiResultInfo
+  PosturePaginatedRemediationTypeList* = ref object of RootObj
+    errors*: PostureMessages
+    messages*: PostureMessages
+    result_info*: PostureResultInfo
     success*: bool
       ## Whether the API call was successful.
-    result*: Option[seq[PostureApiRemediationType]]
+    result*: Option[seq[PostureRemediationType]]
       ## Array of remediation type objects.
 
-  PostureApiPolicyActionsInput* = ref object of RootObj
+  PosturePolicyActionsInput* = ref object of RootObj
     ## Actions to execute when this policy is triggered, grouped by action type.
     ## A policy must contain at least one action across all groups and may include
     ## at most one remediation.
-    remediation_types*: Option[seq[PostureApiPolicyRemediationActionInput]]
+    remediation_types*: Option[seq[PosturePolicyRemediationActionInput]]
       ## Remediation actions to execute (at most one).
-    webhook_configs*: Option[seq[PostureApiPolicyWebhookActionInput]]
+    webhook_configs*: Option[seq[PosturePolicyWebhookActionInput]]
       ## Webhook actions to execute.
 
-  PostureApiPolicyActionsResponse* = ref object of RootObj
+  PosturePolicyActionsResponse* = ref object of RootObj
     ## The actions configured for this policy.
-    remediation_types*: seq[PostureApiPolicyRemediationTypeResponse]
+    remediation_types*: seq[PosturePolicyRemediationTypeResponse]
       ## List of remediation types that will be executed.
-    webhook_configs*: seq[PostureApiPolicyWebhookConfigResponse]
+    webhook_configs*: seq[PosturePolicyWebhookConfigResponse]
       ## List of webhook configurations that will be triggered.
 
-  PostureApiPolicyLogActionsResponse* = ref object of RootObj
+  PosturePolicyLogActionsResponse* = ref object of RootObj
     ## Actions dispatched by the policy consumer for this invocation. Both arrays are
     ## always present and may be empty.
-    remediations*: seq[PostureApiPolicyLogRemediationResponse]
+    remediations*: seq[PosturePolicyLogRemediationResponse]
       ## Remediation jobs spawned by this policy invocation.
-    webhooks*: seq[PostureApiPolicyLogWebhookResponse]
+    webhooks*: seq[PosturePolicyLogWebhookResponse]
       ## Webhook jobs dispatched by this policy invocation.
 
-  PostureApiPolicyLogPolicyResponse* = ref object of RootObj
+  PosturePolicyLogPolicyResponse* = ref object of RootObj
     ## The policy configuration that fired.
     name*: string
       ## Display name of the policy at the time it ran.
@@ -33699,7 +34470,7 @@ type
       ## string; populated in a future revision once the upstream view exposes the policy
       ## configuration ID.
 
-  PostureApiPolicyLogRemediationResponse* = ref object of RootObj
+  PosturePolicyLogRemediationResponse* = ref object of RootObj
     ## A remediation job dispatched during a policy invocation.
     id*: string
       ## Identifier of the remediation job, suitable for cross-referencing with the
@@ -33709,17 +34480,17 @@ type
     url*: string
       ## Path to the remediation job in the dashboard.
 
-  PostureApiPolicyLogResponse* = ref object of RootObj
+  PosturePolicyLogResponse* = ref object of RootObj
     ## A single policy invocation log entry. Each entry represents one execution of a
     ## policy against a finding instance.
-    actions*: PostureApiPolicyLogActionsResponse
-    policy*: PostureApiPolicyLogPolicyResponse
+    actions*: PosturePolicyLogActionsResponse
+    policy*: PosturePolicyLogPolicyResponse
     timestamp*: string
       ## When the policy invocation was recorded by ClickHouse, in ClickHouse DateTime
       ## format (UTC).
-    trigger*: PostureApiPolicyLogTriggerResponse
+    trigger*: PosturePolicyLogTriggerResponse
 
-  PostureApiPolicyLogTriggerResponse* = ref object of RootObj
+  PosturePolicyLogTriggerResponse* = ref object of RootObj
     ## The finding instance that caused the policy to fire.
     date_detected*: string
       ## When the finding was first detected, in ISO 8601 / RFC3339 format.
@@ -33737,19 +34508,19 @@ type
     integration_url*: string
       ## Path to the integration in the dashboard.
 
-  PostureApiPolicyLogWebhookResponse* = ref object of RootObj
+  PosturePolicyLogWebhookResponse* = ref object of RootObj
     ## A webhook job dispatched during a policy invocation.
     nickname*: string
       ## User-set nickname of the webhook configuration that fired.
     url*: string
       ## Path to the webhook configuration in the dashboard.
 
-  PostureApiPolicyRemediationActionInput* = ref object of RootObj
+  PosturePolicyRemediationActionInput* = ref object of RootObj
     ## A remediation action to be executed.
     remediation_type_id*: string
       ## The ID of the remediation type to execute.
 
-  PostureApiPolicyRemediationTypeResponse* = ref object of RootObj
+  PosturePolicyRemediationTypeResponse* = ref object of RootObj
     ## A remediation type configured for the policy.
     display_name*: string
       ## Display name/label of the remediation type.
@@ -33758,9 +34529,9 @@ type
     remediation_type_id*: string
       ## Unique identifier for the remediation type.
 
-  PostureApiPolicyResponse* = ref object of RootObj
+  PosturePolicyResponse* = ref object of RootObj
     ## Response body for a policy configuration.
-    actions*: PostureApiPolicyActionsResponse
+    actions*: PosturePolicyActionsResponse
     applies_to_all_integrations*: bool
       ## When true, the policy applies to all integrations for the account. When false,
       ## it applies only to the specified integration_ids.
@@ -33792,26 +34563,26 @@ type
     updated_at*: string
       ## Timestamp when the policy was last updated.
 
-  PostureApiPolicyWebhookActionInput* = ref object of RootObj
+  PosturePolicyWebhookActionInput* = ref object of RootObj
     ## A webhook action to be executed.
     webhook_config_id*: string
       ## The ID of the webhook configuration to use.
 
-  PostureApiPolicyWebhookConfigResponse* = ref object of RootObj
+  PosturePolicyWebhookConfigResponse* = ref object of RootObj
     ## A webhook configuration associated with the policy.
     display_name*: string
       ## Display name/label of the webhook configuration.
     webhook_config_id*: string
       ## Unique identifier for the webhook configuration.
 
-  PostureApiProductEnum* = enum
+  PostureProductEnum* = enum
     ## The product category.
     SaaS = "SaaS"
     Cloud = "Cloud"
 
-  PostureApiRemediationJob* = ref object of RootObj
+  PostureRemediationJob* = ref object of RootObj
     ## Information about a remediation job.
-    asset*: PostureApiRemediationJobAsset
+    asset*: PostureRemediationJobAsset
     created_at*: string
       ## When the remediation job was created.
     finding_id*: string
@@ -33830,7 +34601,7 @@ type
       ## When the remediation job was last updated.
     remediation_type*: string
       ## Type of remediation being performed.
-    status*: PostureApiRemediationJobStatusEnum
+    status*: PostureRemediationJobStatusEnum
     triggered_by_actor*: Option[string]
       ## Type of actor that triggered the remediation job. Null on legacy rows created
       ## before this column was populated.
@@ -33841,17 +34612,17 @@ type
       ## Email of the user who triggered the remediation. For account-token actors this
       ## is the literal "Account API Token"; for policy actors this is empty.
 
-  PostureApiRemediationJobActorTypeEnum* = enum
+  PostureRemediationJobActorTypeEnum* = enum
     ## Type of actor that triggered the remediation job.
     user = "user"
     accountToken = "account_token"
 
-  PostureApiRemediationJobAsset* = ref object of RootObj
+  PostureRemediationJobAsset* = ref object of RootObj
     ## Asset information for a remediation job.
-    category*: PostureApiRemediationJobAssetCategory
+    category*: PostureRemediationJobAssetCategory
     external_id*: string
       ## External identifier from the source system.
-    fields*: seq[PostureApiRemediationJobAssetField]
+    fields*: seq[PostureRemediationJobAssetField]
       ## Additional fields associated with the asset.
     id*: string
       ## Unique identifier for the asset.
@@ -33860,15 +34631,15 @@ type
     name*: string
       ## Human-readable name of the asset.
 
-  PostureApiRemediationJobAssetCategory* = ref object of RootObj
+  PostureRemediationJobAssetCategory* = ref object of RootObj
     ## Category information for a remediation job asset.
     service*: string
       ## Specific service within the vendor.
     `type`*: string
       ## Asset type.
-    vendor*: PostureApiVendorsDisplayNameEnum
+    vendor*: PostureVendorsDisplayNameEnum
 
-  PostureApiRemediationJobAssetField* = ref object of RootObj
+  PostureRemediationJobAssetField* = ref object of RootObj
     ## Additional field information for a remediation job asset.
     link*: Option[string]
       ## Optional link associated with the field.
@@ -33877,14 +34648,14 @@ type
     value*: string
       ## Field value (can be string, number, or boolean).
 
-  PostureApiRemediationJobFailure* = ref object of RootObj
+  PostureRemediationJobFailure* = ref object of RootObj
     ## Information about a failed remediation job creation.
     error*: string
       ## Error message describing the failure.
     finding_instance_id*: string
       ## ID of the finding instance that failed to create a remediation job.
 
-  PostureApiRemediationJobStatusEnum* = enum
+  PostureRemediationJobStatusEnum* = enum
     ## Status of a remediation job.
     pending = "pending"
     processing = "processing"
@@ -33892,7 +34663,7 @@ type
     failed = "failed"
     validating = "validating"
 
-  PostureApiRemediationJobSummary* = ref object of RootObj
+  PostureRemediationJobSummary* = ref object of RootObj
     ## Summary information about a remediation job.
     created_at*: string
       ## When the remediation job was created.
@@ -33901,16 +34672,16 @@ type
     stale*: bool
       ## Whether this remediation job is stale (created before the finding instance's
       ## affliction_date).
-    status*: PostureApiRemediationJobStatusEnum
+    status*: PostureRemediationJobStatusEnum
 
-  PostureApiRemediationJobsCreateRequest* = ref object of RootObj
+  PostureRemediationJobsCreateRequest* = ref object of RootObj
     ## Request body for creating remediation jobs.
     finding_instance_ids*: seq[string]
       ## UUIDs identifying Finding Instances.
     remediation_type_id*: string
       ## A UUID identifying this Remediation Type.
 
-  PostureApiRemediationJobsExportFilterRequest* = ref object of RootObj
+  PostureRemediationJobsExportFilterRequest* = ref object of RootObj
     ## Filter specification for remediation jobs export.
     integration_id*: Option[seq[string]]
       ## Filter by multiple integration IDs.
@@ -33920,20 +34691,20 @@ type
     min_updated_at*: Option[string]
       ## Filter to view remediation jobs updated on or after this datetime. Can be a
       ## date-time in ISO 8601 format or an epoch timestamp.
-    orders*: Option[seq[PostureApiRemediationJobsExportOrderFilterRequest]]
+    orders*: Option[seq[PostureRemediationJobsExportOrderFilterRequest]]
       ## Ordering specifications for the export.
     search*: Option[string]
       ## A search term.
-    status*: Option[seq[PostureApiRemediationJobStatusEnum]]
+    status*: Option[seq[PostureRemediationJobStatusEnum]]
       ## Filter by remediation job status.
 
-  PostureApiRemediationJobsExportOrderFilterRequest* = ref object of RootObj
+  PostureRemediationJobsExportOrderFilterRequest* = ref object of RootObj
     ## Order specification for remediation jobs exports.
-    direction*: PostureApiDirectionEnum
+    direction*: PostureDirectionEnum
     name*: string
       ## Which field to use when ordering the remediation jobs.
 
-  PostureApiRemediationType* = ref object of RootObj
+  PostureRemediationType* = ref object of RootObj
     ## Information about a remediation type.
     description*: string
       ## A description of the action(s) taken by the remediation type.
@@ -33946,21 +34717,21 @@ type
     remediation_type*: string
       ## The name of the remediation type.
 
-  PostureApiSeveritiesEnum* = enum
+  PostureSeveritiesEnum* = enum
     ## The severity level for export filters.
     CRITICAL = "CRITICAL"
     HIGH = "HIGH"
     MEDIUM = "MEDIUM"
     LOW = "LOW"
 
-  PostureApiSeverityEnum* = enum
+  PostureSeverityEnum* = enum
     ## The severity level of a finding.
     Critical = "Critical"
     High = "High"
     Medium = "Medium"
     Low = "Low"
 
-  PostureApiStatusEnum* = enum
+  PostureStatusEnum* = enum
     ## Status of an export job.
     Pending = "Pending"
     Success = "Success"
@@ -33968,14 +34739,14 @@ type
     Rescheduled = "Rescheduled"
     InProgress = "In-Progress"
 
-  PostureApiTuneFindingSeverityRequest* = ref object of RootObj
+  PostureTuneFindingSeverityRequest* = ref object of RootObj
     ## Request body for updating a finding's severity.
     new_severity*: int64
       ## The numeric severity value to apply to the finding.
 
-  PostureApiUpdatePolicyRequest* = ref object of RootObj
+  PostureUpdatePolicyRequest* = ref object of RootObj
     ## Request body for updating an existing policy configuration.
-    actions*: PostureApiPolicyActionsInput
+    actions*: PosturePolicyActionsInput
     applies_to_all_integrations*: bool
       ## When true, the policy applies to all integrations for the account. When false,
       ## integration_ids must be provided.
@@ -33989,13 +34760,13 @@ type
       ## The integrations this policy applies to. Required when
       ## applies_to_all_integrations is false.
 
-  PostureApiUpdateWebhookRequest* = ref object of RootObj
+  PostureUpdateWebhookRequest* = ref object of RootObj
     ## Request body for updating an existing webhook configuration.
     authentication_type*: string
       ## Type of authentication used for the webhook.
     destination_url*: string
       ## Target URL for the webhook configuration. Where resulting data will be sent.
-    headers*: Option[seq[PostureApiWebhookHeaderInput]]
+    headers*: Option[seq[PostureWebhookHeaderInput]]
       ## List of custom headers to include in webhook requests.
     label*: string
       ## Account-specified display label for the webhook configuration.
@@ -34004,22 +34775,22 @@ type
     status*: string
       ## Status of the webhook configuration.
 
-  PostureApiValidateFindingTypeResponse* = ref object of RootObj
-    errors*: PostureApiMessages
-    messages*: PostureApiMessages
+  PostureValidateFindingTypeResponse* = ref object of RootObj
+    errors*: PostureMessages
+    messages*: PostureMessages
     success*: bool
       ## Whether the API call was successful.
-    result*: Option[PostureApiValidateFindingTypeResult]
+    result*: Option[PostureValidateFindingTypeResult]
 
-  PostureApiValidateFindingTypeResult* = ref object of RootObj
-    errors*: seq[PostureApiFindingTypeValidationError]
+  PostureValidateFindingTypeResult* = ref object of RootObj
+    errors*: seq[PostureFindingTypeValidationError]
       ## Every problem found with the candidate, so all of them can be surfaced at
       ## once. Empty when `valid` is true. Problems without a location come
       ## first, followed by located problems ordered by `line`, then `column`.
     valid*: bool
       ## Whether the candidate finding type would be accepted as-is.
 
-  PostureApiVendor* = ref object of RootObj
+  PostureVendor* = ref object of RootObj
     ## Information about a vendor/service provider.
     description*: Option[string]
       ## Detailed information about what kinds of issues are detected for this vendor.
@@ -34038,7 +34809,7 @@ type
     zt_enrollments*: seq[string]
       ## The vendor's compatible Zero Trust products.
 
-  PostureApiVendorsDisplayNameEnum* = enum
+  PostureVendorsDisplayNameEnum* = enum
     ## Display names for vendor types.
     AWS = "AWS"
     Anthropic = "Anthropic"
@@ -34058,7 +34829,7 @@ type
     ServiceNow = "ServiceNow"
     Zoom = "Zoom"
 
-  PostureApiVendorsEnum* = enum
+  PostureVendorsEnum* = enum
     ## Supported vendor types for integrations.
     ANTHROPIC = "ANTHROPIC"
     AWS = "AWS"
@@ -34078,7 +34849,7 @@ type
     SLACK = "SLACK"
     ZOOM = "ZOOM"
 
-  PostureApiWebhook* = ref object of RootObj
+  PostureWebhook* = ref object of RootObj
     ## Webhook configuration for sending finding notifications.
     authentication_type*: string
       ## Type of authentication used for the webhook.
@@ -34101,7 +34872,7 @@ type
     version*: int64
       ## Version number of the configuration.
 
-  PostureApiWebhookHeaderInput* = ref object of RootObj
+  PostureWebhookHeaderInput* = ref object of RootObj
     ## A header to include in webhook requests. On Create/Evaluate, both key and value
     ## are required. On Update, omitting value means "keep existing value".
     key*: string
@@ -34110,7 +34881,7 @@ type
       ## Header value. Required on Create and Evaluate. On Update, omit or set to null to
       ## keep existing value.
 
-  PostureApiWebhookInvocationSummary* = ref object of RootObj
+  PostureWebhookInvocationSummary* = ref object of RootObj
     ## Summary of the most recent webhook job invocation for a specific webhook
     ## configuration.
     latest_job*: JsonNode
@@ -34120,7 +34891,7 @@ type
     webhook_label*: string
       ## Account-specified display label for the webhook configuration.
 
-  PostureApiWebhookJob* = ref object of RootObj
+  PostureWebhookJob* = ref object of RootObj
     ## Information about a webhook job.
     asset_data*: JsonNode
       ## Asset data associated with this webhook job.
@@ -34128,27 +34899,27 @@ type
       ## When the webhook job was created.
     failure_details*: Option[JsonNode]
       ## Additional details about the failure.
-    failure_reason*: Option[PostureApiWebhookJobFailureReasonEnum]
+    failure_reason*: Option[PostureWebhookJobFailureReasonEnum]
     id*: string
       ## Unique identifier for the webhook job.
     integration_id*: string
       ## ID of the integration.
     last_updated_at*: string
       ## When the webhook job was last updated.
-    parameters*: PostureApiWebhookJobParameters
-    status*: PostureApiWebhookJobStatusEnum
-    triggered_by_actor*: PostureApiWebhookJobActorTypeEnum
+    parameters*: PostureWebhookJobParameters
+    status*: PostureWebhookJobStatusEnum
+    triggered_by_actor*: PostureWebhookJobActorTypeEnum
     triggered_by_id*: string
       ## ID of the actor that triggered the job.
     webhook_id*: string
       ## ID of the webhook configuration.
 
-  PostureApiWebhookJobActorTypeEnum* = enum
+  PostureWebhookJobActorTypeEnum* = enum
     ## Type of actor that triggered the webhook job.
     user = "user"
     accountToken = "account_token"
 
-  PostureApiWebhookJobFailure* = ref object of RootObj
+  PostureWebhookJobFailure* = ref object of RootObj
     ## Information about a failed webhook job creation.
     error*: string
       ## Error message describing the failure.
@@ -34157,26 +34928,26 @@ type
     webhook_id*: string
       ## ID of the webhook configuration.
 
-  PostureApiWebhookJobFailureReasonEnum* = enum
+  PostureWebhookJobFailureReasonEnum* = enum
     ## Reason for webhook job failure.
     PermissionDenied = "Permission Denied"
     IntegrationUnavailable = "Integration Unavailable"
     ServiceTemporarilyUnavailable = "Service Temporarily Unavailable"
     SystemError = "System Error"
 
-  PostureApiWebhookJobParameters* = ref object of RootObj
+  PostureWebhookJobParameters* = ref object of RootObj
     ## Parameters for a webhook job.
     finding_instance_id*: string
       ## ID of the finding instance.
 
-  PostureApiWebhookJobStatusEnum* = enum
+  PostureWebhookJobStatusEnum* = enum
     ## Status of a webhook job.
     pending = "pending"
     processing = "processing"
     completed = "completed"
     failed = "failed"
 
-  PostureApiZeroTrustProduct* = ref object of RootObj
+  PostureZeroTrustProduct* = ref object of RootObj
     ## Information about a Zero Trust product integration.
     description*: Option[string]
       ## Brief description of the Zero Trust Product.
@@ -34188,22 +34959,22 @@ type
     id*: Option[string]
       ## The internal identifier of the Zero Trust Product.
 
-  PostureApiApiResponseCollection* = ref object of RootObj
+  PostureApiResponseCollection* = ref object of RootObj
     ## Response structure for paginated collections.
-    errors*: PostureApiMessages
-    messages*: PostureApiMessages
-    result_info*: PostureApiResultInfo
+    errors*: PostureMessages
+    messages*: PostureMessages
+    result_info*: PostureResultInfo
     success*: bool
       ## Whether the API call was successful.
 
-  PostureApiApiResponseCommon* = ref object of RootObj
+  PostureApiResponseCommon* = ref object of RootObj
     ## Common response structure for all API endpoints.
-    errors*: PostureApiMessages
-    messages*: PostureApiMessages
+    errors*: PostureMessages
+    messages*: PostureMessages
     success*: bool
       ## Whether the API call was successful.
 
-  PostureApiCreateFindingTypeRequest* = ref object of RootObj
+  PostureCreateFindingTypeRequest* = ref object of RootObj
     applies_to_all_integrations*: bool
       ## When true, this finding type applies to every current and future integration of
       ## the vendor.
@@ -34225,7 +34996,7 @@ type
       ## Human-readable name for the finding type. Maximum 256 characters.
     severity*: string
 
-  PostureApiCustomFindingTypeResponse* = ref object of RootObj
+  PostureCustomFindingTypeResponse* = ref object of RootObj
     applies_to_all_integrations*: bool
       ## Whether this finding type applies to every current and future integration of the
       ## vendor.
@@ -34264,78 +35035,78 @@ type
     version*: int64
       ## Current version of the finding type. Incremented on each update.
 
-  PostureApiCustomFindingTypeSingleResponse* = ref object of RootObj
-    errors*: PostureApiMessages
-    messages*: PostureApiMessages
+  PostureCustomFindingTypeSingleResponse* = ref object of RootObj
+    errors*: PostureMessages
+    messages*: PostureMessages
     success*: bool
       ## Whether the API call was successful.
-    result*: Option[PostureApiCustomFindingTypeResponse]
+    result*: Option[PostureCustomFindingTypeResponse]
 
-  PostureApiErrorResponse* = ref object of RootObj
+  PostureErrorResponse* = ref object of RootObj
     ## Standard error response structure.
-    errors*: PostureApiMessages
-    messages*: PostureApiMessages
+    errors*: PostureMessages
+    messages*: PostureMessages
     success*: bool
       ## Indicates the request failed.
 
-  PostureApiExportJobResponse* = ref object of RootObj
-    errors*: PostureApiMessages
-    messages*: PostureApiMessages
+  PostureExportJobResponse* = ref object of RootObj
+    errors*: PostureMessages
+    messages*: PostureMessages
     success*: bool
       ## Whether the API call was successful.
-    result*: Option[PostureApiExportJob]
+    result*: Option[PostureExportJob]
 
-  PostureApiFindingInstanceResponse* = ref object of RootObj
-    errors*: PostureApiMessages
-    messages*: PostureApiMessages
+  PostureFindingInstanceResponse* = ref object of RootObj
+    errors*: PostureMessages
+    messages*: PostureMessages
     success*: bool
       ## Whether the API call was successful.
-    result*: Option[PostureApiFindingInstance]
+    result*: Option[PostureFindingInstance]
 
-  PostureApiFindingResponse* = ref object of RootObj
-    errors*: PostureApiMessages
-    messages*: PostureApiMessages
+  PostureFindingResponse* = ref object of RootObj
+    errors*: PostureMessages
+    messages*: PostureMessages
     success*: bool
       ## Whether the API call was successful.
-    result*: Option[PostureApiFinding]
+    result*: Option[PostureFinding]
 
-  PostureApiFindingTypeResponse* = ref object of RootObj
-    errors*: PostureApiMessages
-    messages*: PostureApiMessages
+  PostureFindingTypeResponse* = ref object of RootObj
+    errors*: PostureMessages
+    messages*: PostureMessages
     success*: bool
       ## Whether the API call was successful.
-    result*: Option[PostureApiBaseFindingType]
+    result*: Option[PostureBaseFindingType]
 
-  PostureApiMessages* = seq[JsonNode]
+  PostureMessages* = seq[JsonNode]
 
-  PostureApiPaginatedFindingInstanceList* = ref object of RootObj
-    errors*: PostureApiMessages
-    messages*: PostureApiMessages
-    result_info*: PostureApiResultInfo
+  PosturePaginatedFindingInstanceList* = ref object of RootObj
+    errors*: PostureMessages
+    messages*: PostureMessages
+    result_info*: PostureResultInfo
     success*: bool
       ## Whether the API call was successful.
-    result*: Option[seq[PostureApiFindingInstance]]
+    result*: Option[seq[PostureFindingInstance]]
       ## Array of finding instance objects.
 
-  PostureApiPaginatedFindingList* = ref object of RootObj
-    errors*: PostureApiMessages
-    messages*: PostureApiMessages
-    result_info*: PostureApiResultInfo
+  PosturePaginatedFindingList* = ref object of RootObj
+    errors*: PostureMessages
+    messages*: PostureMessages
+    result_info*: PostureResultInfo
     success*: bool
       ## Whether the API call was successful.
-    result*: Option[seq[PostureApiFinding]]
+    result*: Option[seq[PostureFinding]]
       ## Array of finding objects.
 
-  PostureApiPaginatedFindingTypeList* = ref object of RootObj
-    errors*: PostureApiMessages
-    messages*: PostureApiMessages
-    result_info*: PostureApiResultInfo
+  PosturePaginatedFindingTypeList* = ref object of RootObj
+    errors*: PostureMessages
+    messages*: PostureMessages
+    result_info*: PostureResultInfo
     success*: bool
       ## Whether the API call was successful.
-    result*: Option[seq[PostureApiBaseFindingType]]
+    result*: Option[seq[PostureBaseFindingType]]
       ## Array of finding type objects.
 
-  PostureApiResultInfo* = ref object of RootObj
+  PostureResultInfo* = ref object of RootObj
     ## Pagination and result information.
     count*: Option[int64]
       ## Total number of results for the requested service.
@@ -34352,7 +35123,7 @@ type
     total_count*: Option[int64]
       ## Total results available without any search parameters.
 
-  PostureApiUpdateFindingTypeRequest* = ref object of RootObj
+  PostureUpdateFindingTypeRequest* = ref object of RootObj
     applies_to_all_integrations*: bool
       ## When true, this finding type applies to every current and future integration of
       ## the vendor.
@@ -34367,20 +35138,20 @@ type
       ## 256 characters.
     severity*: Option[string]
 
-  PostureApiWebhookListResponse* = ref object of RootObj
-    errors*: PostureApiMessages
-    messages*: PostureApiMessages
+  PostureWebhookListResponse* = ref object of RootObj
+    errors*: PostureMessages
+    messages*: PostureMessages
     success*: bool
       ## Whether the API call was successful.
-    result*: Option[seq[PostureApiWebhook]]
+    result*: Option[seq[PostureWebhook]]
       ## List of webhook configurations.
 
-  PostureApiWebhookResponse* = ref object of RootObj
-    errors*: PostureApiMessages
-    messages*: PostureApiMessages
+  PostureWebhookResponse* = ref object of RootObj
+    errors*: PostureMessages
+    messages*: PostureMessages
     success*: bool
       ## Whether the API call was successful.
-    result*: Option[PostureApiWebhook]
+    result*: Option[PostureWebhook]
 
   PrecursorApiResponseCommon* = ref object of RootObj
     errors*: PrecursorMessages
@@ -34512,9 +35283,7 @@ type
       ## Shows the credential configuration status.
     id*: string
       ## Use this to uniquely identify the catalog.
-    jurisdiction*: Option[string]
-      ## Specifies the data-locality jurisdiction of the catalog. The first enable sets
-      ## it, and it cannot change. Currently always `default`.
+    jurisdiction*: Option[R2DataCatalogCatalogJurisdiction]
     maintenance_config*: Option[JsonNode]
       ## Configures maintenance for the catalog.
     name*: string
@@ -34523,11 +35292,14 @@ type
 
   R2DataCatalogCatalogActivationRequest* = ref object of RootObj
     ## Contains the optional request to enable a catalog. Send an empty body
-    ## to keep the defaults. If you include `credential`, the service checks
-    ## that the token can access the bucket, then stores it as the catalog's
-    ## maintenance credential, like the store credentials operation.
+    ## to keep the defaults. Omitting `jurisdiction` means `default`. A
+    ## `fedramp` catalog requires an account enabled for FedRAMP and, on
+    ## first enable, a `credential`. If you include `credential`, the service
+    ## checks that the token can access the bucket, then stores it as the
+    ## catalog's maintenance credential, like the store credentials operation.
     ##
     credential*: Option[R2DataCatalogCatalogCredentialRequest]
+    jurisdiction*: Option[R2DataCatalogCatalogJurisdiction]
 
   R2DataCatalogCatalogActivationResponse* = ref object of RootObj
     ## Contains response from activating an R2 bucket as a catalog.
@@ -34548,6 +35320,12 @@ type
     ## Contains request to store catalog credentials.
     token*: string
       ## Provides the Cloudflare API token for accessing R2.
+
+  R2DataCatalogCatalogJurisdiction* = enum
+    ## Specifies the data-locality jurisdiction of the catalog. The first enable sets
+    ## it, and it cannot change. Must match the jurisdiction of the R2 bucket.
+    default = "default"
+    fedramp = "fedramp"
 
   R2DataCatalogCatalogList* = ref object of RootObj
     ## Contains the list of catalogs.
@@ -36432,6 +37210,20 @@ type
       ## - `pending_delete`: The registry scheduled the domain for deletion.
       ##
 
+  RegistrarSandboxRegistrationContactsResponseSingle* = ref object of RootObj
+    errors*: RegistrarSandboxMessages
+    messages*: RegistrarSandboxMessages
+    result*: RegistrarSandboxRegistrationContactsResult
+    success*: bool
+      ## Whether the API call was successful.
+
+  RegistrarSandboxRegistrationContactsUpdateStatusResponseSingle* = ref object of RootObj
+    errors*: RegistrarSandboxMessages
+    messages*: RegistrarSandboxMessages
+    result*: JsonNode
+    success*: bool
+      ## Whether the API call was successful.
+
   RegistrarSandboxRegistrationResponseCollection* = ref object of RootObj
     errors*: RegistrarSandboxMessages
     messages*: RegistrarSandboxMessages
@@ -36453,9 +37245,8 @@ type
     ## privacy settings, may appear in public WHOIS records.
     ##
     email*: string
-      ## Email address for the registrant. Used for domain-related
-      ## communications from the registry, including ownership verification
-      ## and renewal notices.
+      ## Email address for the contact. Used for domain-related communications,
+      ## such as ownership verification and renewal notices for the registrant.
       ##
     fax*: Option[string]
       ## Fax number in E.164 format (e.g., `+1.5555555555`). Optional.
@@ -36468,7 +37259,7 @@ type
     postal_info*: RegistrarSandboxRegistrationContactPostalInfo
 
   RegistrarSandboxRegistrationContactAddress* = ref object of RootObj
-    ## Physical mailing address for the registrant contact.
+    ## Physical mailing address for the contact.
     city*: string
       ## City or locality name.
     country_code*: string
@@ -36480,6 +37271,16 @@ type
       ## (e.g., `TX` for Texas, `ON` for Ontario).
     street*: string
       ## Street address including building/suite number.
+
+  RegistrarSandboxRegistrationContactPatch* = ref object of RootObj
+    email*: Option[string]
+      ## Email address for the contact.
+    fax*: Option[string]
+      ## Fax number in international format (`+{country_code}.{number}`). Send `null` to
+      ## clear it.
+    phone*: Option[string]
+      ## Phone number in international format (`+{country_code}.{number}`).
+    postal_info*: Option[JsonNode]
 
   RegistrarSandboxRegistrationContactPostalInfo* = ref object of RootObj
     ## Postal/mailing information for the contact. The `name` field is the
@@ -36539,6 +37340,36 @@ type
       ## includes this role. When the registry requires an omitted contact,
       ## Cloudflare may derive it from `contacts.registrant`.
       ##
+
+  RegistrarSandboxRegistrationContactsByRolePatch* = ref object of RootObj
+    administrator*: Option[RegistrarSandboxRegistrationContactPatch]
+    billing*: Option[RegistrarSandboxRegistrationContactPatch]
+    registrant*: Option[RegistrarSandboxRegistrationContactPatch]
+    technical*: Option[RegistrarSandboxRegistrationContactPatch]
+
+  RegistrarSandboxRegistrationContactsResult* = ref object of RootObj
+    contacts*: JsonNode
+      ## Contacts keyed by role. Roles without a stored contact are omitted.
+
+  RegistrarSandboxRegistrationContactsUpdateContext* = ref object of RootObj
+    confirmation_sent_to*: Option[seq[string]]
+      ## Email addresses that received a confirmation request. Present while approval is
+      ## pending.
+    cor_expires_at*: Option[string]
+      ## Deadline for all required approvals. Present while approval is pending.
+    cor_required*: bool
+      ## Whether this update requires Change of Registrant approval.
+    cor_status*: Option[string]
+      ## Approval status, when available. `pending` means at least one
+      ## recipient must still approve. `verified` means all required
+      ## recipients approved; check `result.state` for the update outcome.
+      ##
+    domain_name*: RegistrarSandboxDomainName
+
+  RegistrarSandboxRegistrationContactsUpdateRequest* = ref object of RootObj
+    contacts*: JsonNode
+      ## One partial contact for all existing roles, or a map of partial contacts keyed
+      ## by role.
 
   RegistrarSandboxRegistrationCreateRequest* = ref object of RootObj
     acknowledgements*: Option[JsonNode]
@@ -36603,11 +37434,11 @@ type
       ## Whether the API call was successful.
 
   RegistrarSandboxWorkflowError* = ref object of RootObj
-    ## Provides error details when a workflow reaches the `failed` state. The workflow
-    ## type (registration, update, etc.) and underlying registry response determine the
-    ## specific codes and messages. Workflow error codes differ from immediate HTTP
-    ## error `errors[].code` values in non-2xx responses. Surface `error.message` to
-    ## the user for context.
+    ## Provides error details when a workflow reaches the `failed` state, or `null`
+    ## when there is no error. The workflow type (registration, update, etc.) and
+    ## underlying registry response determine the specific codes and messages. Workflow
+    ## error codes differ from immediate HTTP error `errors[].code` values in non-2xx
+    ## responses. Surface `error.message` to the user for context.
     code*: string
       ## Machine-readable error code identifying the failure reason.
     message*: string
@@ -36616,7 +37447,7 @@ type
 
   RegistrarSandboxWorkflowLinks* = ref object of RootObj
     resource*: Option[string]
-      ## URL to the domain resource.
+      ## URL to the resource affected by the workflow.
     self*: string
       ## URL to this status resource.
 
@@ -36633,7 +37464,7 @@ type
       ## workflow subject.
       ##
     created_at*: string
-    error*: Option[JsonNode]
+    error*: Option[RegistrarSandboxWorkflowError]
     links*: RegistrarSandboxWorkflowLinks
     state*: string
       ## Describes the workflow lifecycle state.
@@ -36641,7 +37472,7 @@ type
       ## - `in_progress`: Processing started. Continue polling `links.self`.
       ## An internal deadline limits the duration of this state.
       ## - `action_required`: The workflow pauses for user action. See
-      ## `context.action` for details. Stop automated polling until the user
+      ## `context` for details. Stop automated polling until the user
       ## completes the required action.
       ## - `blocked`: A third party, such as the domain extension's registry or
       ## a losing registrar, prevents progress. Continue polling because the
@@ -36970,6 +37801,20 @@ type
       ## - `pending_delete`: The registry scheduled the domain for deletion.
       ##
 
+  RegistrarRegistrationContactsResponseSingle* = ref object of RootObj
+    errors*: RegistrarMessages
+    messages*: RegistrarMessages
+    result*: RegistrarRegistrationContactsResult
+    success*: bool
+      ## Whether the API call was successful.
+
+  RegistrarRegistrationContactsUpdateStatusResponseSingle* = ref object of RootObj
+    errors*: RegistrarMessages
+    messages*: RegistrarMessages
+    result*: JsonNode
+    success*: bool
+      ## Whether the API call was successful.
+
   RegistrarRegistrationResponseCollection* = ref object of RootObj
     errors*: RegistrarMessages
     messages*: RegistrarMessages
@@ -36991,9 +37836,8 @@ type
     ## privacy settings, may appear in public WHOIS records.
     ##
     email*: string
-      ## Email address for the registrant. Used for domain-related
-      ## communications from the registry, including ownership verification
-      ## and renewal notices.
+      ## Email address for the contact. Used for domain-related communications,
+      ## such as ownership verification and renewal notices for the registrant.
       ##
     fax*: Option[string]
       ## Fax number in E.164 format (e.g., `+1.5555555555`). Optional.
@@ -37006,7 +37850,7 @@ type
     postal_info*: RegistrarRegistrationContactPostalInfo
 
   RegistrarRegistrationContactAddress* = ref object of RootObj
-    ## Physical mailing address for the registrant contact.
+    ## Physical mailing address for the contact.
     city*: string
       ## City or locality name.
     country_code*: string
@@ -37018,6 +37862,16 @@ type
       ## (e.g., `TX` for Texas, `ON` for Ontario).
     street*: string
       ## Street address including building/suite number.
+
+  RegistrarRegistrationContactPatch* = ref object of RootObj
+    email*: Option[string]
+      ## Email address for the contact.
+    fax*: Option[string]
+      ## Fax number in international format (`+{country_code}.{number}`). Send `null` to
+      ## clear it.
+    phone*: Option[string]
+      ## Phone number in international format (`+{country_code}.{number}`).
+    postal_info*: Option[JsonNode]
 
   RegistrarRegistrationContactPostalInfo* = ref object of RootObj
     ## Postal/mailing information for the contact. The `name` field is the
@@ -37077,6 +37931,36 @@ type
       ## includes this role. When the registry requires an omitted contact,
       ## Cloudflare may derive it from `contacts.registrant`.
       ##
+
+  RegistrarRegistrationContactsByRolePatch* = ref object of RootObj
+    administrator*: Option[RegistrarRegistrationContactPatch]
+    billing*: Option[RegistrarRegistrationContactPatch]
+    registrant*: Option[RegistrarRegistrationContactPatch]
+    technical*: Option[RegistrarRegistrationContactPatch]
+
+  RegistrarRegistrationContactsResult* = ref object of RootObj
+    contacts*: JsonNode
+      ## Contacts keyed by role. Roles without a stored contact are omitted.
+
+  RegistrarRegistrationContactsUpdateContext* = ref object of RootObj
+    confirmation_sent_to*: Option[seq[string]]
+      ## Email addresses that received a confirmation request. Present while approval is
+      ## pending.
+    cor_expires_at*: Option[string]
+      ## Deadline for all required approvals. Present while approval is pending.
+    cor_required*: bool
+      ## Whether this update requires Change of Registrant approval.
+    cor_status*: Option[string]
+      ## Approval status, when available. `pending` means at least one
+      ## recipient must still approve. `verified` means all required
+      ## recipients approved; check `result.state` for the update outcome.
+      ##
+    domain_name*: RegistrarDomainName
+
+  RegistrarRegistrationContactsUpdateRequest* = ref object of RootObj
+    contacts*: JsonNode
+      ## One partial contact for all existing roles, or a map of partial contacts keyed
+      ## by role.
 
   RegistrarRegistrationCreateRequest* = ref object of RootObj
     acknowledgements*: Option[JsonNode]
@@ -37167,11 +38051,11 @@ type
       ## Whether the API call was successful.
 
   RegistrarWorkflowError* = ref object of RootObj
-    ## Provides error details when a workflow reaches the `failed` state. The workflow
-    ## type (registration, update, etc.) and underlying registry response determine the
-    ## specific codes and messages. Workflow error codes differ from immediate HTTP
-    ## error `errors[].code` values in non-2xx responses. Surface `error.message` to
-    ## the user for context.
+    ## Provides error details when a workflow reaches the `failed` state, or `null`
+    ## when there is no error. The workflow type (registration, update, etc.) and
+    ## underlying registry response determine the specific codes and messages. Workflow
+    ## error codes differ from immediate HTTP error `errors[].code` values in non-2xx
+    ## responses. Surface `error.message` to the user for context.
     code*: string
       ## Machine-readable error code identifying the failure reason.
     message*: string
@@ -37180,7 +38064,7 @@ type
 
   RegistrarWorkflowLinks* = ref object of RootObj
     resource*: Option[string]
-      ## URL to the domain resource.
+      ## URL to the resource affected by the workflow.
     self*: string
       ## URL to this status resource.
 
@@ -37197,7 +38081,7 @@ type
       ## workflow subject.
       ##
     created_at*: string
-    error*: Option[JsonNode]
+    error*: Option[RegistrarWorkflowError]
     links*: RegistrarWorkflowLinks
     state*: string
       ## Describes the workflow lifecycle state.
@@ -37205,7 +38089,7 @@ type
       ## - `in_progress`: Processing started. Continue polling `links.self`.
       ## An internal deadline limits the duration of this state.
       ## - `action_required`: The workflow pauses for user action. See
-      ## `context.action` for details. Stop automated polling until the user
+      ## `context` for details. Stop automated polling until the user
       ## completes the required action.
       ## - `blocked`: A third party, such as the domain extension's registry or
       ## a losing registrar, prevents progress. Continue polling because the
@@ -37966,6 +38850,34 @@ type
       ## Contains an array of distinct tag keys.
     result_info*: Option[ResourceTaggingCursorResultInfo]
 
+  ResourceTaggingTagSuggestion* = ref object of RootObj
+    text*: string
+      ## The full original tag key or value string.
+    `type`*: string
+      ## Whether text is a tag key, or a value of the selected key.
+
+  ResourceTaggingTagSuggestionsResponseCollection* = ref object of RootObj
+    errors*: ResourceTaggingMessages
+    messages*: ResourceTaggingMessages
+    success*: bool
+      ## Whether the API call was successful.
+    result*: Option[seq[ResourceTaggingTagSuggestion]]
+      ## Distinct suggestions in match-quality order.
+    result_info*: Option[ResourceTaggingTagSuggestionsResultInfo]
+
+  ResourceTaggingTagSuggestionsResultInfo* = ref object of RootObj
+    count*: int64
+      ## Indicates the number of suggestions returned in the current page.
+    cursor*: Option[string]
+      ## Present only when a following page exists; include it, with the same
+      ## kind, key, q and per_page, to continue traversal. Absent on the last
+      ## page. Cursors expire or become invalid on an incompatible request or
+      ## serving generation, or a missing anchor; a rejected cursor must restart
+      ## from the first page.
+      ##
+    per_page*: int64
+      ## The page size bound to this traversal.
+
   ResourceTaggingTagValuesResponseCollection* = ref object of RootObj
     errors*: ResourceTaggingMessages
     messages*: ResourceTaggingMessages
@@ -38465,8 +39377,18 @@ type
     result*: Option[ResourceTaggingTaggedResourceObject]
 
   ResourceTaggingTags* = ref object of RootObj
-    ## Contains key-value pairs of tags. Keys may contain at most 256 characters.
-    ## Values may contain at most 1024 characters and may be empty for key-only tags.
+    ## Contains key-value pairs of tags. Keys normally use Unicode letters, digits,
+    ## underscores, periods or hyphens and may contain at most 256 characters. Public
+    ## Worker writes may preserve exact committed legacy pairs or remove them, but new
+    ## or changed pairs require nonempty keys following the normal rules, so empty and
+    ## cf: keys cannot be added or changed. For worker and namespace_worker, admin
+    ## writes and prepare accept legacy keys; these keys (including cf: prefixes and
+    ## empty keys) may contain UTF-8 up to 1024 bytes, excluding exclamation mark,
+    ## comma, ampersand, equals and NUL. These Workers also exclude the exact keys
+    ## cf:service and cf:environment from the configured tag count, including empty
+    ## values because EWC loses the trailing equals during projection; other keys count
+    ## normally. The cf: prefix conveys no authority. Values may contain at most 1024
+    ## characters and may be empty for key-only tags.
 
   ResourceTaggingTagsUpdatedAt* = string
 
@@ -38694,10 +39616,10 @@ type
 
   RiskScoringUpdateBehavior* = ref object of RootObj
     ## Settings for one risk behavior. Supply risk_level, points, or both. When you
-    ## supply both,
-    ## points must be in the range of risk_level. When you supply only one, the server
-    ## derives the
-    ## other.
+    ## supply both and
+    ## points fall outside the range of risk_level, the server replaces points with the
+    ## default for
+    ## risk_level. When you supply only one, the server derives the other.
     ##
     enabled*: bool
       ## Whether the behavior counts toward the risk score.
@@ -38713,8 +39635,9 @@ type
   RiskScoringUpdateHighDlpBehavior* = ref object of RootObj
     ## Settings for the high_dlp risk behavior. Supply risk_level, points, or both.
     ## When you supply
-    ## both, points must be in the range of risk_level. An omitted or null config keeps
-    ## the stored
+    ## both and points fall outside the range of risk_level, the server replaces points
+    ## with the
+    ## default for risk_level. An omitted or null config keeps the stored
     ## configuration.
     ##
     config*: Option[JsonNode]
@@ -41591,7 +42514,8 @@ type
     creator*: Option[StreamCreator]
     encoding_mode*: Option[StreamEncodingMode]
     expiry*: Option[string]
-      ## The date and time after upload when videos will not be accepted.
+      ## The date and time after upload when videos will not be accepted. Defaults to 30
+      ## minutes from creation.
     max_duration_seconds*: StreamMaxDurationSeconds
     meta*: Option[StreamMediaMetadata]
     require_signed_u_r_ls*: Option[StreamRequireSignedURLs]
@@ -42595,6 +43519,80 @@ type
     name*: Option[TeamsDevicesName]
     schedule*: Option[TeamsDevicesSchedule]
     `type`*: Option[TeamsDevicesType]
+
+  TeamsDevicesDevicePostureCheck* = ref object of RootObj
+    access*: Option[seq[string]]
+      ## IDs of Access policies that use the posture rule. Omitted when `enrich` is
+      ## `false`.
+    check*: Option[JsonNode]
+      ## Values reported by the device or integration.
+    description*: Option[string]
+      ## Posture rule description.
+    device_id*: string
+      ## Device ID.
+    error*: Option[string]
+      ## Why the check failed, e.g. `Rule was not checked` or `Check expired.`
+    gateway*: Option[seq[string]]
+      ## IDs of Gateway rules that use the posture rule. Omitted when `enrich` is
+      ## `false`.
+    input*: Option[JsonNode]
+      ## Posture rule definition.
+    registration_id*: string
+      ## Registration ID.
+    rule_id*: string
+      ## Posture rule ID.
+    rule_name*: string
+      ## Posture rule name.
+    schedule*: Option[string]
+      ## The interval used for running the posture rule.
+    success*: bool
+      ## Whether the device passes the posture rule.
+    timestamp*: Option[string]
+      ## When the check result was uploaded.
+    `type`*: string
+      ## Posture rule type.
+    user_email*: string
+      ## Email of the user the registration belongs to.
+
+  TeamsDevicesDevicePostureCheckResultInfo* = ref object of RootObj
+    ## Page-based pagination metadata.
+    count*: int64
+      ## Number of posture checks in this response.
+    page*: int64
+      ## Current page number.
+    per_page*: int64
+      ## Requested page size.
+    total_count*: int64
+      ## Total number of posture checks across all pages.
+    total_pages*: int64
+      ## Total number of pages.
+
+  TeamsDevicesDevicePostureErrorResponse* = ref object of RootObj
+    errors*: seq[TeamsDevicesV4ResponseMessage]
+    success*: bool
+      ## Whether the API call was successful.
+
+  TeamsDevicesDevicePostureLog* = ref object of RootObj
+    device*: JsonNode
+    id*: string
+      ## Posture log ID.
+    posture*: JsonNode
+    registration_id*: string
+      ## Registration ID.
+    timestamp*: string
+      ## When the posture check was reported.
+    user*: JsonNode
+
+  TeamsDevicesDevicePostureLogResultInfo* = ref object of RootObj
+    ## Page-based pagination metadata.
+    count*: int64
+      ## Number of posture logs in this response.
+    page*: int64
+      ## Zero-based index of the returned page (the requested `page` minus 1).
+    per_page*: int64
+      ## The requested `per_page`, or `0` when it was not sent.
+    total_count*: int64
+      ## Same as `count`. The total across all pages is not computed.
 
   TeamsDevicesDeviceResponse* = ref object of RootObj
     errors*: TeamsDevicesMessages
@@ -44403,6 +45401,21 @@ type
 
   TlsCertificatesAndHostnamesFingerprintSha256* = string
 
+  TlsCertificatesAndHostnamesGeoKeyPolicy* = ref object of RootObj
+    ## Regional key-wrapping policy for the uploaded private key. For a custom Gateway
+    ## inspection CA, this applies to the CA private key and does not set the account's
+    ## Gateway traffic processing region. Requires `private_key` and a Data
+    ## Localization Suite Regional Services entitlement. Not supported in FedRAMP High.
+    ## Omit `geo_key_policy` for Earth (default). The policy cannot be changed after
+    ## upload and is not returned in mTLS certificate responses.
+    region*: string
+      ## Region to restrict the private key to. Use a `region_key` returned by the [List
+      ## Zero Trust regions
+      ## endpoint](/api/resources/zero_trust/subresources/regions/methods/list/).
+    use_case*: string
+      ## Use-case identifier for the key-wrapping policy. Use `gateway` for a Gateway
+      ## inspection CA.
+
   TlsCertificatesAndHostnamesGeoRestrictions* = ref object of RootObj
     ## Specify the region where your private key can be held locally for optimal TLS
     ## performance. HTTPS connections to any excluded data center will still be fully
@@ -45255,11 +46268,40 @@ type
     deleted_at*: Option[TunnelDeletedAt]
     hostname*: Option[TunnelHostname]
     id*: Option[TunnelHostnameRouteId]
+    match_type*: Option[TunnelHostnameRouteMatchType]
     tun_type*: Option[JsonNode]
     tunnel_id*: Option[TunnelTunnelId3]
-    tunnel_name*: Option[TunnelTunnelName2]
+    tunnel_name*: Option[JsonNode]
+      ## The name of the tunnel the route points to. Returned only by the list and
+      ## resolve operations.
 
   TunnelHostnameRouteId* = string
+
+  TunnelHostnameRouteMatchType* = enum
+    ## Whether the route matches only its hostname (`exact`) or also all of its
+    ## subdomains (`suffix`). Routes created before match types were introduced use
+    ## `suffix`.
+    suffix = "suffix"
+    exact = "exact"
+
+  TunnelHostnameRouteResolution* = ref object of RootObj
+    covering_routes*: seq[TunnelHostnameRoute]
+      ## All covering routes in precedence order, with an exact route first and suffix
+      ## routes from longest to shortest hostname. Empty if no route matches.
+    effective_route*: JsonNode
+      ## The first covering route, or `null` if no configured route covers the hostname.
+    hostname*: string
+      ## The normalized lookup hostname.
+    id*: string
+      ## An account-scoped identifier equal to the normalized lookup hostname, even when
+      ## no route matches. This is not a hostname route UUID.
+
+  TunnelHostnameRouteResolutionResponse* = ref object of RootObj
+    errors*: TunnelMessages
+    messages*: TunnelMessages
+    result*: TunnelHostnameRouteResolution
+    success*: bool
+      ## Whether the API call was successful
 
   TunnelHostnameRouteResponseCollection* = ref object of RootObj
     errors*: TunnelMessages
@@ -46714,6 +47756,16 @@ type
     success*: bool
       ## Whether the API call was successful.
 
+  WadPublicResponseToggle* = ref object of RootObj
+    errors*: JsonNode
+      ## Errors returned by the API call. Empty on success.
+    messages*: JsonNode
+      ## Informational messages returned by the API call.
+    result*: JsonNode
+      ## Always `null`; enabling or disabling Content Scanning returns no result.
+    success*: bool
+      ## Whether the API call was successful.
+
   WadPublicSettings* = ref object of RootObj
     ## AI Security for Apps enablement status for a zone.
     enabled*: Option[bool]
@@ -47746,7 +48798,28 @@ type
     to*: int64
       ## Effective end of the time window.
 
+  WorkersObservabilityAgentSession* = ref object of RootObj
+    conversation_id*: string
+      ## OpenTelemetry gen_ai.conversation.id value that identifies the session within
+      ## the account.
+    last_active_ms*: int64
+      ## End of the latest observed agent invocation in the session, as Unix epoch
+      ## milliseconds. Sessions are ordered by this value.
+    session_duration_ms*: int64
+      ## Elapsed time from sessionStartMs to lastActiveMs, in milliseconds.
+    session_start_ms*: int64
+      ## Start of the earliest observed agent invocation in the session, as Unix epoch
+      ## milliseconds.
+    trace_count*: int64
+      ## Distinct traces with an agent invocation in the session during the requested
+      ## window.
+
   WorkersObservabilityAgentTraceSummary* = ref object of RootObj
+    cached_input_tokens*: Option[float64]
+      ## Input tokens read from the provider's prompt cache, reported by chat spans in
+      ## the authorized Trace window. Already included in inputTokens. A call's count is
+      ## ignored when it exceeds that call's input tokens or the call reports none; null
+      ## when no call has a usable count. Informational, not billing data.
     error_count*: int64
       ## Agent spans that recorded an error.
     errors*: Option[seq[string]]
@@ -47948,6 +49021,12 @@ type
     user_id*: string
       ## ID of the user who initiated the query run.
 
+  WorkersObservabilitySpanLink* = ref object of RootObj
+    span_id*: string
+      ## Span ID of the linked span.
+    trace_id*: string
+      ## Trace ID of the linked span.
+
   WorkersObservabilityTelemetryEvent* = ref object of RootObj
     ## A single telemetry event representing a log line, span, or metric data point
     ## emitted by a Worker.
@@ -47962,6 +49041,10 @@ type
       ## debugging issues.
     dataset*: string
       ## The dataset this event belongs to (e.g. cloudflare-workers).
+    links*: Option[seq[WorkersObservabilitySpanLink]]
+      ## Span links recorded on this span: the spans it points at, usually in another
+      ## trace. Empty when it has none; absent where links aren't read, such as live
+      ## tail.
     source*: JsonNode
       ## Raw log payload. May be a string or a structured object depending on how the log
       ## was emitted.
@@ -47969,6 +49052,11 @@ type
       ## Event timestamp as a Unix epoch in milliseconds.
 
   WorkersObservabilityTraceSummary* = ref object of RootObj
+    cached_input_tokens*: Option[float64]
+      ## Input tokens read from the provider's prompt cache, reported by chat spans in
+      ## the authorized Trace window. Already included in inputTokens. A call's count is
+      ## ignored when it exceeds that call's input tokens or the call reports none; null
+      ## when no call has a usable count. Informational, not billing data.
     error_count*: int64
       ## Recorded spans with a nonempty error or ERROR status. Counts spans, not distinct
       ## messages or incidents.
@@ -48658,6 +49746,121 @@ type
     `type`*: string
       ## The kind of resource that the binding provides.
 
+  WorkersBindingKindFederatedCredential* = ref object of RootObj
+    ## Exchanges the Worker's OIDC identity for short-lived credentials at a cloud or
+    ## AI provider, and authenticates the Worker's requests to that provider, so no
+    ## long-lived key is stored. The `provider` field selects the variant, and each
+    ## variant lists its provider's fields.
+    ##
+
+  WorkersBindingKindFederatedCredentialAnthropic* = ref object of RootObj
+    ## Exchanges the Worker's identity under an Anthropic federation rule and sends the
+    ## Worker's requests to the Claude API with an access token.
+    ##
+    audience*: Option[JsonNode]
+    federation_rule_id*: string
+      ## The federation rule to exchange tokens under, starting with `fdrl_`.
+    name*: WorkersBindingName
+    organization_id*: string
+      ## The Anthropic organization's UUID, in lowercase.
+    provider*: string
+      ## The provider the binding exchanges credentials with.
+    service_account_id*: Option[string]
+      ## The service account the rule targets, starting with `svac_`.
+    `type`*: WorkersFederatedCredentialType
+    workspace_id*: Option[string]
+      ## The workspace to get credentials for, starting with `wrkspc_`. Required when the
+      ## rule covers several workspaces.
+      ##
+
+  WorkersBindingKindFederatedCredentialAws* = ref object of RootObj
+    ## Assumes an AWS IAM role and signs the Worker's requests to AWS with SigV4.
+    audience*: Option[JsonNode]
+    name*: WorkersBindingName
+    provider*: string
+      ## The provider the binding exchanges credentials with.
+    region*: string
+      ## The AWS region of the STS endpoint that the binding exchanges tokens with.
+    role_arn*: string
+      ## The IAM role to assume, in the `aws` partition.
+    `type`*: WorkersFederatedCredentialType
+
+  WorkersBindingKindFederatedCredentialAzure* = ref object of RootObj
+    ## Exchanges the Worker's identity at Microsoft Entra ID, as a federated identity
+    ## credential of an app registration, and sends the Worker's requests to Azure and
+    ## Microsoft Graph with an access token.
+    ##
+    audience*: Option[JsonNode]
+    client_id*: string
+      ## The application (client) ID of the app registration, a GUID.
+    name*: WorkersBindingName
+    provider*: string
+      ## The provider the binding exchanges credentials with.
+    tenant_id*: string
+      ## The directory (tenant) ID of the Microsoft Entra tenant, a GUID.
+    `type`*: WorkersFederatedCredentialType
+
+  WorkersBindingKindFederatedCredentialGcp* = ref object of RootObj
+    ## Exchanges the Worker's identity through Google Cloud Workload Identity
+    ## Federation. With `target_url`, the binding sends a service account's ID token to
+    ## that one Cloud Run service; otherwise it sends an access token to Google APIs.
+    ##
+
+  WorkersBindingKindFederatedCredentialGcpAccessToken* = ref object of RootObj
+    ## Sends the Worker's requests to Google APIs with an access token. Without
+    ## `service_account`, the binding uses the federated token directly, as the
+    ## workload identity pool principal. With `service_account`, it impersonates that
+    ## service account; with `subject` too, it acts as that Google Workspace user
+    ## through domain-wide delegation.
+    ##
+    audience*: Option[JsonNode]
+    name*: WorkersBindingName
+    provider*: WorkersFederatedCredentialGcpProvider
+    scopes*: Option[seq[string]]
+      ## 1 to 20 OAuth scopes under `https://www.googleapis.com/auth/`. Without them, the
+      ## binding asks for `https://www.googleapis.com/auth/cloud-platform`. Required with
+      ## `subject`.
+      ##
+    service_account*: Option[string]
+      ## The email address of a service account to impersonate.
+    subject*: Option[string]
+      ## The Google Workspace user to act as, through domain-wide delegation. Requires
+      ## `service_account` and `scopes`.
+      ##
+    `type`*: WorkersFederatedCredentialType
+    workload_identity_provider*: WorkersFederatedCredentialGcpWorkloadIdentityProvider
+
+  WorkersBindingKindFederatedCredentialGcpCloudRun* = ref object of RootObj
+    ## Sends a service account's ID token, with the service's URL as its audience, to
+    ## one Cloud Run service, and to no other host.
+    ##
+    audience*: Option[JsonNode]
+    name*: WorkersBindingName
+    provider*: WorkersFederatedCredentialGcpProvider
+    service_account*: string
+      ## The email address of the service account whose ID token the service receives.
+    target_url*: string
+      ## The URL of the Cloud Run service, such as `https://<service>-<project
+      ## number>.<region>.run.app`, with no path, port or trailing slash. Use the service
+      ## URL, not a tag URL.
+      ##
+    `type`*: WorkersFederatedCredentialType
+    workload_identity_provider*: WorkersFederatedCredentialGcpWorkloadIdentityProvider
+
+  WorkersBindingKindFederatedCredentialOpenai* = ref object of RootObj
+    ## Exchanges the Worker's identity at an OpenAI workload identity provider and
+    ## sends the Worker's requests to the OpenAI API with an access token.
+    ##
+    audience*: Option[JsonNode]
+    identity_provider_id*: string
+      ## The OpenAI workload identity provider that trusts the Worker's issuer.
+    name*: WorkersBindingName
+    provider*: string
+      ## The provider the binding exchanges credentials with.
+    service_account_id*: string
+      ## The OpenAI service account to get credentials for.
+    `type`*: WorkersFederatedCredentialType
+
   WorkersBindingKindFlagship* = ref object of RootObj
     app_id*: string
       ## ID of the Flagship app to bind to for feature flag evaluation.
@@ -48732,6 +49935,29 @@ type
     certificate_id*: string
       ## Identifier of the certificate to bind to.
     name*: WorkersBindingName
+    `type`*: string
+      ## The kind of resource that the binding provides.
+
+  WorkersBindingKindOidcToken* = ref object of RootObj
+    ## Issues short-lived OpenID Connect tokens for the Worker's own identity, for one
+    ## audience, through the binding's `getToken()` method.
+    ##
+    alg*: Option[string]
+      ## The JWS algorithm that signs the tokens. Without it, tokens are signed with
+      ## `ES256`. Use `RS256` for verifiers, such as Microsoft Entra ID, that accept only
+      ## RS256.
+      ##
+    audience*: string
+      ## The `aud` claim of every token the binding issues: 1 to 2048 printable ASCII
+      ## characters, with no whitespace.
+      ##
+    name*: WorkersBindingName
+    typ*: Option[string]
+      ## The JWS `typ` header of the tokens. Without it, tokens carry `JWT`. With
+      ## `oauth-wag+jwt`, each token is a Workload Authorization Grant for an OAuth
+      ## authorization server, and `audience` must be that server's issuer identifier: an
+      ## `https` URL with no query, fragment or userinfo.
+      ##
     `type`*: string
       ## The kind of resource that the binding provides.
 
@@ -49309,6 +50535,18 @@ type
     namespace_id*: Option[string]
       ## The provisioned namespace the warning relates to, when applicable.
     scenario*: WorkersExportsReconciliationScenario
+
+  WorkersFederatedCredentialAudience* = string
+
+  WorkersFederatedCredentialGcpProvider* = enum
+    ## The provider the binding exchanges credentials with.
+    gcp = "gcp"
+
+  WorkersFederatedCredentialGcpWorkloadIdentityProvider* = string
+
+  WorkersFederatedCredentialType* = enum
+    ## The kind of resource that the binding provides.
+    federatedCredential = "federated_credential"
 
   WorkersHasAssets* = bool
 
@@ -50476,6 +51714,7 @@ type
       ## Indicate the organization that issued the certificate (read-only).
     issuer_raw*: Option[string]
       ## Provide the entire issuer field of the certificate (read-only).
+    key_type*: Option[ZeroTrustGatewayReadOnlyKeyType]
     region*: Option[ZeroTrustGatewayRegion]
     `type`*: Option[ZeroTrustGatewayType]
     updated_at*: Option[ZeroTrustGatewayReadOnlyTimestamp]
@@ -50800,6 +52039,12 @@ type
 
   ZeroTrustGatewayItemsInput* = seq[JsonNode]
 
+  ZeroTrustGatewayKeyType* = enum
+    ## Specify the public key algorithm of a certificate authority.
+    rsa = "rsa"
+    ecdsa = "ecdsa"
+    mldsa = "mldsa"
+
   ZeroTrustGatewayListItemResponseCollection* = ref object of RootObj
     errors*: ZeroTrustGatewayMessages
     messages*: ZeroTrustGatewayMessages
@@ -50984,6 +52229,10 @@ type
   ZeroTrustGatewayPublicKey* = string
 
   ZeroTrustGatewayReadOnly* = bool
+
+  ZeroTrustGatewayReadOnlyKeyType* = ref object of RootObj
+    ## Indicate the read-only public key algorithm of the certificate authority.
+    ## Omitted for certificates without recorded key metadata.
 
   ZeroTrustGatewayReadOnlyTimestamp* = string
 

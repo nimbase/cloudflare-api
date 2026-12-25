@@ -9,43 +9,6 @@ import ./private/metaclient
 import ./private/types
 
 type
-  GetOrganizationsResponse* = object
-    errors: seq[JsonNode]
-    messages: seq[types.OrganizationsV4Message]
-    result: seq[types.OrganizationsOrganization]
-    result_info: types.OrganizationsPageTokenResultInfo
-    success: bool
-  PostOrganizationsResponse* = object
-    errors: seq[JsonNode]
-    messages: seq[types.OrganizationsV4Message]
-    result: types.OrganizationsOrganization
-    success: bool
-  GetOrganizationsOrganizationIdResponse* = object
-    errors: seq[JsonNode]
-    messages: seq[types.OrganizationsV4Message]
-    result: types.OrganizationsOrganization
-    success: bool
-  PutOrganizationsOrganizationIdResponse* = object
-    errors: seq[JsonNode]
-    messages: seq[types.OrganizationsV4Message]
-    result: types.OrganizationsOrganization
-    success: bool
-  DeleteOrganizationsOrganizationIdResponse* = object
-    errors: seq[JsonNode]
-    messages: seq[types.OrganizationsV4Message]
-    result: types.OrganizationsDeleteOrganizationResult
-    success: bool
-  GetOrganizationsOrganizationIdAccountsResponse* = object
-    errors: seq[JsonNode]
-    messages: seq[types.OrganizationsV4Message]
-    result: seq[JsonNode]
-    result_info: types.OrganizationsAccountListResultInfo
-    success: bool
-  PutOrganizationsOrganizationIdInvitesMemberCodeResponse* = object
-    errors: seq[JsonNode]
-    messages: seq[types.OrganizationsV4Message]
-    result: types.OrganizationsOrganizationInviteMember
-    success: bool
   OrganizationOrderByOption* = enum
     orderByName = "name"
 
@@ -71,7 +34,7 @@ proc getOrganizations*(client: CloudflareClient, id: seq[string] = @[],
                        orderBy: OrganizationOrderByOption = orderByName,
                        direction: OrganizationDirectionOption = directionAsc,
                        pageToken: string = default(string),
-                       pageSize: int64 = default(int64)): Future[GetOrganizationsResponse] {.async.} =
+                       pageSize: int64 = default(int64)): Future[JsonNode] {.async.} =
   ## Retrieve a list of organizations a particular user has access to. At most one of
   ## `containing.account`, `containing.user`, or `containing.organization` may be
   ## provided.
@@ -95,12 +58,12 @@ proc getOrganizations*(client: CloudflareClient, id: seq[string] = @[],
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, GetOrganizationsResponse)
+    result = fromJson(body, JsonNode)
   else:
     raise newException(CloudflareClientError, body)
 
 proc postOrganizations*(client: CloudflareClient,
-                        body: types.OrganizationsCreateOrganizationRequest): Future[PostOrganizationsResponse] {.async.} =
+                        body: types.OrganizationsCreateOrganizationRequest): Future[JsonNode] {.async.} =
   ## Create a new organization for a user. Sub-organization creation availability
   ## depends on
   ## the organization's capabilities. The optional `profile` object accepts partial
@@ -117,25 +80,25 @@ proc postOrganizations*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, PostOrganizationsResponse)
+    result = fromJson(body, JsonNode)
   else:
     raise newException(CloudflareClientError, body)
 
 proc getOrganizationsOrganizationId*(client: CloudflareClient,
-                                     organizationId: types.OrganizationsOrganizationID): Future[GetOrganizationsOrganizationIdResponse] {.async.} =
+                                     organizationId: types.OrganizationsOrganizationID): Future[JsonNode] {.async.} =
   ## Retrieve the details of a certain organization.
 
   let res = await client.httpGET(fmt"/organizations/{organizationId}")
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, GetOrganizationsOrganizationIdResponse)
+    result = fromJson(body, JsonNode)
   else:
     raise newException(CloudflareClientError, body)
 
 proc putOrganizationsOrganizationId*(client: CloudflareClient,
                                      organizationId: types.OrganizationsOrganizationID,
-                                     body: types.OrganizationsModifyOrganizationRequest): Future[PutOrganizationsOrganizationIdResponse] {.async.} =
+                                     body: types.OrganizationsModifyOrganizationRequest): Future[JsonNode] {.async.} =
   ## Update an organization's name. Supplying `parent_id` verifies the current
   ## parent; this
   ## endpoint cannot move an organization. Organization names are limited to 65 UTF-8
@@ -145,12 +108,12 @@ proc putOrganizationsOrganizationId*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, PutOrganizationsOrganizationIdResponse)
+    result = fromJson(body, JsonNode)
   else:
     raise newException(CloudflareClientError, body)
 
 proc deleteOrganizationsOrganizationId*(client: CloudflareClient,
-                                        organizationId: types.OrganizationsOrganizationID): Future[DeleteOrganizationsOrganizationIdResponse] {.async.} =
+                                        organizationId: types.OrganizationsOrganizationID): Future[JsonNode] {.async.} =
   ## Delete an organization. It must not contain active sub-organizations or
   ## accounts. A root
   ## organization must also have no active managed users. Sub-organization deletion
@@ -163,7 +126,7 @@ proc deleteOrganizationsOrganizationId*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, DeleteOrganizationsOrganizationIdResponse)
+    result = fromJson(body, JsonNode)
   else:
     raise newException(CloudflareClientError, body)
 
@@ -184,7 +147,7 @@ proc getOrganizationsOrganizationIdAccounts*(client: CloudflareClient,
                                              includeTotal: bool = true,
                                              includeDescendants: bool = false,
                                              pageToken: string = default(string),
-                                             pageSize: int64 = default(int64)): Future[GetOrganizationsOrganizationIdAccountsResponse] {.async.} =
+                                             pageSize: int64 = default(int64)): Future[JsonNode] {.async.} =
   ## Retrieve the accounts attached to a specific organization. By default only
   ## accounts
   ## immediately attached to the organization are returned and accounts attached to
@@ -217,14 +180,14 @@ proc getOrganizationsOrganizationIdAccounts*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, GetOrganizationsOrganizationIdAccountsResponse)
+    result = fromJson(body, JsonNode)
   else:
     raise newException(CloudflareClientError, body)
 
 proc putOrganizationsOrganizationIdInvitesMemberCode*(client: CloudflareClient,
                                                       organizationId: types.OrganizationsOrganizationID,
                                                       memberCode: string,
-                                                      body: types.OrganizationsHandleOrganizationInviteRequest): Future[PutOrganizationsOrganizationIdInvitesMemberCodeResponse] {.async.} =
+                                                      body: types.OrganizationsHandleOrganizationInviteRequest): Future[JsonNode] {.async.} =
   ## Accept or reject an invitation to a specific organization.
   ##
   ## The credential must belong to the invited user. No additional API token
@@ -235,7 +198,7 @@ proc putOrganizationsOrganizationIdInvitesMemberCode*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, PutOrganizationsOrganizationIdInvitesMemberCodeResponse)
+    result = fromJson(body, JsonNode)
   else:
     raise newException(CloudflareClientError, body)
 

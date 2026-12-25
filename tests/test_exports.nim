@@ -11,39 +11,39 @@ import cloudflare
 import ./common
 
 suite "exports serialization":
-  test "round-trips PostureApiContentExportRequest":
-    let obj = newPostureApiContentExportRequest()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiContentExportRequest)) == openjson.toJson(obj)
+  test "round-trips PostureApiResponseCommon":
+    let obj = newPostureApiResponseCommon()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiResponseCommon)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiExportJobResponse":
-    let obj = newPostureApiExportJobResponse()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiExportJobResponse)) == openjson.toJson(obj)
+  test "round-trips PosturePaginatedExportJobList":
+    let obj = newPosturePaginatedExportJobList()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PosturePaginatedExportJobList)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiRemediationJobsExportFilterRequest":
-    let obj = newPostureApiRemediationJobsExportFilterRequest()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiRemediationJobsExportFilterRequest)) == openjson.toJson(obj)
+  test "round-trips PostureContentExportRequest":
+    let obj = newPostureContentExportRequest()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureContentExportRequest)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiPaginatedExportJobList":
-    let obj = newPostureApiPaginatedExportJobList()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiPaginatedExportJobList)) == openjson.toJson(obj)
+  test "round-trips PostureFindingInstanceExportFilterRequest":
+    let obj = newPostureFindingInstanceExportFilterRequest()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureFindingInstanceExportFilterRequest)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiFindingExportFilterRequest":
-    let obj = newPostureApiFindingExportFilterRequest()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiFindingExportFilterRequest)) == openjson.toJson(obj)
+  test "round-trips PostureExportJobResponse":
+    let obj = newPostureExportJobResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureExportJobResponse)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiFindingInstanceExportFilterRequest":
-    let obj = newPostureApiFindingInstanceExportFilterRequest()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiFindingInstanceExportFilterRequest)) == openjson.toJson(obj)
+  test "round-trips PostureFindingExportFilterRequest":
+    let obj = newPostureFindingExportFilterRequest()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureFindingExportFilterRequest)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiApiResponseCommon":
-    let obj = newPostureApiApiResponseCommon()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiApiResponseCommon)) == openjson.toJson(obj)
+  test "round-trips PostureRemediationJobsExportFilterRequest":
+    let obj = newPostureRemediationJobsExportFilterRequest()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureRemediationJobsExportFilterRequest)) == openjson.toJson(obj)
 
 suite "exports endpoints":
   test "POST /accounts/{account_id}/data-security/posture/content/export":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.postAccountsAccountIdDataSecurityPostureContentExport("test", newPostureApiContentExportRequest())
+    discard waitFor client.postAccountsAccountIdDataSecurityPostureContentExport("test", newPostureContentExportRequest())
 
   test "GET /accounts/{account_id}/data-security/posture/exports/{id}":
     let client = initCloudflareClient("test-key")
@@ -53,15 +53,15 @@ suite "exports endpoints":
   test "POST /accounts/{account_id}/data-security/posture/findings/export":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.postAccountsAccountIdDataSecurityPostureFindingsExport("test", newPostureApiFindingExportFilterRequest())
+    discard waitFor client.postAccountsAccountIdDataSecurityPostureFindingsExport("test", newPostureFindingExportFilterRequest())
 
   test "POST /accounts/{account_id}/data-security/posture/findings/{storage_namespace_id}/instances/export":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.postAccountsAccountIdDataSecurityPostureFindingsStorageNamespaceIdInstancesExport("test", "test", newPostureApiFindingInstanceExportFilterRequest())
+    discard waitFor client.postAccountsAccountIdDataSecurityPostureFindingsStorageNamespaceIdInstancesExport("test", "test", newPostureFindingInstanceExportFilterRequest())
 
   test "POST /accounts/{account_id}/data-security/posture/remediations/jobs/export":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.postAccountsAccountIdDataSecurityPostureRemediationsJobsExport("test", newPostureApiRemediationJobsExportFilterRequest())
+    discard waitFor client.postAccountsAccountIdDataSecurityPostureRemediationsJobsExport("test", newPostureRemediationJobsExportFilterRequest())
 

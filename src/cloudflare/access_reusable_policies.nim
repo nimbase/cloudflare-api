@@ -77,3 +77,29 @@ proc deleteAccountsAccountIdAccessPoliciesPolicyId*(client: CloudflareClient,
     result = fromJson(body, types.AccessIdResponse4)
   else:
     raise newException(CloudflareClientError, body)
+
+proc getAccountsAccountIdAccessPoliciesPolicyIdUsage*(client: CloudflareClient,
+                                                      accountId: types.AccessIdentifier,
+                                                      policyId: types.AccessUuid2,
+                                                      page: int64 = 1,
+                                                      perPage: int64 = 100): Future[types.AccessUsageResponse] {.async.} =
+  ## Lists applications you can read in the policy owner's account that use this
+  ## policy.
+  ## For each other account using the policy, returns only the account tag and
+  ## application count.
+  ## Returns HTTP 403 if you have no read access to policies or no read access to
+  ## applications.
+  ## Pagination and `result_info` apply only to `apps`.
+  ## Local applications are sorted by `name` ascending, then `created_at` (oldest
+  ## first), then `uid` ascending.
+
+  var q = initOrderedTable[string, string]()
+  q["page"] = $page
+  q["per_page"] = $perPage
+  let res = await client.httpGET(fmt"/accounts/{accountId}/access/policies/{policyId}/usage", q)
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, types.AccessUsageResponse)
+  else:
+    raise newException(CloudflareClientError, body)

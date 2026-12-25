@@ -109,7 +109,7 @@ suite "devices endpoints":
   test "GET /accounts/{account_id}/devices/policy/exclude":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.getAccountsAccountIdDevicesPolicyExclude("test")
+    discard waitFor client.getAccountsAccountIdDevicesPolicyExclude("test", 1, 1)
 
   test "PUT /accounts/{account_id}/devices/policy/exclude":
     let client = initCloudflareClient("test-key")
@@ -124,7 +124,7 @@ suite "devices endpoints":
   test "GET /accounts/{account_id}/devices/policy/fallback_domains":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.getAccountsAccountIdDevicesPolicyFallbackDomains("test")
+    discard waitFor client.getAccountsAccountIdDevicesPolicyFallbackDomains("test", 1, 1)
 
   test "DELETE /accounts/{account_id}/devices/policy/fallback_domains":
     let client = initCloudflareClient("test-key")
@@ -134,7 +134,7 @@ suite "devices endpoints":
   test "GET /accounts/{account_id}/devices/policy/include":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.getAccountsAccountIdDevicesPolicyInclude("test")
+    discard waitFor client.getAccountsAccountIdDevicesPolicyInclude("test", 1, 1)
 
   test "PUT /accounts/{account_id}/devices/policy/include":
     let client = initCloudflareClient("test-key")
@@ -154,7 +154,7 @@ suite "devices endpoints":
   test "GET /accounts/{account_id}/devices/policy/{policy_id}/exclude":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.getAccountsAccountIdDevicesPolicyPolicyIdExclude("test", "test")
+    discard waitFor client.getAccountsAccountIdDevicesPolicyPolicyIdExclude("test", "test", 1, 1)
 
   test "PUT /accounts/{account_id}/devices/policy/{policy_id}/exclude":
     let client = initCloudflareClient("test-key")
@@ -169,7 +169,7 @@ suite "devices endpoints":
   test "GET /accounts/{account_id}/devices/policy/{policy_id}/fallback_domains":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.getAccountsAccountIdDevicesPolicyPolicyIdFallbackDomains("test", "test")
+    discard waitFor client.getAccountsAccountIdDevicesPolicyPolicyIdFallbackDomains("test", "test", 1, 1)
 
   test "DELETE /accounts/{account_id}/devices/policy/{policy_id}/fallback_domains":
     let client = initCloudflareClient("test-key")
@@ -179,7 +179,7 @@ suite "devices endpoints":
   test "GET /accounts/{account_id}/devices/policy/{policy_id}/include":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.getAccountsAccountIdDevicesPolicyPolicyIdInclude("test", "test")
+    discard waitFor client.getAccountsAccountIdDevicesPolicyPolicyIdInclude("test", "test", 1, 1)
 
   test "PUT /accounts/{account_id}/devices/policy/{policy_id}/include":
     let client = initCloudflareClient("test-key")

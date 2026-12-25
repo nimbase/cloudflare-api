@@ -12,6 +12,7 @@ type
   PostAccountsAccountIdMtlsCertificatesRequest = object
     ca: types.TlsCertificatesAndHostnamesCa
     certificates: types.TlsCertificatesAndHostnamesCertificates2
+    geo_key_policy: Option[types.TlsCertificatesAndHostnamesGeoKeyPolicy]
     name: Option[types.TlsCertificatesAndHostnamesName2]
     private_key: Option[types.TlsCertificatesAndHostnamesPrivateKey4]
 

@@ -11,21 +11,6 @@ import ./private/types
 type
   PostAccountsAccountIdMoveRequest = object
     destination_organization_id: string
-  PostAccountsAccountIdMoveResponse* = object
-    errors: seq[JsonNode]
-    messages: seq[types.OrganizationsV4Message]
-    result: types.OrganizationsMoveAccountResult
-    success: bool
-  GetAccountsAccountIdOrganizationsResponse* = object
-    errors: seq[JsonNode]
-    messages: seq[types.OrganizationsV4Message]
-    result: seq[types.OrganizationsOrganization]
-    success: bool
-  GetAccountsAccountIdProfileResponse* = object
-    errors: seq[JsonNode]
-    messages: seq[types.OrganizationsV4Message]
-    result: types.OrganizationsProfile
-    success: bool
   AccountDirectionOption* = enum
     directionAsc = "asc"
     directionDesc = "desc"
@@ -106,7 +91,7 @@ proc deleteAccountsAccountId*(client: CloudflareClient, accountId: string): Futu
     raise newException(CloudflareClientError, body)
 
 proc postAccountsAccountIdMove*(client: CloudflareClient, accountId: string,
-                                body: PostAccountsAccountIdMoveRequest): Future[PostAccountsAccountIdMoveResponse] {.async.} =
+                                body: PostAccountsAccountIdMoveRequest): Future[JsonNode] {.async.} =
   ## Move an account into a destination organization, either assigning a standalone
   ## account
   ## to an organization or moving it between organizations in the same hierarchy.
@@ -117,12 +102,12 @@ proc postAccountsAccountIdMove*(client: CloudflareClient, accountId: string,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, PostAccountsAccountIdMoveResponse)
+    result = fromJson(body, JsonNode)
   else:
     raise newException(CloudflareClientError, body)
 
 proc getAccountsAccountIdOrganizations*(client: CloudflareClient,
-                                        accountId: string): Future[GetAccountsAccountIdOrganizationsResponse] {.async.} =
+                                        accountId: string): Future[JsonNode] {.async.} =
   ## Retrieve a list of the organizations that "contain" this account or are
   ## managing it.
   ##
@@ -134,11 +119,11 @@ proc getAccountsAccountIdOrganizations*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, GetAccountsAccountIdOrganizationsResponse)
+    result = fromJson(body, JsonNode)
   else:
     raise newException(CloudflareClientError, body)
 
-proc getAccountsAccountIdProfile*(client: CloudflareClient, accountId: string): Future[GetAccountsAccountIdProfileResponse] {.async.} =
+proc getAccountsAccountIdProfile*(client: CloudflareClient, accountId: string): Future[JsonNode] {.async.} =
   ## Retrieves the business profile (name, email, phone, address, and external
   ## metadata)
   ## associated with this account's customer record. Profiles can be shared across
@@ -150,7 +135,7 @@ proc getAccountsAccountIdProfile*(client: CloudflareClient, accountId: string): 
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, GetAccountsAccountIdProfileResponse)
+    result = fromJson(body, JsonNode)
   else:
     raise newException(CloudflareClientError, body)
 

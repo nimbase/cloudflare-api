@@ -23,5 +23,5 @@ suite "load_balancer_healthcheck_events endpoints":
   test "GET /user/load_balancing_analytics/events":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.getUserLoadBalancingAnalyticsEvents("test", "test", true, "test", "test", "test", true)
+    discard waitFor client.getUserLoadBalancingAnalyticsEvents(1, 1, "test", "test", true, "test", "test", "test", true)
 

@@ -31,7 +31,7 @@ proc getAccountsAccountIdDataSecurityPostureContent*(client: CloudflareClient,
                                                      page: int64 = default(int64),
                                                      perPage: int64 = default(int64),
                                                      search: string = default(string),
-                                                     vendor: types.PostureApiVendorsEnum = default(types.PostureApiVendorsEnum)): Future[types.PostureApiPaginatedContentAssetList] {.async.} =
+                                                     vendor: types.PostureVendorsEnum = default(types.PostureVendorsEnum)): Future[types.PosturePaginatedContentAssetList] {.async.} =
   ## List DLP content findings
 
   var q = initOrderedTable[string, string]()
@@ -49,6 +49,6 @@ proc getAccountsAccountIdDataSecurityPostureContent*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.PostureApiPaginatedContentAssetList)
+    result = fromJson(body, types.PosturePaginatedContentAssetList)
   else:
     raise newException(CloudflareClientError, body)

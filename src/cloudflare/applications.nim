@@ -356,25 +356,3 @@ proc getAccountsAccountIdResourceLibraryApplicationsIdReferences*(client: Cloudf
     result = fromJson(body, types.AlexandriaApplicationReferencesResponse)
   else:
     raise newException(CloudflareClientError, body)
-
-proc putAccountsAccountIdResourceLibraryApplicationsIdTags*(client: CloudflareClient,
-                                                            accountId: string,
-                                                            id: types.AlexandriaApplicationId,
-                                                            body: types.AlexandriaSetApplicationTagsRequest): Future[types.AlexandriaApplicationTagsResponse] {.async.} =
-  ## Replace the account's tags on an application. The request holds the full tag
-  ## set: keys that are left out are removed, and an empty `tags` object removes
-  ## every tag. An empty value makes a key-only tag.
-  ## Any application available to the account can be tagged, including global
-  ## applications. Tags belong to the account, so other accounts do not see them.
-  ## Tagging an application needs the same permission as editing it. Tag-based rules
-  ## match tags exactly, by key and value, and are case-sensitive.
-  ## When two requests for the same application overlap, the one that finishes last
-  ## decides the tags, and the other may fail.
-
-  let res = await client.httpPUT(fmt"/accounts/{accountId}/resource-library/applications/{id}/tags", body)
-  let body = await res.body
-  case res.code
-  of Http200:
-    result = fromJson(body, types.AlexandriaApplicationTagsResponse)
-  else:
-    raise newException(CloudflareClientError, body)

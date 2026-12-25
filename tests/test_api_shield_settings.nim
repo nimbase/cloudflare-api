@@ -15,6 +15,10 @@ suite "api_shield_settings serialization":
     let obj = newApiShieldApiResponseCommonFailure()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.ApiShieldApiResponseCommonFailure)) == openjson.toJson(obj)
 
+  test "round-trips ApiShieldSessionIdentifierResponse":
+    let obj = newApiShieldSessionIdentifierResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.ApiShieldSessionIdentifierResponse)) == openjson.toJson(obj)
+
   test "round-trips ApiShieldConfigurationSingleResponse":
     let obj = newApiShieldConfigurationSingleResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.ApiShieldConfigurationSingleResponse)) == openjson.toJson(obj)
@@ -22,6 +26,10 @@ suite "api_shield_settings serialization":
   test "round-trips ApiShieldConfiguration":
     let obj = newApiShieldConfiguration()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.ApiShieldConfiguration)) == openjson.toJson(obj)
+
+  test "round-trips ApiShieldSessionIdentifierUpdate":
+    let obj = newApiShieldSessionIdentifierUpdate()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.ApiShieldSessionIdentifierUpdate)) == openjson.toJson(obj)
 
 suite "api_shield_settings endpoints":
   test "GET /zones/{zone_id}/api_gateway/configuration":
@@ -33,4 +41,19 @@ suite "api_shield_settings endpoints":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
     discard waitFor client.putZonesZoneIdApiGatewayConfiguration(newApiShieldConfiguration())
+
+  test "GET /zones/{zone_id}/session_identifier":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getZonesZoneIdSessionIdentifier()
+
+  test "PUT /zones/{zone_id}/session_identifier":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.putZonesZoneIdSessionIdentifier(newApiShieldSessionIdentifierUpdate())
+
+  test "DELETE /zones/{zone_id}/session_identifier":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.deleteZonesZoneIdSessionIdentifier()
 

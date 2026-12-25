@@ -182,10 +182,15 @@ proc patchAccountsAccountIdDevicesPolicy*(client: CloudflareClient,
     raise newException(CloudflareClientError, body)
 
 proc getAccountsAccountIdDevicesPolicyExclude*(client: CloudflareClient,
-                                               accountId: types.TeamsDevicesIdentifier): Future[types.TeamsDevicesSplitTunnelResponseCollection] {.async.} =
+                                               accountId: types.TeamsDevicesIdentifier,
+                                               page: int64 = default(int64),
+                                               perPage: int64 = default(int64)): Future[types.TeamsDevicesSplitTunnelResponseCollection] {.async.} =
   ## Fetches the list of routes excluded from the WARP client's tunnel.
 
-  let res = await client.httpGET(fmt"/accounts/{accountId}/devices/policy/exclude")
+  var q = initOrderedTable[string, string]()
+  q["page"] = $page
+  q["per_page"] = $perPage
+  let res = await client.httpGET(fmt"/accounts/{accountId}/devices/policy/exclude", q)
   let body = await res.body
   case res.code
   of Http200:
@@ -221,11 +226,16 @@ proc deleteAccountsAccountIdDevicesPolicyExclude*(client: CloudflareClient,
     raise newException(CloudflareClientError, body)
 
 proc getAccountsAccountIdDevicesPolicyFallbackDomains*(client: CloudflareClient,
-                                                       accountId: types.TeamsDevicesIdentifier): Future[types.TeamsDevicesFallbackDomainResponseCollection] {.async.} =
+                                                       accountId: types.TeamsDevicesIdentifier,
+                                                       page: int64 = default(int64),
+                                                       perPage: int64 = default(int64)): Future[types.TeamsDevicesFallbackDomainResponseCollection] {.async.} =
   ## Fetches a list of domains to bypass Gateway DNS resolution. These domains will
   ## use the specified local DNS resolver instead.
 
-  let res = await client.httpGET(fmt"/accounts/{accountId}/devices/policy/fallback_domains")
+  var q = initOrderedTable[string, string]()
+  q["page"] = $page
+  q["per_page"] = $perPage
+  let res = await client.httpGET(fmt"/accounts/{accountId}/devices/policy/fallback_domains", q)
   let body = await res.body
   case res.code
   of Http200:
@@ -263,10 +273,15 @@ proc deleteAccountsAccountIdDevicesPolicyFallbackDomains*(client: CloudflareClie
     raise newException(CloudflareClientError, body)
 
 proc getAccountsAccountIdDevicesPolicyInclude*(client: CloudflareClient,
-                                               accountId: types.TeamsDevicesIdentifier): Future[types.TeamsDevicesSplitTunnelIncludeResponseCollection] {.async.} =
+                                               accountId: types.TeamsDevicesIdentifier,
+                                               page: int64 = default(int64),
+                                               perPage: int64 = default(int64)): Future[types.TeamsDevicesSplitTunnelIncludeResponseCollection] {.async.} =
   ## Fetches the list of routes included in the WARP client's tunnel.
 
-  let res = await client.httpGET(fmt"/accounts/{accountId}/devices/policy/include")
+  var q = initOrderedTable[string, string]()
+  q["page"] = $page
+  q["per_page"] = $perPage
+  let res = await client.httpGET(fmt"/accounts/{accountId}/devices/policy/include", q)
   let body = await res.body
   case res.code
   of Http200:
@@ -329,11 +344,16 @@ proc patchAccountsAccountIdDevicesPolicyPolicyId*(client: CloudflareClient,
 
 proc getAccountsAccountIdDevicesPolicyPolicyIdExclude*(client: CloudflareClient,
                                                        policyId: types.TeamsDevicesSchemasUuid,
-                                                       accountId: types.TeamsDevicesIdentifier): Future[types.TeamsDevicesSplitTunnelResponseCollection] {.async.} =
+                                                       accountId: types.TeamsDevicesIdentifier,
+                                                       page: int64 = default(int64),
+                                                       perPage: int64 = default(int64)): Future[types.TeamsDevicesSplitTunnelResponseCollection] {.async.} =
   ## Fetches the list of routes excluded from the WARP client's tunnel for a specific
   ## device settings profile.
 
-  let res = await client.httpGET(fmt"/accounts/{accountId}/devices/policy/{policyId}/exclude")
+  var q = initOrderedTable[string, string]()
+  q["page"] = $page
+  q["per_page"] = $perPage
+  let res = await client.httpGET(fmt"/accounts/{accountId}/devices/policy/{policyId}/exclude", q)
   let body = await res.body
   case res.code
   of Http200:
@@ -374,12 +394,17 @@ proc deleteAccountsAccountIdDevicesPolicyPolicyIdExclude*(client: CloudflareClie
 
 proc getAccountsAccountIdDevicesPolicyPolicyIdFallbackDomains*(client: CloudflareClient,
                                                                policyId: types.TeamsDevicesSchemasUuid,
-                                                               accountId: types.TeamsDevicesIdentifier): Future[types.TeamsDevicesFallbackDomainResponseCollection] {.async.} =
+                                                               accountId: types.TeamsDevicesIdentifier,
+                                                               page: int64 = default(int64),
+                                                               perPage: int64 = default(int64)): Future[types.TeamsDevicesFallbackDomainResponseCollection] {.async.} =
   ## Fetches the list of domains to bypass Gateway DNS resolution from a specified
   ## device settings profile. These domains will use the specified local DNS resolver
   ## instead.
 
-  let res = await client.httpGET(fmt"/accounts/{accountId}/devices/policy/{policyId}/fallback_domains")
+  var q = initOrderedTable[string, string]()
+  q["page"] = $page
+  q["per_page"] = $perPage
+  let res = await client.httpGET(fmt"/accounts/{accountId}/devices/policy/{policyId}/fallback_domains", q)
   let body = await res.body
   case res.code
   of Http200:
@@ -421,11 +446,16 @@ proc deleteAccountsAccountIdDevicesPolicyPolicyIdFallbackDomains*(client: Cloudf
 
 proc getAccountsAccountIdDevicesPolicyPolicyIdInclude*(client: CloudflareClient,
                                                        policyId: types.TeamsDevicesSchemasUuid,
-                                                       accountId: types.TeamsDevicesIdentifier): Future[types.TeamsDevicesSplitTunnelIncludeResponseCollection] {.async.} =
+                                                       accountId: types.TeamsDevicesIdentifier,
+                                                       page: int64 = default(int64),
+                                                       perPage: int64 = default(int64)): Future[types.TeamsDevicesSplitTunnelIncludeResponseCollection] {.async.} =
   ## Fetches the list of routes included in the WARP client's tunnel for a specific
   ## device settings profile.
 
-  let res = await client.httpGET(fmt"/accounts/{accountId}/devices/policy/{policyId}/include")
+  var q = initOrderedTable[string, string]()
+  q["page"] = $page
+  q["per_page"] = $perPage
+  let res = await client.httpGET(fmt"/accounts/{accountId}/devices/policy/{policyId}/include", q)
   let body = await res.body
   case res.code
   of Http200:

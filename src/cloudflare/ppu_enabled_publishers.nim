@@ -23,9 +23,8 @@ proc getAccountsAccountIdPayPerUseEnabledPublishers*(client: CloudflareClient,
   ## is the earlier non-null boundary from the deal and the publisher lifecycle. A
   ## future expiration remains active and is exposed to the operator. After
   ## expiration, the license remains listed as expired for one calendar month before
-  ## it is omitted. Zone agreements are listed by the enabled domains endpoint
-  ## instead. Items are ordered alphabetically by publisher_name, ignoring case and
-  ## accents, then by publisher_id; a publisher renamed while you paginate can be
+  ## it is omitted. Items are ordered alphabetically by publisher_name, ignoring case
+  ## and accents, then by publisher_id; a publisher renamed while you paginate can be
   ## skipped or listed twice. The requesting account must be an active Pay Per Use
   ## operator.
 

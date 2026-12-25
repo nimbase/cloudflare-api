@@ -30,11 +30,12 @@ proc getAccountsAccountIdAnalyticsSql*(client: CloudflareClient,
 proc postAccountsAccountIdAnalyticsSql*(client: CloudflareClient,
                                         accountId: string,
                                         body: types.AnalyticsSqlSqlQueryRequest): Future[JsonNode] {.async.} =
-  ## Executes a SQL query scoped to the account in the path. An accountTag predicate
-  ## or JSON scope is not required. Explicit account scope must match the path
-  ## account. Any requested zones must belong to that account. Query parameters, time
-  ## ranges, output formats, authorization, and responses follow the legacy query
-  ## endpoint.
+  ## Executes a SQL query scoped to the account in the path. The account is taken
+  ## from the URL path, so no account scope is needed in the SQL or JSON body. During
+  ## the migration period, an explicitly supplied account scope is deprecated and
+  ## must match the path account. Any requested zones must belong to that account.
+  ## Query parameters, time ranges, output formats, authorization, and responses
+  ## follow the legacy query endpoint.
 
   let res = await client.httpPOST(fmt"/accounts/{accountId}/analytics/sql", body)
   let body = await res.body
@@ -52,9 +53,8 @@ proc getAccountsAccountIdAnalyticsSqlIntrospection*(client: CloudflareClient,
                                                     includeWae: bool = true,
                                                     includeLex: bool = true,
                                                     datasetName: string = default(string)): Future[types.AnalyticsSqlIntrospectionResponse] {.async.} =
-  ## Returns the dataset catalogue for the account in the path. The account_tag query
-  ## parameter is optional and must match the path account if supplied. Dataset and
-  ## column discovery options are identical to the legacy introspection endpoint.
+  ## Returns the dataset catalogue for the account in the path. Dataset and column
+  ## discovery options are identical to the legacy introspection endpoint.
 
   var q = initOrderedTable[string, string]()
   q["include_columns"] = $includeColumns
@@ -121,14 +121,16 @@ proc getAnalyticsSqlIntrospection*(client: CloudflareClient, accountTag: string,
   ## include them in an unfiltered listing, or `include_columns=false` to omit them
   ## for a named dataset. The caller must have Account Analytics Read permission on
   ## the account identified by `account_tag`. Dataset names, descriptions, and
-  ## columns are the same for every authorized account. When
-  ## `include_custom_attributes` or `include_attributes` is set, the response also
-  ## includes attribute names and types discovered from that account's own data,
-  ## which legitimately differs per caller. `attributes` is a replacement for
-  ## `custom_attributes` that will eventually be removed; until then, set either flag
-  ## independently to receive the corresponding field. `hidden` marks catalogue
-  ## entries a client should de-emphasise. It has no effect on access: hidden
-  ## datasets and columns are returned here and remain fully queryable.
+  ## columns are the same for every authorized account, except that datasets not
+  ## available in the region serving the account (its region pin or a cluster
+  ## cutover) are omitted. When `include_custom_attributes` or `include_attributes`
+  ## is set, the response also includes attribute names and types discovered from
+  ## that account's own data, which legitimately differs per caller. `attributes` is
+  ## a replacement for `custom_attributes` that will eventually be removed; until
+  ## then, set either flag independently to receive the corresponding field. `hidden`
+  ## marks catalogue entries a client should de-emphasise. It has no effect on
+  ## access: hidden datasets and columns are returned here and remain fully
+  ## queryable.
   ##
   ## The catalogue lists the datasets this deployment is able to describe, which is
   ## not a fixed list. Some datasets are described by the service that owns them and

@@ -11,6 +11,10 @@ import cloudflare
 import ./common
 
 suite "registrar_registration serialization":
+  test "round-trips RegistrarRegistrationContactsUpdateStatusResponseSingle":
+    let obj = newRegistrarRegistrationContactsUpdateStatusResponseSingle()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.RegistrarRegistrationContactsUpdateStatusResponseSingle)) == openjson.toJson(obj)
+
   test "round-trips RegistrarSandboxApiResponseCommonFailure":
     let obj = newRegistrarSandboxApiResponseCommonFailure()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.RegistrarSandboxApiResponseCommonFailure)) == openjson.toJson(obj)
@@ -18,6 +22,14 @@ suite "registrar_registration serialization":
   test "round-trips RegistrarSandboxRegistrationResponseSingle":
     let obj = newRegistrarSandboxRegistrationResponseSingle()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.RegistrarSandboxRegistrationResponseSingle)) == openjson.toJson(obj)
+
+  test "round-trips RegistrarSandboxRegistrationContactsUpdateStatusResponseSingle":
+    let obj = newRegistrarSandboxRegistrationContactsUpdateStatusResponseSingle()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.RegistrarSandboxRegistrationContactsUpdateStatusResponseSingle)) == openjson.toJson(obj)
+
+  test "round-trips RegistrarRegistrationContactsResponseSingle":
+    let obj = newRegistrarRegistrationContactsResponseSingle()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.RegistrarRegistrationContactsResponseSingle)) == openjson.toJson(obj)
 
   test "round-trips RegistrarRegistrationResponseSingle":
     let obj = newRegistrarRegistrationResponseSingle()
@@ -31,6 +43,10 @@ suite "registrar_registration serialization":
     let obj = newRegistrarRegistrationUpdateRequest()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.RegistrarRegistrationUpdateRequest)) == openjson.toJson(obj)
 
+  test "round-trips RegistrarSandboxRegistrationContactsResponseSingle":
+    let obj = newRegistrarSandboxRegistrationContactsResponseSingle()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.RegistrarSandboxRegistrationContactsResponseSingle)) == openjson.toJson(obj)
+
   test "round-trips RegistrarSandboxWorkflowStatusResponseSingle":
     let obj = newRegistrarSandboxWorkflowStatusResponseSingle()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.RegistrarSandboxWorkflowStatusResponseSingle)) == openjson.toJson(obj)
@@ -38,6 +54,14 @@ suite "registrar_registration serialization":
   test "round-trips RegistrarRegistrationResponseCollection":
     let obj = newRegistrarRegistrationResponseCollection()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.RegistrarRegistrationResponseCollection)) == openjson.toJson(obj)
+
+  test "round-trips RegistrarSandboxRegistrationContactsUpdateRequest":
+    let obj = newRegistrarSandboxRegistrationContactsUpdateRequest()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.RegistrarSandboxRegistrationContactsUpdateRequest)) == openjson.toJson(obj)
+
+  test "round-trips RegistrarRegistrationContactsUpdateRequest":
+    let obj = newRegistrarRegistrationContactsUpdateRequest()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.RegistrarRegistrationContactsUpdateRequest)) == openjson.toJson(obj)
 
   test "round-trips RegistrarSandboxRegistrationResponseCollection":
     let obj = newRegistrarSandboxRegistrationResponseCollection()
@@ -80,6 +104,26 @@ suite "registrar_registration endpoints":
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
     discard waitFor client.patchAccountsAccountIdRegistrarSandboxRegistrationsDomainName("test", "test", newRegistrarSandboxRegistrationUpdateRequest())
 
+  test "GET /accounts/{account_id}/registrar-sandbox/registrations/{domain_name}/contacts":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdRegistrarSandboxRegistrationsDomainNameContacts("test", "test")
+
+  test "PATCH /accounts/{account_id}/registrar-sandbox/registrations/{domain_name}/contacts":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.patchAccountsAccountIdRegistrarSandboxRegistrationsDomainNameContacts("test", "test", newRegistrarSandboxRegistrationContactsUpdateRequest())
+
+  test "POST /accounts/{account_id}/registrar-sandbox/registrations/{domain_name}/contacts/update-cancel":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.postAccountsAccountIdRegistrarSandboxRegistrationsDomainNameContactsUpdateCancel("test", "test")
+
+  test "GET /accounts/{account_id}/registrar-sandbox/registrations/{domain_name}/contacts/update-status":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdRegistrarSandboxRegistrationsDomainNameContactsUpdateStatus("test", "test")
+
   test "GET /accounts/{account_id}/registrar-sandbox/registrations/{domain_name}/registration-status":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
@@ -109,6 +153,26 @@ suite "registrar_registration endpoints":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
     discard waitFor client.patchAccountsAccountIdRegistrarRegistrationsDomainName("test", "test", newRegistrarRegistrationUpdateRequest())
+
+  test "GET /accounts/{account_id}/registrar/registrations/{domain_name}/contacts":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdRegistrarRegistrationsDomainNameContacts("test", "test")
+
+  test "PATCH /accounts/{account_id}/registrar/registrations/{domain_name}/contacts":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.patchAccountsAccountIdRegistrarRegistrationsDomainNameContacts("test", "test", newRegistrarRegistrationContactsUpdateRequest())
+
+  test "POST /accounts/{account_id}/registrar/registrations/{domain_name}/contacts/update-cancel":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.postAccountsAccountIdRegistrarRegistrationsDomainNameContactsUpdateCancel("test", "test")
+
+  test "GET /accounts/{account_id}/registrar/registrations/{domain_name}/contacts/update-status":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdRegistrarRegistrationsDomainNameContactsUpdateStatus("test", "test")
 
   test "GET /accounts/{account_id}/registrar/registrations/{domain_name}/registration-status":
     let client = initCloudflareClient("test-key")

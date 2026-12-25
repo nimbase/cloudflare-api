@@ -10,10 +10,19 @@ import ./private/types
 
 
 proc getAccountsAccountIdLoadBalancers*(client: CloudflareClient,
-                                        accountId: types.LoadBalancingComponentsSchemasIdentifier): Future[types.LoadBalancingLoadBalancerComponentsSchemasResponseCollection] {.async.} =
+                                        accountId: types.LoadBalancingComponentsSchemasIdentifier,
+                                        page: int64 = default(int64),
+                                        perPage: int64 = default(int64),
+                                        limit: int64 = default(int64),
+                                        offset: int64 = default(int64)): Future[types.LoadBalancingLoadBalancerComponentsSchemasResponseCollection] {.async.} =
   ## List configured account-scoped load balancers.
 
-  let res = await client.httpGET(fmt"/accounts/{accountId}/load_balancers")
+  var q = initOrderedTable[string, string]()
+  q["page"] = $page
+  q["per_page"] = $perPage
+  q["limit"] = $limit
+  q["offset"] = $offset
+  let res = await client.httpGET(fmt"/accounts/{accountId}/load_balancers", q)
   let body = await res.body
   case res.code
   of Http200:
@@ -100,10 +109,19 @@ proc patchAccountsAccountIdLoadBalancersLoadBalancerId*(client: CloudflareClient
 
 proc getAccountOrZoneAccountOrZoneIdLoadBalancers*(client: CloudflareClient,
                                                    accountOrZone: AccountOrZone,
-                                                   accountOrZoneId: types.LoadBalancingComponentsSchemasIdentifier): Future[types.LoadBalancingLoadBalancerComponentsSchemasResponseCollection] {.async.} =
+                                                   accountOrZoneId: types.LoadBalancingComponentsSchemasIdentifier,
+                                                   page: int64 = default(int64),
+                                                   perPage: int64 = default(int64),
+                                                   limit: int64 = default(int64),
+                                                   offset: int64 = default(int64)): Future[types.LoadBalancingLoadBalancerComponentsSchemasResponseCollection] {.async.} =
   ## List configured account or zone-scoped load balancers.
 
-  let res = await client.httpGET(fmt"/{accountOrZone}/{accountOrZoneId}/load_balancers")
+  var q = initOrderedTable[string, string]()
+  q["page"] = $page
+  q["per_page"] = $perPage
+  q["limit"] = $limit
+  q["offset"] = $offset
+  let res = await client.httpGET(fmt"/{accountOrZone}/{accountOrZoneId}/load_balancers", q)
   let body = await res.body
   case res.code
   of Http200:

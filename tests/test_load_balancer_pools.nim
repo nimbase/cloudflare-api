@@ -59,7 +59,7 @@ suite "load_balancer_pools endpoints":
   test "GET /user/load_balancers/pools":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.getUserLoadBalancersPools("test")
+    discard waitFor client.getUserLoadBalancersPools(1, 1, 1, 1, "test")
 
   test "GET /user/load_balancers/pools/{pool_id}":
     let client = initCloudflareClient("test-key")

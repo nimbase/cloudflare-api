@@ -39,7 +39,7 @@ suite "account_load_balancers endpoints":
   test "GET /accounts/{account_id}/load_balancers":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.getAccountsAccountIdLoadBalancers("test")
+    discard waitFor client.getAccountsAccountIdLoadBalancers("test", 1, 1, 1, 1)
 
   test "POST /accounts/{account_id}/load_balancers":
     let client = initCloudflareClient("test-key")

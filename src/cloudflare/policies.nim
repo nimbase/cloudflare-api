@@ -28,7 +28,7 @@ proc getAccountsAccountIdDataSecurityPosturePolicies*(client: CloudflareClient,
 
 proc postAccountsAccountIdDataSecurityPosturePolicies*(client: CloudflareClient,
                                                        accountId: string,
-                                                       body: types.PostureApiCreatePolicyRequest): Future[JsonNode] {.async.} =
+                                                       body: types.PostureCreatePolicyRequest): Future[JsonNode] {.async.} =
   ## Creates a new policy configuration that defines automated actions to be executed
   ## when security findings are detected. A policy can include multiple remediation
   ## and/or webhook actions that will be triggered automatically.
@@ -58,7 +58,7 @@ proc getAccountsAccountIdDataSecurityPosturePoliciesPolicyId*(client: Cloudflare
 proc putAccountsAccountIdDataSecurityPosturePoliciesPolicyId*(client: CloudflareClient,
                                                               accountId: string,
                                                               policyId: string,
-                                                              body: types.PostureApiUpdatePolicyRequest): Future[JsonNode] {.async.} =
+                                                              body: types.PostureUpdatePolicyRequest): Future[JsonNode] {.async.} =
   ## Updates an existing policy configuration and replaces its actions.
 
   let res = await client.httpPUT(fmt"/accounts/{accountId}/data-security/posture/policies/{policyId}", body)

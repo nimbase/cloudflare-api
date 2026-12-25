@@ -224,7 +224,7 @@ suite "threat_signals endpoints":
   test "GET /accounts/{account_id}/cloudforce-one/v2/threat-signals/indicators":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.getAccountsAccountIdCloudforceOneV2ThreatSignalsIndicators("test", "test", "test", "test", 1, "test", true, "test")
+    discard waitFor client.getAccountsAccountIdCloudforceOneV2ThreatSignalsIndicators("test", "test", "test", "test", "test", 1, "test", true, "test")
 
   test "GET /accounts/{account_id}/cloudforce-one/v2/threat-signals/search":
     let client = initCloudflareClient("test-key")

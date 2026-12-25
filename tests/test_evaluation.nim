@@ -48,7 +48,7 @@ suite "evaluation endpoints":
   test "POST /accounts/{account_id}/flagship/apps/{app_id}/ofrep/v1/evaluate/flags":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.postAccountsAccountIdFlagshipAppsAppIdOfrepV1EvaluateFlags("test", "test", newFlagshipOfrepEvaluationRequest())
+    discard waitFor client.postAccountsAccountIdFlagshipAppsAppIdOfrepV1EvaluateFlags("test", "test", "test", newFlagshipOfrepEvaluationRequest())
 
   test "POST /accounts/{account_id}/flagship/apps/{app_id}/ofrep/v1/evaluate/flags/{flag_key}":
     let client = initCloudflareClient("test-key")

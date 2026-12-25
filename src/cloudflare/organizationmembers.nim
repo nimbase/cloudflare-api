@@ -8,33 +8,6 @@ import std/[strformat, json]
 import ./private/metaclient
 import ./private/types
 
-type
-  GetOrganizationsOrganizationIdMembersResponse* = object
-    errors: seq[JsonNode]
-    messages: seq[types.OrganizationsV4Message]
-    result: seq[types.OrganizationsMember]
-    result_info: types.OrganizationsPageTokenResultInfo
-    success: bool
-  PostOrganizationsOrganizationIdMembersResponse* = object
-    errors: seq[JsonNode]
-    messages: seq[types.OrganizationsV4Message]
-    result: types.OrganizationsMember
-    success: bool
-  GetOrganizationsOrganizationIdMembersMemberIdResponse* = object
-    errors: seq[JsonNode]
-    messages: seq[types.OrganizationsV4Message]
-    result: types.OrganizationsMember
-    success: bool
-  DeleteOrganizationsOrganizationIdMembersMemberIdResponse* = object
-    errors: seq[JsonNode]
-    messages: seq[types.OrganizationsV4Message]
-    result: types.OrganizationsDeleteOrganizationMemberResult
-    success: bool
-  PostOrganizationsOrganizationIdMembersBatchCreateResponse* = object
-    errors: seq[JsonNode]
-    messages: seq[types.OrganizationsV4Message]
-    result: seq[types.OrganizationsMember]
-    success: bool
 
 proc getOrganizationsOrganizationIdMembers*(client: CloudflareClient,
                                             organizationId: types.OrganizationsOrganizationID,
@@ -44,7 +17,7 @@ proc getOrganizationsOrganizationIdMembers*(client: CloudflareClient,
                                             userEmailStartsWith: string = default(string),
                                             userEmailEndsWith: string = default(string),
                                             pageToken: string = default(string),
-                                            pageSize: int64 = default(int64)): Future[GetOrganizationsOrganizationIdMembersResponse] {.async.} =
+                                            pageSize: int64 = default(int64)): Future[JsonNode] {.async.} =
   ## List memberships for an Organization.
 
   var q = initOrderedTable[string, string]()
@@ -59,13 +32,13 @@ proc getOrganizationsOrganizationIdMembers*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, GetOrganizationsOrganizationIdMembersResponse)
+    result = fromJson(body, JsonNode)
   else:
     raise newException(CloudflareClientError, body)
 
 proc postOrganizationsOrganizationIdMembers*(client: CloudflareClient,
                                              organizationId: types.OrganizationsOrganizationID,
-                                             body: types.OrganizationsCreateMemberRequest): Future[PostOrganizationsOrganizationIdMembersResponse] {.async.} =
+                                             body: types.OrganizationsCreateMemberRequest): Future[JsonNode] {.async.} =
   ## Create a membership that grants access to a specific Organization.
   ##
   ## On HTTP 400, an error with code `1425` can include an optional `errors[].reason`
@@ -107,39 +80,57 @@ proc postOrganizationsOrganizationIdMembers*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, PostOrganizationsOrganizationIdMembersResponse)
+    result = fromJson(body, JsonNode)
   else:
     raise newException(CloudflareClientError, body)
 
 proc getOrganizationsOrganizationIdMembersMemberId*(client: CloudflareClient,
                                                     organizationId: types.OrganizationsOrganizationID,
-                                                    memberId: types.OrganizationsMemberID): Future[GetOrganizationsOrganizationIdMembersMemberIdResponse] {.async.} =
+                                                    memberId: types.OrganizationsMemberID): Future[JsonNode] {.async.} =
   ## Retrieve a single membership from an Organization.
 
   let res = await client.httpGET(fmt"/organizations/{organizationId}/members/{memberId}")
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, GetOrganizationsOrganizationIdMembersMemberIdResponse)
+    result = fromJson(body, JsonNode)
+  else:
+    raise newException(CloudflareClientError, body)
+
+proc putOrganizationsOrganizationIdMembersMemberId*(client: CloudflareClient,
+                                                    organizationId: types.OrganizationsOrganizationID,
+                                                    memberId: types.OrganizationsMemberID,
+                                                    body: types.OrganizationsUpdateMemberRequest): Future[JsonNode] {.async.} =
+  ## Replace an active organization member's policies.
+  ##
+  ## **Access Control:** Availability depends on the organization's capabilities.
+  ## Organization Roles must be available for the member, and actors cannot update
+  ## their own membership.
+
+  let res = await client.httpPUT(fmt"/organizations/{organizationId}/members/{memberId}", body)
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, JsonNode)
   else:
     raise newException(CloudflareClientError, body)
 
 proc deleteOrganizationsOrganizationIdMembersMemberId*(client: CloudflareClient,
                                                        organizationId: types.OrganizationsOrganizationID,
-                                                       memberId: types.OrganizationsMemberID): Future[DeleteOrganizationsOrganizationIdMembersMemberIdResponse] {.async.} =
+                                                       memberId: types.OrganizationsMemberID): Future[JsonNode] {.async.} =
   ## Delete a membership to a particular Organization.
 
   let res = await client.httpDELETE(fmt"/organizations/{organizationId}/members/{memberId}")
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, DeleteOrganizationsOrganizationIdMembersMemberIdResponse)
+    result = fromJson(body, JsonNode)
   else:
     raise newException(CloudflareClientError, body)
 
 proc postOrganizationsOrganizationIdMembersBatchCreate*(client: CloudflareClient,
                                                         organizationId: types.OrganizationsOrganizationID,
-                                                        body: types.OrganizationsBatchCreateMembersRequest): Future[PostOrganizationsOrganizationIdMembersBatchCreateResponse] {.async.} =
+                                                        body: types.OrganizationsBatchCreateMembersRequest): Future[JsonNode] {.async.} =
   ## Create multiple memberships in one organization.
   ##
   ## On HTTP 400, an error with code `1425` can include an optional `errors[].reason`
@@ -195,6 +186,6 @@ proc postOrganizationsOrganizationIdMembersBatchCreate*(client: CloudflareClient
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, PostOrganizationsOrganizationIdMembersBatchCreateResponse)
+    result = fromJson(body, JsonNode)
   else:
     raise newException(CloudflareClientError, body)

@@ -4,16 +4,18 @@
 # Nimbase CLI https://github.com/nimbase/nimbase
 #
 # License: MIT
-import std/[strformat, options]
+import std/[strformat, options, json]
 import ./private/metaclient
 import ./private/types
 
 type
   PostAccountsAccountIdAlertingV3DestinationsWebhooksRequest = object
+    headers: Option[JsonNode]
     name: types.AaaComponentsSchemasName
     secret: Option[types.AaaSecret]
     url: types.AaaUrl
   PutAccountsAccountIdAlertingV3DestinationsWebhooksWebhookIdRequest = object
+    headers: Option[JsonNode]
     name: types.AaaComponentsSchemasName
 
 proc getAccountsAccountIdAlertingV3DestinationsWebhooks*(client: CloudflareClient,
@@ -58,8 +60,9 @@ proc putAccountsAccountIdAlertingV3DestinationsWebhooksWebhookId*(client: Cloudf
                                                                   webhookId: types.AaaWebhookId,
                                                                   accountId: types.AaaAccountId,
                                                                   body: PutAccountsAccountIdAlertingV3DestinationsWebhooksWebhookIdRequest): Future[types.AaaIdResponse] {.async.} =
-  ## Update a webhook destination. Only `name` can be updated. `url` and `secret` are
-  ## immutable; to change them, delete the webhook and create a new one.
+  ## Update a webhook destination. Only `name` and `headers` can be updated. `url`
+  ## and `secret` are immutable; to change them, delete the webhook and create a new
+  ## one.
 
   let res = await client.httpPUT(fmt"/accounts/{accountId}/alerting/v3/destinations/webhooks/{webhookId}", body)
   let body = await res.body

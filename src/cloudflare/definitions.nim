@@ -11,12 +11,16 @@ import ./private/types
 
 proc getAccountsAccountIdFlagshipAppsAppIdDefinitions*(client: CloudflareClient,
                                                        accountId: string,
-                                                       appId: string): Future[types.FlagshipFlagDefinitions] {.async.} =
+                                                       appId: string,
+                                                       flagConfigEtag: string = default(string)): Future[types.FlagshipFlagDefinitions] {.async.} =
   ## Returns an app's evaluation-only flag definitions for SDKs that evaluate
   ## locally. Send the returned `ETag` in `If-None-Match` to avoid downloading
-  ## unchanged definitions.
+  ## unchanged definitions. After a stream notification, pass its version as
+  ## `flagConfigEtag` to refetch even if `If-None-Match` matches.
 
-  let res = await client.httpGET(fmt"/accounts/{accountId}/flagship/apps/{appId}/definitions")
+  var q = initOrderedTable[string, string]()
+  q["flagConfigEtag"] = $flagConfigEtag
+  let res = await client.httpGET(fmt"/accounts/{accountId}/flagship/apps/{appId}/definitions", q)
   let body = await res.body
   case res.code
   of Http200:

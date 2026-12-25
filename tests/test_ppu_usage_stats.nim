@@ -11,10 +11,6 @@ import cloudflare
 import ./common
 
 suite "ppu_usage_stats serialization":
-  test "round-trips PayPerCrawlPPUUsageStatsResponse":
-    let obj = newPayPerCrawlPPUUsageStatsResponse()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PayPerCrawlPPUUsageStatsResponse)) == openjson.toJson(obj)
-
   test "round-trips PayPerCrawlPPUPublisherUsageStatsResponse":
     let obj = newPayPerCrawlPPUPublisherUsageStatsResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PayPerCrawlPPUPublisherUsageStatsResponse)) == openjson.toJson(obj)
@@ -37,14 +33,4 @@ suite "ppu_usage_stats endpoints":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
     discard waitFor client.getAccountsAccountIdPayPerUsePublisherUsageStats("test", "test", "test", "test", 1, 1)
-
-  test "GET /accounts/{account_id}/pay-per-use/usage-stats":
-    let client = initCloudflareClient("test-key")
-    client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.getAccountsAccountIdPayPerUseUsageStats("test", "test", "test", 1, 1)
-
-  test "GET /zones/{zone_id}/pay-per-use/usage-stats":
-    let client = initCloudflareClient("test-key")
-    client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.getZonesZoneIdPayPerUseUsageStats("test", "test", "test", 1, 1)
 

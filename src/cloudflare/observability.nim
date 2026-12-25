@@ -9,6 +9,42 @@ import ./private/metaclient
 import ./private/types
 
 type
+  GetAccountsAccountIdObservabilityConfigResponse* = object
+    errors: seq[JsonNode]
+    messages: seq[JsonNode]
+    result: JsonNode
+    success: bool
+  GetAccountsAccountIdObservabilityConfigDatasetsDatasetResponse* = object
+    errors: seq[JsonNode]
+    messages: seq[JsonNode]
+    result: JsonNode
+    success: bool
+  PutAccountsAccountIdObservabilityConfigDatasetsDatasetRequest = object
+    config: Option[JsonNode]
+    enabled: bool
+    head_sampling_rate: Option[float64]
+    overrides: Option[seq[JsonNode]]
+    send_to: seq[JsonNode]
+  PutAccountsAccountIdObservabilityConfigDatasetsDatasetResponse* = object
+    errors: seq[JsonNode]
+    messages: seq[JsonNode]
+    result: JsonNode
+    success: bool
+  DeleteAccountsAccountIdObservabilityConfigDatasetsDatasetResponse* = object
+    errors: seq[JsonNode]
+    messages: seq[JsonNode]
+    result: JsonNode
+    success: bool
+  GetAccountsAccountIdObservabilityConfigEffectiveResponse* = object
+    errors: seq[JsonNode]
+    messages: seq[JsonNode]
+    result: JsonNode
+    success: bool
+  GetAccountsAccountIdObservabilityDatasetsResponse* = object
+    errors: seq[JsonNode]
+    messages: seq[JsonNode]
+    result: JsonNode
+    success: bool
   GetAccountsAccountIdObservabilityUsageLimitResponse* = object
     errors: seq[JsonNode]
     messages: seq[JsonNode]
@@ -53,6 +89,91 @@ type
     messages: seq[JsonNode]
     result: JsonNode
     success: bool
+
+proc getAccountsAccountIdObservabilityConfig*(client: CloudflareClient,
+                                              accountId: types.WorkersObservabilityIdentifier): Future[GetAccountsAccountIdObservabilityConfigResponse] {.async.} =
+  ## Get every dataset's observability config.
+
+  let res = await client.httpGET(fmt"/accounts/{accountId}/observability/config")
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, GetAccountsAccountIdObservabilityConfigResponse)
+  else:
+    raise newException(CloudflareClientError, body)
+
+proc getAccountsAccountIdObservabilityConfigDatasetsDataset*(client: CloudflareClient,
+                                                             accountId: types.WorkersObservabilityIdentifier,
+                                                             dataset: string): Future[GetAccountsAccountIdObservabilityConfigDatasetsDatasetResponse] {.async.} =
+  ## Get one dataset's observability config.
+
+  let res = await client.httpGET(fmt"/accounts/{accountId}/observability/config/datasets/{dataset}")
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, GetAccountsAccountIdObservabilityConfigDatasetsDatasetResponse)
+  else:
+    raise newException(CloudflareClientError, body)
+
+proc putAccountsAccountIdObservabilityConfigDatasetsDataset*(client: CloudflareClient,
+                                                             accountId: types.WorkersObservabilityIdentifier,
+                                                             dataset: string,
+                                                             body: PutAccountsAccountIdObservabilityConfigDatasetsDatasetRequest): Future[PutAccountsAccountIdObservabilityConfigDatasetsDatasetResponse] {.async.} =
+  ## Create or replace one dataset's observability config.
+
+  let res = await client.httpPUT(fmt"/accounts/{accountId}/observability/config/datasets/{dataset}", body)
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, PutAccountsAccountIdObservabilityConfigDatasetsDatasetResponse)
+  else:
+    raise newException(CloudflareClientError, body)
+
+proc deleteAccountsAccountIdObservabilityConfigDatasetsDataset*(client: CloudflareClient,
+                                                                accountId: types.WorkersObservabilityIdentifier,
+                                                                dataset: string): Future[DeleteAccountsAccountIdObservabilityConfigDatasetsDatasetResponse] {.async.} =
+  ## Remove one dataset's observability config, which turns it off for every
+  ## resource.
+
+  let res = await client.httpDELETE(fmt"/accounts/{accountId}/observability/config/datasets/{dataset}")
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, DeleteAccountsAccountIdObservabilityConfigDatasetsDatasetResponse)
+  else:
+    raise newException(CloudflareClientError, body)
+
+proc getAccountsAccountIdObservabilityConfigEffective*(client: CloudflareClient,
+                                                       accountId: types.WorkersObservabilityIdentifier,
+                                                       dataset: string,
+                                                       resource: string,
+                                                       tag: JsonNode = default(JsonNode)): Future[GetAccountsAccountIdObservabilityConfigEffectiveResponse] {.async.} =
+  ## Resolve the config that applies to one resource, with where each value came
+  ## from.
+
+  var q = initOrderedTable[string, string]()
+  q["dataset"] = $dataset
+  q["resource"] = $resource
+  q["tag"] = $tag
+  let res = await client.httpGET(fmt"/accounts/{accountId}/observability/config/effective", q)
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, GetAccountsAccountIdObservabilityConfigEffectiveResponse)
+  else:
+    raise newException(CloudflareClientError, body)
+
+proc getAccountsAccountIdObservabilityDatasets*(client: CloudflareClient,
+                                                accountId: types.WorkersObservabilityIdentifier): Future[GetAccountsAccountIdObservabilityDatasetsResponse] {.async.} =
+  ## List the datasets an account can configure, with each dataset's config defaults.
+
+  let res = await client.httpGET(fmt"/accounts/{accountId}/observability/datasets")
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, GetAccountsAccountIdObservabilityDatasetsResponse)
+  else:
+    raise newException(CloudflareClientError, body)
 
 proc getAccountsAccountIdObservabilityUsageLimit*(client: CloudflareClient,
                                                   accountId: types.WorkersObservabilityIdentifier): Future[GetAccountsAccountIdObservabilityUsageLimitResponse] {.async.} =

@@ -4,7 +4,7 @@
 # Nimbase CLI https://github.com/nimbase/nimbase
 #
 # License: MIT
-import std/[strformat, json]
+import std/[strformat, options, json]
 import ./private/metaclient
 
 type
@@ -18,7 +18,8 @@ type
     result: JsonNode
     success: bool
   PutAccountsAccountIdAiGatewayGatewaysGatewayIdProviderConfigsIdRequest = object
-    secret: string
+    aws_role: Option[JsonNode]
+    secret: Option[string]
   PutAccountsAccountIdAiGatewayGatewaysGatewayIdProviderConfigsIdResponse* = object
     result: JsonNode
     success: bool
@@ -85,8 +86,8 @@ proc putAccountsAccountIdAiGatewayGatewaysGatewayIdProviderConfigsId*(client: Cl
                                                                       gatewayId: string,
                                                                       id: string,
                                                                       body: PutAccountsAccountIdAiGatewayGatewaysGatewayIdProviderConfigsIdRequest): Future[PutAccountsAccountIdAiGatewayGatewaysGatewayIdProviderConfigsIdResponse] {.async.} =
-  ## Replaces the stored API key of a provider key configuration. Only the key can
-  ## change.
+  ## Replaces the stored API key of a provider key configuration, or changes the
+  ## identity settings of one that holds an IAM role. Nothing else can change.
 
   let res = await client.httpPUT(fmt"/accounts/{accountId}/ai-gateway/gateways/{gatewayId}/provider_configs/{id}", body)
   let body = await res.body

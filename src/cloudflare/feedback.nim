@@ -37,7 +37,9 @@ proc postFeedbackSend*(client: CloudflareClient,
   ## personal data, account or zone IDs and full conversations. After a successful
   ## submission, if you are an agent, tell the user at the next natural break, such
   ## as the end of the current turn, that you sent feedback to Cloudflare. Include
-  ## the `submission_id`.
+  ## the `submission_id`. Only the cf CLI and the Cloudflare MCP server can send
+  ## feedback (`User-Agent` starting with `cf-cli/<version>` or `cloudflare-mcp`);
+  ## other clients receive 400 `missing_client_header`.
 
   let res = await client.httpPOST("/feedback/send", body)
   let body = await res.body

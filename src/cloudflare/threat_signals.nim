@@ -657,6 +657,7 @@ proc getAccountsAccountIdCloudforceOneV2ThreatSignalsIndicators*(client: Cloudfl
                                                                  accountId: string,
                                                                  feedId: string = default(string),
                                                                  articleId: string = default(string),
+                                                                 value: string = default(string),
                                                                  search: string = default(string),
                                                                  perPage: int64 = 20,
                                                                  sort: string = "id",
@@ -668,6 +669,7 @@ proc getAccountsAccountIdCloudforceOneV2ThreatSignalsIndicators*(client: Cloudfl
   var q = initOrderedTable[string, string]()
   q["feed_id"] = $feedId
   q["article_id"] = $articleId
+  q["value"] = $value
   q["search"] = $search
   q["per_page"] = $perPage
   q["sort"] = $sort

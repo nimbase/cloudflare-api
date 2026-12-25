@@ -15,6 +15,10 @@ suite "mtls_certificate_management serialization":
     let obj = newTlsCertificatesAndHostnamesCertificateResponseSinglePost()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.TlsCertificatesAndHostnamesCertificateResponseSinglePost)) == openjson.toJson(obj)
 
+  test "round-trips TlsCertificatesAndHostnamesGeoKeyPolicy":
+    let obj = newTlsCertificatesAndHostnamesGeoKeyPolicy()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.TlsCertificatesAndHostnamesGeoKeyPolicy)) == openjson.toJson(obj)
+
   test "round-trips TlsCertificatesAndHostnamesCertificateResponseCollection5":
     let obj = newTlsCertificatesAndHostnamesCertificateResponseCollection5()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.TlsCertificatesAndHostnamesCertificateResponseCollection5)) == openjson.toJson(obj)

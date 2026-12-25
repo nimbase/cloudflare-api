@@ -14,6 +14,7 @@ type
   PostAccountsAccountIdAccessAiControlsMcpServersRequest = object
     auth_credentials: Option[string]
     auth_type: string
+    automatic_xaa_enabled: Option[bool]
     client_secret: Option[string]
     description: Option[string]
     hostname: string
@@ -23,6 +24,7 @@ type
     secure_web_gateway: Option[bool]
     updated_prompts: Option[seq[JsonNode]]
     updated_tools: Option[seq[JsonNode]]
+    xaa_mode: Option[string]
   PostAccountsAccountIdAccessAiControlsMcpServersResponse* = object
     result: JsonNode
     success: bool
@@ -31,6 +33,7 @@ type
     success: bool
   PutAccountsAccountIdAccessAiControlsMcpServersIdRequest = object
     auth_credentials: Option[string]
+    automatic_xaa_enabled: Option[bool]
     client_secret: Option[string]
     description: Option[string]
     is_shared_oauth_callback_enabled: Option[bool]
@@ -38,6 +41,7 @@ type
     secure_web_gateway: Option[bool]
     updated_prompts: Option[seq[JsonNode]]
     updated_tools: Option[seq[JsonNode]]
+    xaa_mode: Option[string]
   PutAccountsAccountIdAccessAiControlsMcpServersIdResponse* = object
     result: JsonNode
     success: bool

@@ -65,7 +65,9 @@ proc deleteAccountsAccountIdAddressingPrefixesPrefixIdBindingsBindingId*(client:
                                                                          accountId: types.AddressingAccountIdentifier,
                                                                          prefixId: types.AddressingPrefixIdentifier,
                                                                          bindingId: types.AddressingServiceBindingIdentifier): Future[types.AddressingApiResponseCommon] {.async.} =
-  ## Delete a Service Binding
+  ## Delete an eligible CDN or Spectrum service binding. Some legacy bindings cannot
+  ## be deleted through
+  ## this endpoint. Contact Cloudflare Support to request manual deletion.
 
   let res = await client.httpDELETE(fmt"/accounts/{accountId}/addressing/prefixes/{prefixId}/bindings/{bindingId}")
   let body = await res.body

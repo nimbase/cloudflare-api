@@ -11,37 +11,37 @@ import cloudflare
 import ./common
 
 suite "policies serialization":
-  test "round-trips PostureApiPolicyResponse":
-    let obj = newPostureApiPolicyResponse()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiPolicyResponse)) == openjson.toJson(obj)
+  test "round-trips PosturePolicyLogResponse":
+    let obj = newPosturePolicyLogResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PosturePolicyLogResponse)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiDeletePolicyResponse":
-    let obj = newPostureApiDeletePolicyResponse()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiDeletePolicyResponse)) == openjson.toJson(obj)
+  test "round-trips PostureApiResponseCommon":
+    let obj = newPostureApiResponseCommon()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiResponseCommon)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiUpdatePolicyRequest":
-    let obj = newPostureApiUpdatePolicyRequest()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiUpdatePolicyRequest)) == openjson.toJson(obj)
+  test "round-trips PosturePolicyResponse":
+    let obj = newPosturePolicyResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PosturePolicyResponse)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiCreatePolicyRequest":
-    let obj = newPostureApiCreatePolicyRequest()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiCreatePolicyRequest)) == openjson.toJson(obj)
+  test "round-trips PostureErrorResponse":
+    let obj = newPostureErrorResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureErrorResponse)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiApiResponseCollection":
-    let obj = newPostureApiApiResponseCollection()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiApiResponseCollection)) == openjson.toJson(obj)
+  test "round-trips PostureApiResponseCollection":
+    let obj = newPostureApiResponseCollection()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiResponseCollection)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiPolicyLogResponse":
-    let obj = newPostureApiPolicyLogResponse()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiPolicyLogResponse)) == openjson.toJson(obj)
+  test "round-trips PostureUpdatePolicyRequest":
+    let obj = newPostureUpdatePolicyRequest()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureUpdatePolicyRequest)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiApiResponseCommon":
-    let obj = newPostureApiApiResponseCommon()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiApiResponseCommon)) == openjson.toJson(obj)
+  test "round-trips PostureDeletePolicyResponse":
+    let obj = newPostureDeletePolicyResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureDeletePolicyResponse)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiErrorResponse":
-    let obj = newPostureApiErrorResponse()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiErrorResponse)) == openjson.toJson(obj)
+  test "round-trips PostureCreatePolicyRequest":
+    let obj = newPostureCreatePolicyRequest()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureCreatePolicyRequest)) == openjson.toJson(obj)
 
 suite "policies endpoints":
   test "GET /accounts/{account_id}/data-security/posture/policies":
@@ -52,7 +52,7 @@ suite "policies endpoints":
   test "POST /accounts/{account_id}/data-security/posture/policies":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.postAccountsAccountIdDataSecurityPosturePolicies("test", newPostureApiCreatePolicyRequest())
+    discard waitFor client.postAccountsAccountIdDataSecurityPosturePolicies("test", newPostureCreatePolicyRequest())
 
   test "GET /accounts/{account_id}/data-security/posture/policies/{policy_id}":
     let client = initCloudflareClient("test-key")
@@ -62,7 +62,7 @@ suite "policies endpoints":
   test "PUT /accounts/{account_id}/data-security/posture/policies/{policy_id}":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.putAccountsAccountIdDataSecurityPosturePoliciesPolicyId("test", "test", newPostureApiUpdatePolicyRequest())
+    discard waitFor client.putAccountsAccountIdDataSecurityPosturePoliciesPolicyId("test", "test", newPostureUpdatePolicyRequest())
 
   test "DELETE /accounts/{account_id}/data-security/posture/policies/{policy_id}":
     let client = initCloudflareClient("test-key")

@@ -10,10 +10,15 @@ import ./private/types
 
 
 proc getAccountsAccountIdGatewayCertificates*(client: CloudflareClient,
-                                              accountId: types.ZeroTrustGatewayIdentifier2): Future[types.ZeroTrustGatewayResponseCollection] {.async.} =
+                                              accountId: types.ZeroTrustGatewayIdentifier2,
+                                              keyType: types.ZeroTrustGatewayKeyType = default(types.ZeroTrustGatewayKeyType),
+                                              keyTypeNe: types.ZeroTrustGatewayKeyType = default(types.ZeroTrustGatewayKeyType)): Future[types.ZeroTrustGatewayResponseCollection] {.async.} =
   ## List all Zero Trust certificates for an account.
 
-  let res = await client.httpGET(fmt"/accounts/{accountId}/gateway/certificates")
+  var q = initOrderedTable[string, string]()
+  q["key_type"] = $keyType
+  q["key_type_ne"] = $keyTypeNe
+  let res = await client.httpGET(fmt"/accounts/{accountId}/gateway/certificates", q)
   let body = await res.body
   case res.code
   of Http200:

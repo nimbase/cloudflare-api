@@ -31,11 +31,11 @@ proc getAccountsAccountIdDataSecurityPostureRemediationsJobs*(client: Cloudflare
                                                               search: string = default(string),
                                                               minUpdatedAt: string = default(string),
                                                               maxUpdatedAt: string = default(string),
-                                                              status: types.PostureApiRemediationJobStatusEnum = default(types.PostureApiRemediationJobStatusEnum),
+                                                              status: types.PostureRemediationJobStatusEnum = default(types.PostureRemediationJobStatusEnum),
                                                               triggeredByActor: seq[string] = @[],
                                                               integrationId: string = default(string),
                                                               order: RemediationOrderOption = orderCreatedAt,
-                                                              direction: RemediationDirectionOption = directionAsc): Future[types.PostureApiPaginatedRemediationJobList] {.async.} =
+                                                              direction: RemediationDirectionOption = directionAsc): Future[types.PosturePaginatedRemediationJobList] {.async.} =
   ## List all remediation jobs tied to a specific Cloudflare Account. Note that
   ## `cursor` and `page` are mutually exclusive.
 
@@ -55,19 +55,19 @@ proc getAccountsAccountIdDataSecurityPostureRemediationsJobs*(client: Cloudflare
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.PostureApiPaginatedRemediationJobList)
+    result = fromJson(body, types.PosturePaginatedRemediationJobList)
   else:
     raise newException(CloudflareClientError, body)
 
 proc postAccountsAccountIdDataSecurityPostureRemediationsJobs*(client: CloudflareClient,
                                                                accountId: string,
-                                                               body: types.PostureApiRemediationJobsCreateRequest): Future[types.PostureApiCreateRemediationJobResponse] {.async.} =
+                                                               body: types.PostureRemediationJobsCreateRequest): Future[types.PostureCreateRemediationJobResponse] {.async.} =
   ## Create one or more remediation jobs tied to a specific Cloudflare Account.
 
   let res = await client.httpPOST(fmt"/accounts/{accountId}/data-security/posture/remediations/jobs", body)
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.PostureApiCreateRemediationJobResponse)
+    result = fromJson(body, types.PostureCreateRemediationJobResponse)
   else:
     raise newException(CloudflareClientError, body)

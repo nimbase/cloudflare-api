@@ -15,6 +15,30 @@ suite "observability serialization":
     let obj = newWorkersObservabilityUsageLimit()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.WorkersObservabilityUsageLimit)) == openjson.toJson(obj)
 
+  test "round-trips GetAccountsAccountIdObservabilityConfigResponse":
+    let obj = cloudflare.GetAccountsAccountIdObservabilityConfigResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.GetAccountsAccountIdObservabilityConfigResponse)) == openjson.toJson(obj)
+
+  test "round-trips GetAccountsAccountIdObservabilityConfigDatasetsDatasetResponse":
+    let obj = cloudflare.GetAccountsAccountIdObservabilityConfigDatasetsDatasetResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.GetAccountsAccountIdObservabilityConfigDatasetsDatasetResponse)) == openjson.toJson(obj)
+
+  test "round-trips PutAccountsAccountIdObservabilityConfigDatasetsDatasetResponse":
+    let obj = cloudflare.PutAccountsAccountIdObservabilityConfigDatasetsDatasetResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PutAccountsAccountIdObservabilityConfigDatasetsDatasetResponse)) == openjson.toJson(obj)
+
+  test "round-trips DeleteAccountsAccountIdObservabilityConfigDatasetsDatasetResponse":
+    let obj = cloudflare.DeleteAccountsAccountIdObservabilityConfigDatasetsDatasetResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.DeleteAccountsAccountIdObservabilityConfigDatasetsDatasetResponse)) == openjson.toJson(obj)
+
+  test "round-trips GetAccountsAccountIdObservabilityConfigEffectiveResponse":
+    let obj = cloudflare.GetAccountsAccountIdObservabilityConfigEffectiveResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.GetAccountsAccountIdObservabilityConfigEffectiveResponse)) == openjson.toJson(obj)
+
+  test "round-trips GetAccountsAccountIdObservabilityDatasetsResponse":
+    let obj = cloudflare.GetAccountsAccountIdObservabilityDatasetsResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.GetAccountsAccountIdObservabilityDatasetsResponse)) == openjson.toJson(obj)
+
   test "round-trips GetAccountsAccountIdObservabilityUsageLimitResponse":
     let obj = cloudflare.GetAccountsAccountIdObservabilityUsageLimitResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.GetAccountsAccountIdObservabilityUsageLimitResponse)) == openjson.toJson(obj)
@@ -44,6 +68,31 @@ suite "observability serialization":
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PatchZonesZoneIdObservabilityTracingSettingsResponse)) == openjson.toJson(obj)
 
 suite "observability endpoints":
+  test "GET /accounts/{account_id}/observability/config":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdObservabilityConfig("test")
+
+  test "GET /accounts/{account_id}/observability/config/datasets/{dataset}":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdObservabilityConfigDatasetsDataset("test", "test")
+
+  test "DELETE /accounts/{account_id}/observability/config/datasets/{dataset}":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.deleteAccountsAccountIdObservabilityConfigDatasetsDataset("test", "test")
+
+  test "GET /accounts/{account_id}/observability/config/effective":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdObservabilityConfigEffective("test", "test", "test", openjson.newJObject())
+
+  test "GET /accounts/{account_id}/observability/datasets":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdObservabilityDatasets("test")
+
   test "GET /accounts/{account_id}/observability/usage/limit":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())

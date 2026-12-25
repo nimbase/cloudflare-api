@@ -66,10 +66,18 @@ type
     origins: Option[types.LoadBalancingOrigins]
 
 proc getUserLoadBalancersPools*(client: CloudflareClient,
+                                page: int64 = default(int64),
+                                perPage: int64 = default(int64),
+                                limit: int64 = default(int64),
+                                offset: int64 = default(int64),
                                 monitor: string = default(string)): Future[types.LoadBalancingSchemasResponseCollection] {.async.} =
   ## List configured pools.
 
   var q = initOrderedTable[string, string]()
+  q["page"] = $page
+  q["per_page"] = $perPage
+  q["limit"] = $limit
+  q["offset"] = $offset
   q["monitor"] = $monitor
   let res = await client.httpGET("/user/load_balancers/pools", q)
   let body = await res.body
@@ -92,13 +100,22 @@ proc postUserLoadBalancersPools*(client: CloudflareClient,
     raise newException(CloudflareClientError, body)
 
 proc patchUserLoadBalancersPools*(client: CloudflareClient,
+                                  page: int64 = default(int64),
+                                  perPage: int64 = default(int64),
+                                  limit: int64 = default(int64),
+                                  offset: int64 = default(int64),
                                   body: PatchUserLoadBalancersPoolsRequest): Future[types.LoadBalancingSchemasResponseCollection] {.async.} =
   ## Apply changes to a number of existing pools, overwriting the supplied
   ## properties. Pools are ordered by ascending `name`. Returns the list of affected
   ## pools. Supports the standard pagination query parameters, either
   ## `limit`/`offset` or `per_page`/`page`.
 
-  let res = await client.httpPATCH("/user/load_balancers/pools", body)
+  var q = initOrderedTable[string, string]()
+  q["page"] = $page
+  q["per_page"] = $perPage
+  q["limit"] = $limit
+  q["offset"] = $offset
+  let res = await client.httpPATCH("/user/load_balancers/pools", q)
   let body = await res.body
   case res.code
   of Http200:

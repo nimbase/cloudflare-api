@@ -11,13 +11,13 @@ import cloudflare
 import ./common
 
 suite "content serialization":
-  test "round-trips PostureApiPaginatedContentAssetList":
-    let obj = newPostureApiPaginatedContentAssetList()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiPaginatedContentAssetList)) == openjson.toJson(obj)
+  test "round-trips PostureApiResponseCommon":
+    let obj = newPostureApiResponseCommon()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiResponseCommon)) == openjson.toJson(obj)
 
-  test "round-trips PostureApiApiResponseCommon":
-    let obj = newPostureApiApiResponseCommon()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PostureApiApiResponseCommon)) == openjson.toJson(obj)
+  test "round-trips PosturePaginatedContentAssetList":
+    let obj = newPosturePaginatedContentAssetList()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.PosturePaginatedContentAssetList)) == openjson.toJson(obj)
 
 suite "content endpoints":
   test "module has no sampleable endpoints":

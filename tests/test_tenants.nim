@@ -15,17 +15,13 @@ suite "tenants serialization":
     let obj = newOrganizationsV4ErrorResponse()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.OrganizationsV4ErrorResponse)) == openjson.toJson(obj)
 
-  test "round-trips OrganizationsV4Message":
-    let obj = newOrganizationsV4Message()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.OrganizationsV4Message)) == openjson.toJson(obj)
-
   test "round-trips OrganizationsLegacyAccount":
     let obj = newOrganizationsLegacyAccount()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.OrganizationsLegacyAccount)) == openjson.toJson(obj)
 
-  test "round-trips GetTenantsTenantIdAccountsResponse":
-    let obj = cloudflare.GetTenantsTenantIdAccountsResponse()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.GetTenantsTenantIdAccountsResponse)) == openjson.toJson(obj)
+  test "round-trips OrganizationsV4SuccessEnvelope":
+    let obj = newOrganizationsV4SuccessEnvelope()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.OrganizationsV4SuccessEnvelope)) == openjson.toJson(obj)
 
 suite "tenants endpoints":
   test "GET /tenants/{tenant_id}/accounts":

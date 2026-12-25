@@ -57,3 +57,28 @@ suite "realtime_turn_keys endpoints":
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
     discard waitFor client.deleteAccountsAccountIdCallsTurnKeysKeyId("test", "test")
 
+  test "GET /accounts/{account_id}/realtime/turn_keys":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdRealtimeTurnKeys("test")
+
+  test "POST /accounts/{account_id}/realtime/turn_keys":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.postAccountsAccountIdRealtimeTurnKeys("test", newCallsTurnKeyEditableFields())
+
+  test "GET /accounts/{account_id}/realtime/turn_keys/{key_id}":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdRealtimeTurnKeysKeyId("test", "test")
+
+  test "PUT /accounts/{account_id}/realtime/turn_keys/{key_id}":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.putAccountsAccountIdRealtimeTurnKeysKeyId("test", "test", newCallsTurnKeyEditableFields())
+
+  test "DELETE /accounts/{account_id}/realtime/turn_keys/{key_id}":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.deleteAccountsAccountIdRealtimeTurnKeysKeyId("test", "test")
+

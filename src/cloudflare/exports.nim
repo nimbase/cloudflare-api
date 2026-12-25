@@ -11,14 +11,14 @@ import ./private/types
 
 proc postAccountsAccountIdDataSecurityPostureContentExport*(client: CloudflareClient,
                                                             accountId: string,
-                                                            body: types.PostureApiContentExportRequest): Future[types.PostureApiExportJobResponse] {.async.} =
+                                                            body: types.PostureContentExportRequest): Future[types.PostureExportJobResponse] {.async.} =
   ## Creates a CSV export for content and accepts optional filters in the payload.
 
   let res = await client.httpPOST(fmt"/accounts/{accountId}/data-security/posture/content/export", body)
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.PostureApiExportJobResponse)
+    result = fromJson(body, types.PostureExportJobResponse)
   else:
     raise newException(CloudflareClientError, body)
 
@@ -26,7 +26,7 @@ proc getAccountsAccountIdDataSecurityPostureExports*(client: CloudflareClient,
                                                      accountId: string,
                                                      page: int64 = default(int64),
                                                      perPage: int64 = default(int64),
-                                                     status: types.PostureApiStatusEnum = default(types.PostureApiStatusEnum)): Future[types.PostureApiPaginatedExportJobList] {.async.} =
+                                                     status: types.PostureStatusEnum = default(types.PostureStatusEnum)): Future[types.PosturePaginatedExportJobList] {.async.} =
   ## List all export jobs for a given requestor's organization
 
   var q = initOrderedTable[string, string]()
@@ -37,40 +37,40 @@ proc getAccountsAccountIdDataSecurityPostureExports*(client: CloudflareClient,
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.PostureApiPaginatedExportJobList)
+    result = fromJson(body, types.PosturePaginatedExportJobList)
   else:
     raise newException(CloudflareClientError, body)
 
 proc getAccountsAccountIdDataSecurityPostureExportsId*(client: CloudflareClient,
                                                        accountId: string,
-                                                       id: string): Future[types.PostureApiExportJobResponse] {.async.} =
+                                                       id: string): Future[types.PostureExportJobResponse] {.async.} =
   ## Retrieves a single export job by its unique identifier
 
   let res = await client.httpGET(fmt"/accounts/{accountId}/data-security/posture/exports/{id}")
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.PostureApiExportJobResponse)
+    result = fromJson(body, types.PostureExportJobResponse)
   else:
     raise newException(CloudflareClientError, body)
 
 proc postAccountsAccountIdDataSecurityPostureFindingsExport*(client: CloudflareClient,
                                                              accountId: string,
-                                                             body: types.PostureApiFindingExportFilterRequest): Future[types.PostureApiExportJobResponse] {.async.} =
+                                                             body: types.PostureFindingExportFilterRequest): Future[types.PostureExportJobResponse] {.async.} =
   ## Creates a CSV export for findings and accepts optional filters in the payload.
 
   let res = await client.httpPOST(fmt"/accounts/{accountId}/data-security/posture/findings/export", body)
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.PostureApiExportJobResponse)
+    result = fromJson(body, types.PostureExportJobResponse)
   else:
     raise newException(CloudflareClientError, body)
 
 proc postAccountsAccountIdDataSecurityPostureFindingsStorageNamespaceIdInstancesExport*(client: CloudflareClient,
                                                                                         accountId: string,
                                                                                         storageNamespaceId: string,
-                                                                                        body: types.PostureApiFindingInstanceExportFilterRequest): Future[types.PostureApiExportJobResponse] {.async.} =
+                                                                                        body: types.PostureFindingInstanceExportFilterRequest): Future[types.PostureExportJobResponse] {.async.} =
   ## Creates a CSV export for Finding instances and accepts optional filters in the
   ## payload.
   ##
@@ -83,13 +83,13 @@ proc postAccountsAccountIdDataSecurityPostureFindingsStorageNamespaceIdInstances
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.PostureApiExportJobResponse)
+    result = fromJson(body, types.PostureExportJobResponse)
   else:
     raise newException(CloudflareClientError, body)
 
 proc postAccountsAccountIdDataSecurityPostureRemediationsJobsExport*(client: CloudflareClient,
                                                                      accountId: string,
-                                                                     body: types.PostureApiRemediationJobsExportFilterRequest): Future[types.PostureApiExportJobResponse] {.async.} =
+                                                                     body: types.PostureRemediationJobsExportFilterRequest): Future[types.PostureExportJobResponse] {.async.} =
   ## Creates a CSV export for remediation jobs and accepts optional filters in the
   ## payload.
 
@@ -97,6 +97,6 @@ proc postAccountsAccountIdDataSecurityPostureRemediationsJobsExport*(client: Clo
   let body = await res.body
   case res.code
   of Http200:
-    result = fromJson(body, types.PostureApiExportJobResponse)
+    result = fromJson(body, types.PostureExportJobResponse)
   else:
     raise newException(CloudflareClientError, body)

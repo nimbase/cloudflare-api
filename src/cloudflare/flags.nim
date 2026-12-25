@@ -21,6 +21,7 @@ type
     enabled: bool
     key: string
     metadata: Option[JsonNode]
+    public: Option[bool]
     rules: seq[types.FlagshipRule]
     `type`: Option[string]
     variations: JsonNode
@@ -40,6 +41,7 @@ type
     enabled: bool
     key: string
     metadata: Option[JsonNode]
+    public: Option[bool]
     rules: seq[types.FlagshipRule]
     `type`: Option[string]
     variations: JsonNode
@@ -58,6 +60,7 @@ type
     description: Option[string]
     enabled: Option[bool]
     metadata: Option[JsonNode]
+    public: Option[bool]
   PatchAccountsAccountIdFlagshipAppsAppIdFlagsFlagKeyResponse* = object
     errors: seq[JsonNode]
     messages: seq[JsonNode]
@@ -89,7 +92,9 @@ proc postAccountsAccountIdFlagshipAppsAppIdFlags*(client: CloudflareClient,
                                                   body: PostAccountsAccountIdFlagshipAppsAppIdFlagsRequest): Future[PostAccountsAccountIdFlagshipAppsAppIdFlagsResponse] {.async.} =
   ## Creates a flag. Returns 409 if the key already exists. `type` is always inferred
   ## from variation values; legacy request-side values are ignored. Optional
-  ## `metadata` can be attached at creation.
+  ## `metadata` can be attached at creation, and `public: true` lets anyone evaluate
+  ## the flag without credentials, on the `/public/evaluate` and `/public/ofrep`
+  ## routes only.
 
   let res = await client.httpPOST(fmt"/accounts/{accountId}/flagship/apps/{appId}/flags", body)
   let body = await res.body
@@ -153,12 +158,12 @@ proc patchAccountsAccountIdFlagshipAppsAppIdFlagsFlagKey*(client: CloudflareClie
                                                           appId: string,
                                                           flagKey: string,
                                                           body: PatchAccountsAccountIdFlagshipAppsAppIdFlagsFlagKeyRequest): Future[PatchAccountsAccountIdFlagshipAppsAppIdFlagsFlagKeyResponse] {.async.} =
-  ## Applies a partial update to lightweight flag fields: `enabled`, `description`,
-  ## `metadata`, and `default_variation`. Only fields present in the request body are
-  ## modified; omitted fields are preserved. `metadata: null` or an empty object
-  ## clears metadata. `default_variation` must exist in the current `variations`.
-  ## Structural changes to `variations` and `rules` use PUT. A changelog entry is
-  ## appended when the flag content actually changes.
+  ## Applies a partial update to lightweight flag fields: `enabled`, `public`,
+  ## `description`, `metadata`, and `default_variation`. Only fields present in the
+  ## request body are modified; omitted fields are preserved. `metadata: null` or an
+  ## empty object clears metadata. `default_variation` must exist in the current
+  ## `variations`. Structural changes to `variations` and `rules` use PUT. A
+  ## changelog entry is appended when the flag content actually changes.
 
   let res = await client.httpPATCH(fmt"/accounts/{accountId}/flagship/apps/{appId}/flags/{flagKey}", body)
   let body = await res.body

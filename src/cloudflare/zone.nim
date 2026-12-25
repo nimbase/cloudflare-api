@@ -204,6 +204,26 @@ proc postZonesZoneIdEnvironmentsEnvironmentIdPurgeCache*(client: CloudflareClien
   else:
     raise newException(CloudflareClientError, body)
 
+proc deleteZonesZoneIdEnvironmentsEnvironmentIdPurgeCache*(client: CloudflareClient,
+                                                           zoneId: types.CachePurgeIdentifier,
+                                                           environmentId: types.CachePurgeIdentifier): Future[types.CachePurgeApiResponseSingleId] {.async.} =
+  ## Deprecated. Use `POST
+  ## /zones/{zone_id}/environments/{environment_id}/purge_cache` instead.
+  ##
+  ## This is the same operation as `POST
+  ## /zones/{zone_id}/environments/{environment_id}/purge_cache`, sent with the
+  ## `DELETE` method. It takes the same request body, needs the same permission,
+  ## counts against the same rate limits, and returns the same responses. Cloudflare
+  ## keeps it for clients that already use it.
+
+  let res = await client.httpDELETE(fmt"/zones/{zoneId}/environments/{environmentId}/purge_cache", body)
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, types.CachePurgeApiResponseSingleId)
+  else:
+    raise newException(CloudflareClientError, body)
+
 proc postZonesZoneIdInvalidateCache*(client: CloudflareClient,
                                      zoneId: types.CachePurgeIdentifier): Future[types.CachePurgeApiResponseSingleId] {.async.} =
   ## Marks cached content as stale in every Cloudflare data center and cache tier,
@@ -305,6 +325,23 @@ proc postZonesZoneIdPurgeCache*(client: CloudflareClient,
   ## om/cache/how-to/purge-cache/#availability-and-limits).
 
   let res = await client.httpPOST(fmt"/zones/{zoneId}/purge_cache", body)
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, types.CachePurgeApiResponseSingleId)
+  else:
+    raise newException(CloudflareClientError, body)
+
+proc deleteZonesZoneIdPurgeCache*(client: CloudflareClient,
+                                  zoneId: types.CachePurgeIdentifier): Future[types.CachePurgeApiResponseSingleId] {.async.} =
+  ## Deprecated. Use `POST /zones/{zone_id}/purge_cache` instead.
+  ##
+  ## This is the same operation as `POST /zones/{zone_id}/purge_cache`, sent with the
+  ## `DELETE` method. It takes the same request body, needs the same permission,
+  ## counts against the same rate limits, and returns the same responses. Cloudflare
+  ## keeps it for clients that already use it.
+
+  let res = await client.httpDELETE(fmt"/zones/{zoneId}/purge_cache", body)
   let body = await res.body
   case res.code
   of Http200:

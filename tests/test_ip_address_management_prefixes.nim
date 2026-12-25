@@ -35,10 +35,6 @@ suite "ip_address_management_prefixes serialization":
     let obj = newAddressingApiResponseSingle()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AddressingApiResponseSingle)) == openjson.toJson(obj)
 
-  test "round-trips AddressingApiResponseCollection":
-    let obj = newAddressingApiResponseCollection()
-    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AddressingApiResponseCollection)) == openjson.toJson(obj)
-
 suite "ip_address_management_prefixes endpoints":
   test "GET /accounts/{account_id}/addressing/loa_documents":
     let client = initCloudflareClient("test-key")

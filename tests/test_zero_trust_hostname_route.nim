@@ -15,6 +15,10 @@ suite "zero_trust_hostname_route serialization":
     let obj = newTunnelHostnameRouteResponseSingle()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.TunnelHostnameRouteResponseSingle)) == openjson.toJson(obj)
 
+  test "round-trips TunnelHostnameRouteResolutionResponse":
+    let obj = newTunnelHostnameRouteResolutionResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.TunnelHostnameRouteResolutionResponse)) == openjson.toJson(obj)
+
   test "round-trips TunnelApiResponseCommonFailure":
     let obj = newTunnelApiResponseCommonFailure()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.TunnelApiResponseCommonFailure)) == openjson.toJson(obj)
@@ -24,10 +28,10 @@ suite "zero_trust_hostname_route serialization":
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.TunnelHostnameRouteResponseCollection)) == openjson.toJson(obj)
 
 suite "zero_trust_hostname_route endpoints":
-  test "GET /accounts/{account_id}/zerotrust/routes/hostname":
+  test "GET /accounts/{account_id}/zerotrust/routes/hostname/resolve/{hostname}":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
-    discard waitFor client.getAccountsAccountIdZerotrustRoutesHostname("test", "test", "test", "test", "test", "test", true, 1.0, 1.0)
+    discard waitFor client.getAccountsAccountIdZerotrustRoutesHostnameResolveHostname("test", "test")
 
   test "GET /accounts/{account_id}/zerotrust/routes/hostname/{hostname_route_id}":
     let client = initCloudflareClient("test-key")

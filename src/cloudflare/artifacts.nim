@@ -92,10 +92,32 @@ type
     result: seq[JsonNode]
     result_info: JsonNode
     success: bool
+  GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameRefsResponse* = object
+    errors: seq[JsonNode]
+    messages: seq[JsonNode]
+    result: JsonNode
+    result_info: JsonNode
+    success: bool
+  PostAccountsAccountIdArtifactsNamespacesNamespaceReposNameShallowForkRequest = object
+    commit: string
+    message: Option[string]
+    source: JsonNode
+  PostAccountsAccountIdArtifactsNamespacesNamespaceReposNameShallowForkResponse* = object
+    errors: seq[JsonNode]
+    messages: seq[JsonNode]
+    result: JsonNode
+    result_info: JsonNode
+    success: bool
   GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameTokensResponse* = object
     errors: seq[JsonNode]
     messages: seq[JsonNode]
     result: seq[JsonNode]
+    result_info: JsonNode
+    success: bool
+  GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameTreeResponse* = object
+    errors: seq[JsonNode]
+    messages: seq[JsonNode]
+    result: JsonNode
     result_info: JsonNode
     success: bool
   GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameTreeHashResponse* = object
@@ -135,6 +157,12 @@ type
     stateExpired = "expired"
     stateRevoked = "revoked"
     stateAll = "all"
+
+  ArtifactRecursiveOption* = enum
+    recursiveTrue = "true"
+    recursiveFalse = "false"
+    recursive1 = "1"
+    recursive0 = "0"
 
 
 proc getAccountsAccountIdArtifactsNamespaces*(client: CloudflareClient,
@@ -348,6 +376,47 @@ proc getAccountsAccountIdArtifactsNamespacesNamespaceReposNameRawRefPath*(client
   else:
     raise newException(CloudflareClientError, body)
 
+proc getAccountsAccountIdArtifactsNamespacesNamespaceReposNameRefs*(client: CloudflareClient,
+                                                                    namespace: string,
+                                                                    name: string,
+                                                                    prefix: string = default(string),
+                                                                    limit: int64 = 100,
+                                                                    cursor: string = default(string)): Future[GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameRefsResponse] {.async.} =
+  ## Returns HEAD target metadata and a cursor-paginated list of repository refs
+  ## (branches, tags, and other refs). `peeled_hash` is populated when an annotated
+  ## tag peels to a commit within peel limits; omitting `peeled_hash` does not imply
+  ## a tag is lightweight (tags targeting trees/blobs or exceeding peel limits omit
+  ## it).
+
+  var q = initOrderedTable[string, string]()
+  q["prefix"] = $prefix
+  q["limit"] = $limit
+  q["cursor"] = $cursor
+  let res = await client.httpGET(fmt"/accounts/{account_id}/artifacts/namespaces/{namespace}/repos/{name}/refs", q)
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameRefsResponse)
+  else:
+    raise newException(CloudflareClientError, body)
+
+proc postAccountsAccountIdArtifactsNamespacesNamespaceReposNameShallowFork*(client: CloudflareClient,
+                                                                            namespace: string,
+                                                                            name: string,
+                                                                            body: PostAccountsAccountIdArtifactsNamespacesNamespaceReposNameShallowForkRequest): Future[PostAccountsAccountIdArtifactsNamespacesNamespaceReposNameShallowForkResponse] {.async.} =
+  ## Copies the tree of one commit from a source repository in the same account into
+  ## an existing empty repository as a single parentless commit. Source and target
+  ## namespaces may have different jurisdictions; copied data is stored in the target
+  ## namespace’s jurisdiction.
+
+  let res = await client.httpPOST(fmt"/accounts/{account_id}/artifacts/namespaces/{namespace}/repos/{name}/shallow-fork", body)
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, PostAccountsAccountIdArtifactsNamespacesNamespaceReposNameShallowForkResponse)
+  else:
+    raise newException(CloudflareClientError, body)
+
 proc getAccountsAccountIdArtifactsNamespacesNamespaceReposNameTokens*(client: CloudflareClient,
                                                                       namespace: string,
                                                                       name: string,
@@ -365,6 +434,34 @@ proc getAccountsAccountIdArtifactsNamespacesNamespaceReposNameTokens*(client: Cl
   case res.code
   of Http200:
     result = fromJson(body, GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameTokensResponse)
+  else:
+    raise newException(CloudflareClientError, body)
+
+proc getAccountsAccountIdArtifactsNamespacesNamespaceReposNameTree*(client: CloudflareClient,
+                                                                    namespace: string,
+                                                                    name: string,
+                                                                    `ref`: string = default(string),
+                                                                    path: string = default(string),
+                                                                    recursive: ArtifactRecursiveOption = recursiveTrue,
+                                                                    limit: int64 = 1000,
+                                                                    maxDepth: int64 = 64,
+                                                                    cursor: string = default(string)): Future[GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameTreeResponse] {.async.} =
+  ## Returns decoded entries for a tree resolved by optional ref (defaults to HEAD)
+  ## and optional directory path. Supports recursive expansion (`?recursive=true`)
+  ## and cursor pagination (capped at 1000 entries per page, depth 64).
+
+  var q = initOrderedTable[string, string]()
+  q["ref"] = $`ref`
+  q["path"] = $path
+  q["recursive"] = $recursive
+  q["limit"] = $limit
+  q["max_depth"] = $maxDepth
+  q["cursor"] = $cursor
+  let res = await client.httpGET(fmt"/accounts/{account_id}/artifacts/namespaces/{namespace}/repos/{name}/tree", q)
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, GetAccountsAccountIdArtifactsNamespacesNamespaceReposNameTreeResponse)
   else:
     raise newException(CloudflareClientError, body)
 

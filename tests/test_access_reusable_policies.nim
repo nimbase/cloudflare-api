@@ -15,6 +15,10 @@ suite "access_reusable_policies serialization":
     let obj = newAccessIdResponse4()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessIdResponse4)) == openjson.toJson(obj)
 
+  test "round-trips AccessUsageResponse":
+    let obj = newAccessUsageResponse()
+    check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessUsageResponse)) == openjson.toJson(obj)
+
   test "round-trips AccessApiResponseCommonFailure":
     let obj = newAccessApiResponseCommonFailure()
     check openjson.toJson(openjson.fromJson(openjson.toJson(obj), cloudflare.AccessApiResponseCommonFailure)) == openjson.toJson(obj)
@@ -56,4 +60,9 @@ suite "access_reusable_policies endpoints":
     let client = initCloudflareClient("test-key")
     client.baseUri = "http://127.0.0.1:" & $int(startMock())
     discard waitFor client.deleteAccountsAccountIdAccessPoliciesPolicyId("test", "test")
+
+  test "GET /accounts/{account_id}/access/policies/{policy_id}/usage":
+    let client = initCloudflareClient("test-key")
+    client.baseUri = "http://127.0.0.1:" & $int(startMock())
+    discard waitFor client.getAccountsAccountIdAccessPoliciesPolicyIdUsage("test", "test", 1, 1)
 

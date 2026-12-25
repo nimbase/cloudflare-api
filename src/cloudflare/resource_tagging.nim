@@ -8,6 +8,11 @@ import std/[strformat]
 import ./private/metaclient
 import ./private/types
 
+type
+  ResourceTaggingKindOption* = enum
+    kindKey = "key"
+    kindValue = "value"
+
 
 proc getAccountsAccountIdTags*(client: CloudflareClient,
                                accountId: types.ResourceTaggingAccountId,
@@ -95,6 +100,38 @@ proc getAccountsAccountIdTagsResources*(client: CloudflareClient,
   case res.code
   of Http200:
     result = fromJson(body, types.ResourceTaggingTaggedResourceResponseCollection)
+  else:
+    raise newException(CloudflareClientError, body)
+
+proc getAccountsAccountIdTagsSuggestions*(client: CloudflareClient,
+                                          accountId: types.ResourceTaggingAccountId,
+                                          kind: ResourceTaggingKindOption,
+                                          key: string = default(string),
+                                          q: string, perPage: int64 = 20,
+                                          cursor: string = default(string)): Future[types.ResourceTaggingTagSuggestionsResponseCollection] {.async.} =
+  ## Returns account-wide autocomplete suggestions from committed tags: distinct
+  ## tag keys (kind=key), or the distinct values of one exact, case-sensitive
+  ## original tag key (kind=value&key=...). The query must contain at least two
+  ## Unicode code points. Matching uses versioned Unicode simple folding without
+  ## normalization; %, _, backslash and punctuation are literal characters, not
+  ## operators. Results preserve full original strings and are ordered by match
+  ## quality (exact, word-start, then other substring) with original-byte ties.
+  ##
+  ## The suggestions are backed by the asynchronously maintained tag catalogue
+  ## and are eventually consistent with committed tags; no cross-page snapshot
+  ## is promised.
+
+  var q = initOrderedTable[string, string]()
+  q["kind"] = $kind
+  q["key"] = $key
+  q["q"] = $q
+  q["per_page"] = $perPage
+  q["cursor"] = $cursor
+  let res = await client.httpGET(fmt"/accounts/{accountId}/tags/suggestions", q)
+  let body = await res.body
+  case res.code
+  of Http200:
+    result = fromJson(body, types.ResourceTaggingTagSuggestionsResponseCollection)
   else:
     raise newException(CloudflareClientError, body)
 
