@@ -7214,7 +7214,14 @@ type
     ## values (`COUNT(*)`, `countIf`, `SUM`, `AVG`, `topK`) apply the stored sample
     ## weight automatically. Do not weight them again by aggregating the weight column
     ## itself (usually `sampleInterval`): for example, `SUM(sampleInterval)` applies
-    ## the weight twice and over-counts. Functions with an explicit weight argument
+    ## the weight twice and over-counts. `sumConfidence` applies the same weight on
+    ## adaptive ClickHouse datasets to estimate a total and its sampling uncertainty;
+    ## unsampled datasets and Log Explorer are rejected. `sumIfConfidence` estimates
+    ## the same interval over the rows a condition selects, and reports `sampleSize`
+    ## for those rows only. `countConfidence` estimates a weighted row count with the
+    ## same contract, and `countIfConfidence` does the same for the rows a condition
+    ## selects; use `countIfConfidence(column IS NOT NULL, level)` to estimate a count
+    ## of non-NULL values. Functions with an explicit weight argument
     ## (`quantileWeighted`, `topKWeighted`) use the weight the caller passes.
     ##
     unsampled = "unsampled"
@@ -12207,9 +12214,9 @@ type
     ## registries. For external registries, Cloudflare ignores all fields, and the
     ## registry provider determines the returned credentials' permissions and lifetime.
     expiration_minutes*: Option[int64]
-      ## The number of minutes Cloudflare managed registry credentials stay valid.
-      ## Required for managed registries and must remain positive. Cloudflare ignores
-      ## this value for external registries.
+      ## The number of minutes Cloudflare managed registry credentials stay valid,
+      ## between 1 and 720 (12 hours). Required for managed registries. Cloudflare
+      ## ignores this value for external registries.
     permissions*: Option[seq[CcImageRegistryPermissions]]
       ## The permissions for Cloudflare managed registry credentials. Required for
       ## managed registries. Cloudflare ignores this value for external registries.
@@ -22458,6 +22465,7 @@ type
       ## Defines the last time the Hyperdrive connection pool was explicitly restarted
       ## via the restart endpoint. Omitted if the pool has never been explicitly
       ## restarted.
+    startup_options*: Option[HyperdriveHyperdriveOriginStartupOptions]
 
   HyperdriveHyperdriveConfigCreate* = ref object of RootObj
     ## A request to create a Hyperdrive configuration using exactly one of
@@ -22468,12 +22476,14 @@ type
     mtls*: Option[HyperdriveHyperdriveMtls]
     name*: HyperdriveHyperdriveName
     origin_connection_limit*: Option[HyperdriveHyperdriveOriginConnectionLimit]
+    startup_options*: Option[HyperdriveHyperdriveOriginStartupOptions]
 
   HyperdriveHyperdriveConfigCreateWithIntegration* = ref object of RootObj
     caching*: Option[HyperdriveHyperdriveCachingCreate]
     mtls*: Option[HyperdriveHyperdriveMtls]
     name*: HyperdriveHyperdriveName
     origin_connection_limit*: Option[HyperdriveHyperdriveOriginConnectionLimit]
+    startup_options*: Option[HyperdriveHyperdriveOriginStartupOptions]
     integration*: HyperdriveHyperdrivePlanetScaleIntegration
     origin*: Option[JsonNode]
 
@@ -22482,6 +22492,7 @@ type
     mtls*: Option[HyperdriveHyperdriveMtls]
     name*: HyperdriveHyperdriveName
     origin_connection_limit*: Option[HyperdriveHyperdriveOriginConnectionLimit]
+    startup_options*: Option[HyperdriveHyperdriveOriginStartupOptions]
     integration*: Option[JsonNode]
     origin*: HyperdriveHyperdriveOriginFull
 
@@ -22493,6 +22504,7 @@ type
       ## the Cloudflare dashboard and API. An empty value leaves the name unchanged.
     origin*: Option[JsonNode]
     origin_connection_limit*: Option[HyperdriveHyperdriveOriginConnectionLimit]
+    startup_options*: Option[HyperdriveHyperdriveOriginStartupOptions]
 
   HyperdriveHyperdriveConfigResponse* = ref object of RootObj
     caching*: HyperdriveHyperdriveCachingResponse
@@ -22510,6 +22522,7 @@ type
       ## Defines the last time the Hyperdrive connection pool was explicitly restarted
       ## via the restart endpoint. Omitted if the pool has never been explicitly
       ## restarted.
+    startup_options*: Option[HyperdriveHyperdriveOriginStartupOptions]
 
   HyperdriveHyperdriveDatabase* = ref object of RootObj
     database*: Option[string]
@@ -22577,6 +22590,25 @@ type
 
   HyperdriveHyperdriveOriginFull* = ref object of RootObj
     ## Combines database connection fields with exactly one supported network location.
+
+  HyperdriveHyperdriveOriginStartupOptions* = ref object of RootObj
+    ## Session variables for connections to the origin database. PostgreSQL interprets
+    ## values according to the setting's type, so string values do not need SQL quotes.
+    ## For MySQL, wrap string literals in single quotes within the JSON string (for
+    ## example, `"time_zone": "'+00:00'"`).
+    ## Double an embedded single quote in a MySQL string literal; a backslash is
+    ## treated as literal data.
+    ## Keys must not be empty. The combined size of all keys and values must not exceed
+    ## 4 KiB, measured in UTF-8 bytes after JSON decoding.
+    ## Omit to start with no options on create or to preserve existing options on
+    ## replace or edit.
+    ## A supplied object replaces the entire map; use `{}` to clear it. Null is not
+    ## accepted for the map or its entries.
+    ## Empty maps are omitted from responses. Do not include credentials or secrets in
+    ## this field.
+    ## Successful requests that supply startup options can include advisory messages in
+    ## the top-level `messages` array.
+    ##
 
   HyperdriveHyperdrivePlanetScaleIntegration* = ref object of RootObj
     ## Selects a PlanetScale database and provisions credentials managed by Cloudflare
@@ -32818,7 +32850,7 @@ type
 
   PagesPagesUploadTokenResponse* = ref object of RootObj
     jwt*: string
-      ## Short-lived JWT used to authenticate Pages Direct Upload asset operations.
+      ## Short-lived token used to authenticate Pages Direct Upload asset operations.
 
   PagesPlainTextEnvVar* = ref object of RootObj
     ## A plaintext environment variable.
@@ -35492,10 +35524,10 @@ type
       ## Format: <number><unit> where unit is d (days), h (hours), m (minutes), or s
       ## (seconds).
       ## Examples: "7d" (7 days), "48h" (48 hours), "2880m" (2,880 minutes).
-      ## Defaults to "7d".
+      ## Defaults to "5d".
       ##
     min_snapshots_to_keep*: int64
-      ## Specifies the minimum number of snapshots to retain. Defaults to 100.
+      ## Specifies the minimum number of snapshots to retain. Defaults to 5.
     state*: R2DataCatalogCatalogMaintenanceState
 
   R2DataCatalogSnapshotExpirationUpdateParams* = ref object of RootObj
@@ -35585,9 +35617,9 @@ type
 
   R2DataCatalogTableSnapshotExpirationConfig* = ref object of RootObj
     max_snapshot_age*: string
-      ## Specifies the maximum age for snapshots.
+      ## Specifies the maximum age for snapshots. Defaults to "5d".
     min_snapshots_to_keep*: int64
-      ## Specifies the minimum number of snapshots to retain. Defaults to 100.
+      ## Specifies the minimum number of snapshots to retain. Defaults to 5.
     next_eligible_at*: Option[string]
       ## Earliest time when the scheduler can claim this operation. Null when disabled.
     next_eligible_reason*: Option[R2DataCatalogNextEligibleReason]
@@ -48821,9 +48853,12 @@ type
       ## ignored when it exceeds that call's input tokens or the call reports none; null
       ## when no call has a usable count. Informational, not billing data.
     error_count*: int64
-      ## Agent spans that recorded an error.
+      ## Agent spans that recorded an error. An MCP request made by a tool is not
+      ## counted.
     errors*: Option[seq[string]]
-      ## Distinct error messages from the Trace's Agent spans.
+      ## Distinct error messages from the Trace's Agent spans. Errors from MCP requests
+      ## made by a tool are left out. If one makes the tool fail, the tool's own span has
+      ## the error.
     input_tokens*: Option[float64]
       ## Input tokens reported by chat spans in the authorized Trace window; null when
       ## none report input usage. Informational, not billing data.
@@ -48848,10 +48883,11 @@ type
     spans*: float64
       ## Agent spans in the Trace.
     tool_call_count*: int64
-      ## Recorded execute_tool spans in the authorized Trace window. Custom-named
-      ## approval spans are not counted.
+      ## Recorded execute_tool spans in the authorized Trace window, including tool
+      ## approvals. An MCP request made by a tool is part of that tool's call, and is not
+      ## counted.
     tool_error_count*: int64
-      ## Recorded execute_tool spans with a nonempty error or ERROR status.
+      ## Tool calls counted in toolCallCount with a nonempty error or ERROR status.
     total_tokens*: Option[float64]
       ## Input plus output tokens; null if either direction is unreported. Does not add
       ## cache or reasoning breakdowns.
@@ -49059,7 +49095,7 @@ type
       ## when no call has a usable count. Informational, not billing data.
     error_count*: int64
       ## Recorded spans with a nonempty error or ERROR status. Counts spans, not distinct
-      ## messages or incidents.
+      ## messages or incidents. An MCP request made by a tool is not counted.
     errors*: Option[seq[string]]
       ## Error messages encountered during the trace, if any.
     input_tokens*: Option[float64]
@@ -49086,10 +49122,11 @@ type
     spans*: float64
       ## Total number of spans in the trace.
     tool_call_count*: int64
-      ## Recorded execute_tool spans in the authorized Trace window. Custom-named
-      ## approval spans are not counted.
+      ## Recorded execute_tool spans in the authorized Trace window, including tool
+      ## approvals. An MCP request made by a tool is part of that tool's call, and is not
+      ## counted.
     tool_error_count*: int64
-      ## Recorded execute_tool spans with a nonempty error or ERROR status.
+      ## Tool calls counted in toolCallCount with a nonempty error or ERROR status.
     total_tokens*: Option[float64]
       ## Input plus output tokens; null if either direction is unreported. Does not add
       ## cache or reasoning breakdowns.

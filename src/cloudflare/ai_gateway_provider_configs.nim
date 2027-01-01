@@ -52,11 +52,10 @@ proc getAccountsAccountIdAiGatewayGatewaysGatewayIdProviderConfigs*(client: Clou
 proc postAccountsAccountIdAiGatewayGatewaysGatewayIdProviderConfigs*(client: CloudflareClient,
                                                                      accountId: string,
                                                                      gatewayId: string): Future[PostAccountsAccountIdAiGatewayGatewaysGatewayIdProviderConfigsResponse] {.async.} =
-  ## Stores an upstream AI provider API key for an AI Gateway in the Secrets Store
-  ## configured on the gateway, with an optional rate limit. Pass `secret` to store a
-  ## new key, or omit it to use an existing Secrets Store secret. For aws-bedrock,
-  ## pass `aws_role` instead to have AI Gateway assume an IAM role in your AWS
-  ## account.
+  ## Adds an upstream AI provider API key to an AI Gateway, with an optional rate
+  ## limit. The key must already be a secret in the Secrets Store configured on the
+  ## gateway. For aws-bedrock, pass `aws_role` instead to have AI Gateway assume an
+  ## IAM role in your AWS account.
 
   let res = await client.httpPOST(fmt"/accounts/{accountId}/ai-gateway/gateways/{gatewayId}/provider_configs", body)
   let body = await res.body
@@ -86,8 +85,9 @@ proc putAccountsAccountIdAiGatewayGatewaysGatewayIdProviderConfigsId*(client: Cl
                                                                       gatewayId: string,
                                                                       id: string,
                                                                       body: PutAccountsAccountIdAiGatewayGatewaysGatewayIdProviderConfigsIdRequest): Future[PutAccountsAccountIdAiGatewayGatewaysGatewayIdProviderConfigsIdResponse] {.async.} =
-  ## Replaces the stored API key of a provider key configuration, or changes the
-  ## identity settings of one that holds an IAM role. Nothing else can change.
+  ## Checks a new API key against the gateway's Secrets Store and updates the
+  ## provider config's key preview, or changes the identity settings of a config that
+  ## holds an IAM role. Nothing else can change.
 
   let res = await client.httpPUT(fmt"/accounts/{accountId}/ai-gateway/gateways/{gatewayId}/provider_configs/{id}", body)
   let body = await res.body

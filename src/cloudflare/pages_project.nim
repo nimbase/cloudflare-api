@@ -126,7 +126,7 @@ proc deleteAccountsAccountIdPagesProjectsProjectNameSource*(client: CloudflareCl
 proc getAccountsAccountIdPagesProjectsProjectNameUploadToken*(client: CloudflareClient,
                                                               projectName: types.PagesProjectName,
                                                               accountId: types.PagesIdentifier): Future[JsonNode] {.async.} =
-  ## Get a short-lived JWT for Pages Direct Upload asset operations. Use it to
+  ## Get a short-lived token for Pages Direct Upload asset operations. Use it to
   ## authenticate
   ## `POST /pages/assets/check-missing`, `POST /pages/assets/upload`, and `POST
   ## /pages/assets/upsert-hashes`.
